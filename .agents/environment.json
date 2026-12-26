@@ -1,0 +1,3 @@
+{
+  "install": "set -e; python3 -m pip install --no-input -r Script/requirements.txt; touch ~/.bashrc; sed -i '/case \\$- in/,/esac/d' ~/.bashrc 2>/dev/null || true; P=\"$(pwd)\"; L='[[ \":${PYTHONPATH:-}:\" == *\":'\"$P\"':\"* ]] || export PYTHONPATH=\"'\"$P\"'${PYTHONPATH:+:$PYTHONPATH}\"'; grep -qxF \"$L\" ~/.bashrc || printf '%s\\n' \"$L\" >> ~/.bashrc; grep -qxF 'export MPLBACKEND=Agg' ~/.bashrc || echo 'export MPLBACKEND=Agg' >> ~/.bashrc"
+}
