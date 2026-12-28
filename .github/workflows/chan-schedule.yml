@@ -92,12 +92,12 @@ jobs:
             echo "No changes in reports/latest"
           else
             git commit -m "chore(reports): update latest (${{ steps.cfg.outputs.mode }}) [skip ci]"
-            git push origin main
+            git push origin "${GITHUB_REF_NAME:-ziyong}"
           fi
 
       - name: Upload reports artifact
         uses: actions/upload-artifact@v4
         with:
           name: chan-reports-${{ steps.cfg.outputs.mode }}
-          path: reports/latest/
+          path: reports/
           retention-days: 30
