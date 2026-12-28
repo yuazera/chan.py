@@ -1,0 +1,103 @@
+name: Chan Trade Plan Schedule
+
+on:
+  schedule:
+    # GitHub Actions uses UTC. Beijing Time (UTC+8) 08:00 = UTC 00:00.
+    # 周一早 08:00 (UTC+8)：完整多级别分析（1d + 60m + 15m + 5m + 未来5日高影响事件）
+    - cron: '0 0 * * 1'
+    # 周二至周日早 08:00 (UTC+8)：15分钟级别当日走势预测更新
+    - cron: '0 0 * * 2,3,4,5,6,0'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '分析模式'
+        required: true
+        default: 'daily_15m'
+        type: choice
+        options:
+          - weekly_full
+          - daily_15m
+      symbols:
+        description: '逗号分隔的标的列表'
+        required: true
+        default: 'AU0,518880'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chan-schedule
+  cancel-in-progress: false
+
+jobs:
+  analyze-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install --no-input akshare yfinance pandas numpy matplotlib requests
+
+      - name: Determine mode and symbols
+        id: cfg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MODE="${{ inputs.mode }}"
+            SYMBOLS="${{ inputs.symbols }}"
+          elif [ "${{ github.event.schedule }}" = "0 0 * * 1" ]; then
+            MODE="weekly_full"
+            SYMBOLS="AU0,518880"
+          else
+            MODE="daily_15m"
+            SYMBOLS="AU0,518880"
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "symbols=$SYMBOLS" >> "$GITHUB_OUTPUT"
+          echo "Selected mode=$MODE symbols=$SYMBOLS"
+
+      - name: Run scheduled chan analysis
+        run: |
+          python3 scripts/scheduled_report.py \
+            --mode "${{ steps.cfg.outputs.mode }}" \
+            --symbols "${{ steps.cfg.outputs.symbols }}" \
+            --out reports
+
+      - name: Sync reports to Google Drive
+        env:
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+        run: |
+          python3 scripts/gdrive_sync.py --reports-dir reports --mode "${{ steps.cfg.outputs.mode }}"
+
+      - name: Commit latest reports back to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/latest
+          if git diff --cached --quiet; then
+            echo "No changes in reports/latest"
+          else
+            git commit -m "chore(reports): update latest (${{ steps.cfg.outputs.mode }}) [skip ci]"
+            git push origin main
+          fi
+
+      - name: Upload reports artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chan-reports-${{ steps.cfg.outputs.mode }}
+          path: reports/latest/
+          retention-days: 30

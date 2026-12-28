@@ -1,0 +1,1038 @@
+#!/usr/bin/env python3
+"""Render self-contained interactive HTML big K-line chart + concise Markdown briefs.
+
+Pure HTML/CSS/Canvas + vanilla JS (zero external CDN dependencies) so reports
+render reliably in browsers, offline viewers, Google Drive previews, and Muse.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Dict, List
+
+
+HTML_TEMPLATE = r"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__PAGE_TITLE__</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --panel: #f1f3f6;
+    --text: #161b22;
+    --muted: #5c6675;
+    --border: #dfe3ea;
+    --grid: rgba(92, 102, 117, 0.14);
+    --up: #d9363e;
+    --down: #1f9d55;
+    --zs-fill: rgba(59, 130, 246, 0.12);
+    --zs-line: #2563eb;
+    --bi-up: #b45309;
+    --bi-down: #0f766e;
+    --seg-color: #7c3aed;
+    --future-bg: rgba(99, 102, 241, 0.045);
+    --scen-a: #2563eb;
+    --scen-b: #059669;
+    --scen-c-up: #7c3aed;
+    --scen-c-dn: #64748b;
+    --inv-red: #dc2626;
+    --inv-org: #d97706;
+    --ev-flag: #dc2626;
+    --ev-holiday: #d97706;
+    --warn-bg: #fef2f2;
+    --warn-border: #fca5a5;
+    --warn-text: #991b1b;
+    --accent: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1117;
+      --card: #161b22;
+      --panel: #1f2630;
+      --text: #e6edf3;
+      --muted: #9198a1;
+      --border: #30363d;
+      --grid: rgba(145, 152, 161, 0.14);
+      --up: #f85149;
+      --down: #3fb950;
+      --zs-fill: rgba(88, 166, 255, 0.14);
+      --zs-line: #58a6ff;
+      --bi-up: #f59e0b;
+      --bi-down: #2dd4bf;
+      --seg-color: #a78bfa;
+      --future-bg: rgba(129, 140, 248, 0.06);
+      --scen-a: #60a5fa;
+      --scen-b: #34d399;
+      --scen-c-up: #c084fc;
+      --scen-c-dn: #94a3b8;
+      --inv-red: #f87171;
+      --inv-org: #fbbf24;
+      --ev-flag: #f87171;
+      --ev-holiday: #fbbf24;
+      --warn-bg: rgba(248, 81, 73, 0.14);
+      --warn-border: rgba(248, 81, 73, 0.45);
+      --warn-text: #ffb4ae;
+      --accent: #58a6ff;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1117;
+    --card: #161b22;
+    --panel: #1f2630;
+    --text: #e6edf3;
+    --muted: #9198a1;
+    --border: #30363d;
+    --grid: rgba(145, 152, 161, 0.14);
+    --up: #f85149;
+    --down: #3fb950;
+    --zs-fill: rgba(88, 166, 255, 0.14);
+    --zs-line: #58a6ff;
+    --bi-up: #f59e0b;
+    --bi-down: #2dd4bf;
+    --seg-color: #a78bfa;
+    --future-bg: rgba(129, 140, 248, 0.06);
+    --scen-a: #60a5fa;
+    --scen-b: #34d399;
+    --scen-c-up: #c084fc;
+    --scen-c-dn: #94a3b8;
+    --inv-red: #f87171;
+    --inv-org: #fbbf24;
+    --ev-flag: #f87171;
+    --ev-holiday: #fbbf24;
+    --warn-bg: rgba(248, 81, 73, 0.14);
+    --warn-border: rgba(248, 81, 73, 0.45);
+    --warn-text: #ffb4ae;
+    --accent: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px 16px 24px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1520px; margin: 0 auto; }
+  .warn-banner {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-text);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-weight: 600;
+  }
+  .badge.accent { color: var(--accent); border-color: var(--accent); }
+  .subtitle { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .tabs, .scen-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: var(--panel);
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  button:hover { color: var(--text); }
+  button.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0,0,0,.1);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px 8px;
+    margin-bottom: 10px;
+  }
+  .chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .chart-title { font-weight: 700; font-size: 13px; color: var(--text); }
+  .readout {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .canvas-box { position: relative; width: 100%; }
+  canvas { display: block; width: 100%; cursor: crosshair; touch-action: pan-y; }
+  .info-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .mini-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .mini-card h3 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .scen-line { margin: 4px 0; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .footer { font-size: 11px; color: var(--muted); text-align: center; margin-top: 12px; }
+  .hidden { display: none !important; }
+  @media (max-width: 720px) {
+    body { padding: 8px; }
+    .readout { font-size: 11px; white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="warnBanner" class="warn-banner hidden"></div>
+
+  <div class="header">
+    <div class="title-block">
+      <h1 id="pageTitle"></h1>
+      <div class="subtitle" id="pageSub"></div>
+    </div>
+    <div class="controls">
+      <button id="themeBtn" style="border:1px solid var(--border);background:var(--panel);color:var(--text);">切换主题</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="tabs" id="viewTabs"></div>
+    <div class="scen-btns" id="scenBtns">
+      <button data-scen="all" class="active">全部场景</button>
+      <button data-scen="A">场景A · 低吸</button>
+      <button data-scen="B">场景B · 高抛</button>
+      <button data-scen="C">场景C · 突破破位</button>
+    </div>
+  </div>
+
+  <div class="chart-card" id="cardTop">
+    <div class="chart-head">
+      <div class="chart-title" id="titleTop"></div>
+      <div class="readout" id="readoutTop"></div>
+    </div>
+    <div class="canvas-box"><canvas id="canvasTop"></canvas></div>
+  </div>
+
+  <div class="chart-card" id="cardMain">
+    <div class="chart-head">
+      <div class="chart-title" id="titleMain"></div>
+      <div class="readout" id="readoutMain"></div>
+    </div>
+    <div class="canvas-box"><canvas id="canvasMain"></canvas></div>
+  </div>
+
+  <div class="info-strip" id="infoStrip"></div>
+  <div class="footer">免责声明：本报告仅基于公开行情与缠论算法进行结构推演，不构成任何投资建议；衍生品及杠杆交易请严格执行硬失效止损。虚线表示 is_sure=false（待确认/可能漂移）。</div>
+</div>
+
+<script>
+const DATA = __REPORT_JSON__;
+
+(function () {
+  const isDaily15m = DATA.mode === 'daily_15m';
+  let activeView = 'overview';
+  let activeScen = 'all';
+  const hoverState = { top: null, main: null };
+
+  const warnEl = document.getElementById('warnBanner');
+  if (DATA.fallback_used) {
+    warnEl.classList.remove('hidden');
+    warnEl.textContent = '⚠ ' + (DATA.fallback_warning || '当前部分数据来自备用代理源，不可直接作为国内挂单价。');
+  }
+
+  const modeBadge = isDaily15m ? '当日15m走势预测' : '周度完整多级别分析';
+  const primaryLv = DATA.if_then_plan.focus_level || (isDaily15m ? '15m' : '60m');
+  document.getElementById('pageTitle').innerHTML =
+    `${DATA.display_name} <span class="badge accent">${modeBadge}</span> <span class="badge">最新 ${DATA.latest_price}</span>`;
+  document.getElementById('pageSub').textContent =
+    `生成时间(UTC+8)：${DATA.generated_at_cst} ｜ 主操作级别：${primaryLv} ｜ 数据截至：${DATA.latest_time} ｜ ${DATA.resonance_summary.summary_cn}`;
+
+  const viewDefs = isDaily15m ? [
+    { id: 'overview', label: '当日全景：60m背景 + 15m预测' },
+    { id: '15m', label: '① 15m · 当日预测' },
+    { id: '5m', label: '② 5m · 区间套' },
+    { id: '60m', label: '③ 60m · 背景中枢' },
+    { id: '1d', label: '④ 日线 · 大势与事件' },
+  ] : [
+    { id: 'overview', label: '全景：日线事件 + 60m If-Then' },
+    { id: '1d', label: '① 日线 · 大势与事件' },
+    { id: '60m', label: '② 60m · 中枢与If-Then' },
+    { id: '15m', label: '③ 15m · 次级别' },
+    { id: '5m', label: '④ 5m · 区间套' },
+  ];
+
+  const tabsEl = document.getElementById('viewTabs');
+  viewDefs.forEach(v => {
+    const btn = document.createElement('button');
+    btn.textContent = v.label;
+    btn.dataset.view = v.id;
+    if (v.id === activeView) btn.classList.add('active');
+    btn.onclick = () => {
+      activeView = v.id;
+      Array.from(tabsEl.children).forEach(b => b.classList.toggle('active', b.dataset.view === activeView));
+      renderAll();
+    };
+    tabsEl.appendChild(btn);
+  });
+
+  document.querySelectorAll('#scenBtns button').forEach(btn => {
+    btn.onclick = () => {
+      activeScen = btn.dataset.scen;
+      document.querySelectorAll('#scenBtns button').forEach(b => b.classList.toggle('active', b === btn));
+      renderAll();
+    };
+  });
+
+  document.getElementById('themeBtn').onclick = () => {
+    const root = document.documentElement;
+    const cur = root.getAttribute('data-theme');
+    const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (sysDark ? 'light' : 'dark');
+    root.setAttribute('data-theme', next);
+    renderAll();
+  };
+
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll);
+  }
+  window.addEventListener('themechange', renderAll);
+  window.addEventListener('resize', renderAll);
+
+  function css(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function fmtPrice(v) {
+    if (v === null || v === undefined || Number.isNaN(v)) return '-';
+    return Math.abs(v) < 20 ? Number(v).toFixed(3) : Number(v).toFixed(2);
+  }
+
+  function fmtTimeShort(t) {
+    if (!t) return '';
+    return t.replace(/^20\d\d-/, '').replace(':00', '').slice(0, 11);
+  }
+
+  function findBarIdxByTime(bars, targetTime) {
+    if (!bars.length || !targetTime) return -1;
+    let exact = bars.findIndex(b => b.t === targetTime);
+    if (exact >= 0) return exact;
+    const prefix = targetTime.slice(0, 10);
+    let best = -1;
+    for (let i = 0; i < bars.length; i++) {
+      if (bars[i].t <= targetTime) best = i;
+      else if (best === -1 && bars[i].t.slice(0, 10) >= prefix) { best = i; break; }
+    }
+    return best;
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, dashed, width) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width || 2.1;
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const len = 7.5;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - len * Math.cos(ang - Math.PI / 6), y2 - len * Math.sin(ang - Math.PI / 6));
+    ctx.lineTo(x2 - len * Math.cos(ang + Math.PI / 6), y2 - len * Math.sin(ang + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPill(ctx, text, x, y, bg, fg, align) {
+    ctx.save();
+    ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    const w = ctx.measureText(text).width + 10;
+    const h = 17;
+    let rx = x;
+    if (align === 'right') rx = x - w;
+    else if (align === 'center') rx = x - w / 2;
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    const r = 4;
+    ctx.moveTo(rx + r, y);
+    ctx.arcTo(rx + w, y, rx + w, y + h, r);
+    ctx.arcTo(rx + w, y + h, rx, y + h, r);
+    ctx.arcTo(rx, y + h, rx, y, r);
+    ctx.arcTo(rx, y, rx + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = fg;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, rx + 5, y + h / 2 + 0.5);
+    ctx.restore();
+  }
+
+  function renderChart(canvasId, readoutId, titleId, lvKey, opts) {
+    const lv = DATA.levels[lvKey];
+    const canvas = document.getElementById(canvasId);
+    const readoutEl = document.getElementById(readoutId);
+    const titleEl = document.getElementById(titleId);
+    if (!lv || !lv.bars_for_chart || !lv.bars_for_chart.length) {
+      titleEl.textContent = `${lvKey} 暂无数据`;
+      readoutEl.textContent = '';
+      return;
+    }
+
+    const bars = lv.bars_for_chart;
+    const futureSlots = opts.showEvents ? 16 : (opts.showIfThen ? 28 : 8);
+    const totalSlots = bars.length + futureSlots;
+
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const width = Math.max(320, canvas.parentElement.clientWidth);
+    const height = opts.height || 380;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.height = height + 'px';
+
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const pad = { l: 10, r: 64, t: 18, b: 22 };
+    const plotW = width - pad.l - pad.r;
+    const mainH = Math.round((height - pad.t - pad.b) * 0.72);
+    const gapH = 12;
+    const macdTop = pad.t + mainH + gapH;
+    const macdH = height - pad.b - macdTop;
+    const stepX = plotW / totalSlots;
+    const barW = Math.max(1.8, Math.min(8, stepX * 0.66));
+
+    // Compute Y range including visible bars, latest ZS, and If-Then targets/invalidations
+    let yMin = Infinity, yMax = -Infinity;
+    for (const b of bars) {
+      if (b.l < yMin) yMin = b.l;
+      if (b.h > yMax) yMax = b.h;
+    }
+    const visZs = (lv.recent_zs || []).slice(-2);
+    for (const z of visZs) {
+      yMin = Math.min(yMin, z.zd);
+      yMax = Math.max(yMax, z.zg);
+    }
+    if (opts.showIfThen && DATA.if_then_plan && DATA.if_then_plan.scenarios) {
+      const sc = DATA.if_then_plan.scenarios;
+      const vals = [
+        sc.A?.trigger_low, sc.A?.target2, sc.A?.invalidation,
+        sc.B?.trigger_high, sc.B?.target2, sc.B?.invalidation,
+        sc.C_up?.target, sc.C_down?.target,
+      ].filter(v => typeof v === 'number' && Number.isFinite(v));
+      const spanOrig = Math.max(yMax - yMin, 1e-6);
+      for (const v of vals) {
+        if (Math.abs(v - bars[bars.length - 1].c) <= spanOrig * 0.9) {
+          yMin = Math.min(yMin, v);
+          yMax = Math.max(yMax, v);
+        }
+      }
+    }
+    const yPad = (yMax - yMin || 1) * 0.08;
+    yMin -= yPad;
+    yMax += yPad;
+
+    let mAbs = 0.0001;
+    for (const b of bars) {
+      mAbs = Math.max(mAbs, Math.abs(b.dif || 0), Math.abs(b.dea || 0), Math.abs(b.macd || 0));
+    }
+    mAbs *= 1.15;
+
+    const xOf = idx => pad.l + (idx + 0.5) * stepX;
+    const yOf = val => pad.t + ((yMax - val) / (yMax - yMin)) * mainH;
+    const ymOf = val => macdTop + macdH / 2 - (val / mAbs) * (macdH / 2);
+
+    // Background & future zone
+    const futureX = pad.l + bars.length * stepX;
+    ctx.fillStyle = css('--future-bg');
+    ctx.fillRect(futureX, pad.t, width - pad.r - futureX, height - pad.t - pad.b);
+
+    // Horizontal grid & price axis
+    ctx.strokeStyle = css('--grid');
+    ctx.lineWidth = 1;
+    ctx.font = '10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = css('--muted');
+    ctx.textBaseline = 'middle';
+    const yTicks = 5;
+    for (let i = 0; i <= yTicks; i++) {
+      const val = yMin + (i / yTicks) * (yMax - yMin);
+      const y = yOf(val);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y);
+      ctx.lineTo(width - pad.r, y);
+      ctx.stroke();
+      ctx.fillText(fmtPrice(val), width - pad.r + 6, y);
+    }
+
+    // Future divider line
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = css('--border');
+    ctx.beginPath();
+    ctx.moveTo(futureX, pad.t);
+    ctx.lineTo(futureX, height - pad.b);
+    ctx.stroke();
+    ctx.restore();
+
+    // ZS boxes
+    const zsFill = css('--zs-fill');
+    const zsLine = css('--zs-line');
+    for (const z of (lv.recent_zs || [])) {
+      const bi = findBarIdxByTime(bars, z.begin_time);
+      const ei = findBarIdxByTime(bars, z.end_time);
+      if (bi < 0 && ei < 0) continue;
+      const x1 = xOf(Math.max(0, bi));
+      const x2 = xOf(Math.min(bars.length - 1, ei >= 0 ? ei : bars.length - 1));
+      const yt = yOf(z.zg);
+      const yb = yOf(z.zd);
+      ctx.fillStyle = zsFill;
+      ctx.fillRect(x1, yt, Math.max(4, x2 - x1), Math.max(2, yb - yt));
+      ctx.save();
+      ctx.strokeStyle = zsLine;
+      ctx.lineWidth = 1.2;
+      if (!z.is_sure) ctx.setLineDash([4, 3]);
+      ctx.strokeRect(x1, yt, Math.max(4, x2 - x1), Math.max(2, yb - yt));
+      ctx.restore();
+    }
+    // Extend latest ZS ZG/ZD to future area
+    const latestZs = lv.recent_zs && lv.recent_zs.length ? lv.recent_zs[lv.recent_zs.length - 1] : null;
+    if (latestZs) {
+      const sx = xOf(Math.max(0, findBarIdxByTime(bars, latestZs.end_time)));
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = zsLine;
+      ctx.globalAlpha = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(sx, yOf(latestZs.zg));
+      ctx.lineTo(width - pad.r, yOf(latestZs.zg));
+      ctx.moveTo(sx, yOf(latestZs.zd));
+      ctx.lineTo(width - pad.r, yOf(latestZs.zd));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      drawPill(ctx, `ZG ${fmtPrice(latestZs.zg)}`, width - pad.r - 2, yOf(latestZs.zg) - 18, zsLine, '#fff', 'right');
+      drawPill(ctx, `ZD ${fmtPrice(latestZs.zd)}`, width - pad.r - 2, yOf(latestZs.zd) + 2, zsLine, '#fff', 'right');
+    }
+
+    // Candlesticks
+    const upC = css('--up');
+    const dnC = css('--down');
+    for (let i = 0; i < bars.length; i++) {
+      const b = bars[i];
+      const x = xOf(i);
+      const col = b.c >= b.o ? upC : dnC;
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, yOf(b.h));
+      ctx.lineTo(x, yOf(b.l));
+      ctx.stroke();
+      const top = yOf(Math.max(b.o, b.c));
+      const bot = yOf(Math.min(b.o, b.c));
+      ctx.fillRect(x - barW / 2, top, barW, Math.max(1.2, bot - top));
+    }
+
+    // Bi lines
+    for (const bi of (lv.recent_bi || [])) {
+      const i1 = findBarIdxByTime(bars, bi.begin_time);
+      const i2 = findBarIdxByTime(bars, bi.end_time);
+      if (i1 < 0 && i2 < 0) continue;
+      if (i2 < 0 || i1 >= bars.length) continue;
+      const x1 = xOf(Math.max(0, i1));
+      const x2 = xOf(Math.min(bars.length - 1, i2));
+      const y1 = yOf(bi.begin_price);
+      const y2 = yOf(bi.end_price);
+      ctx.save();
+      ctx.strokeStyle = bi.dir === 'up' ? css('--bi-up') : css('--bi-down');
+      ctx.lineWidth = bi.is_sure ? 1.8 : 1.5;
+      if (!bi.is_sure) ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Seg lines (subtle thicker line)
+    for (const sg of (lv.recent_seg || [])) {
+      const i1 = findBarIdxByTime(bars, sg.begin_time);
+      const i2 = findBarIdxByTime(bars, sg.end_time);
+      if (i1 < 0 || i2 < 0) continue;
+      ctx.save();
+      ctx.strokeStyle = css('--seg-color');
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = sg.is_sure ? 2.4 : 1.8;
+      if (!sg.is_sure) ctx.setLineDash([7, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xOf(i1), yOf(sg.begin_price));
+      ctx.lineTo(xOf(i2), yOf(sg.end_price));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Buy/Sell Point badges
+    for (const bp of (lv.recent_bsp || [])) {
+      const idx = findBarIdxByTime(bars, bp.time);
+      if (idx < 0) continue;
+      const x = xOf(idx);
+      const isBuy = bp.side === 'buy';
+      const y = yOf(bp.price) + (isBuy ? 8 : -25);
+      const lbl = (bp.types || []).join('/') + (isBuy ? '买' : '卖') + (bp.is_sure ? '' : '?');
+      drawPill(ctx, lbl, x, Math.max(pad.t, Math.min(pad.t + mainH - 18, y)), isBuy ? '#2563eb' : '#d9363e', '#fff', 'center');
+    }
+
+    // Future macro event flags on 1d chart
+    if (opts.showEvents) {
+      const evs = (DATA.macro_events && DATA.macro_events.events) || [];
+      drawPill(ctx, '未来5日高影响事件 →', futureX + 6, pad.t + 2, css('--panel'), css('--muted'), 'left');
+      if (!evs.length) {
+        drawPill(ctx, '窗口内无高影响USD/CNY事件', futureX + 8, pad.t + 28, css('--panel'), css('--muted'), 'left');
+      } else {
+        const usableW = (width - pad.r) - futureX - 16;
+        evs.slice(0, 5).forEach((ev, i) => {
+          const ex = futureX + 12 + (usableW * (i + 0.5)) / Math.max(1, Math.min(evs.length, 5));
+          const isHol = ev.source === 'SHFE/Holiday';
+          const col = isHol ? css('--ev-holiday') : css('--ev-flag');
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(ex, pad.t + 22);
+          ctx.lineTo(ex, pad.t + mainH);
+          ctx.stroke();
+          ctx.restore();
+          const labelY = pad.t + 26 + (i % 3) * 26;
+          drawPill(ctx, `${ev.short_label} (${ev.time_cst.slice(5, 10)})`, ex, labelY, col, '#fff', 'center');
+        });
+      }
+    }
+
+    // Future If-Then path arrows on primary level chart
+    if (opts.showIfThen && DATA.if_then_plan && DATA.if_then_plan.scenarios) {
+      const sc = DATA.if_then_plan.scenarios;
+      const lastBar = bars[bars.length - 1];
+      const x0 = xOf(bars.length - 1);
+      const y0 = yOf(lastBar.c);
+      const fw = (width - pad.r) - futureX;
+      const xMid1 = futureX + fw * 0.28;
+      const xMid2 = futureX + fw * 0.62;
+      const xEnd = futureX + fw * 0.92;
+
+      drawPill(ctx, isDaily15m ? '当日15m推演 →' : 'If-Then 推演 →', futureX + 6, pad.t + 2, css('--panel'), css('--muted'), 'left');
+
+      // Scenario A: pullback buy
+      if ((activeScen === 'all' || activeScen === 'A') && sc.A) {
+        const colA = css('--scen-a');
+        const yTrig = yOf((sc.A.trigger_low + sc.A.trigger_high) / 2);
+        const yTgt = yOf(sc.A.target1);
+        drawArrow(ctx, x0, y0, xMid1, yTrig, colA, true, 2);
+        drawArrow(ctx, xMid1, yTrig, xEnd, yTgt, colA, false, 2.3);
+        drawPill(ctx, `A低吸 ${fmtPrice(sc.A.trigger_high)}`, xMid1, Math.min(pad.t + mainH - 18, yTrig + 4), colA, '#fff', 'center');
+        // Hard invalidation red dashed line
+        const yInv = yOf(sc.A.invalidation);
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = css('--inv-red');
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(futureX, yInv);
+        ctx.lineTo(width - pad.r, yInv);
+        ctx.stroke();
+        ctx.restore();
+        drawPill(ctx, `✕ A失效 ${fmtPrice(sc.A.invalidation)}`, width - pad.r - 4, Math.min(pad.t + mainH - 18, yInv + 2), css('--inv-red'), '#fff', 'right');
+      }
+
+      // Scenario B: rally sell
+      if ((activeScen === 'all' || activeScen === 'B') && sc.B) {
+        const colB = css('--scen-b');
+        const yTrig = yOf((sc.B.trigger_low + sc.B.trigger_high) / 2);
+        const yTgt = yOf(sc.B.target1);
+        drawArrow(ctx, x0, y0, xMid1, yTrig, colB, true, 2);
+        drawArrow(ctx, xMid1, yTrig, xEnd, yTgt, colB, false, 2.3);
+        drawPill(ctx, `B高抛 ${fmtPrice(sc.B.trigger_low)}`, xMid1, Math.max(pad.t + 20, yTrig - 21), colB, '#fff', 'center');
+        const yInv = yOf(sc.B.invalidation);
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = css('--inv-org');
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(futureX, yInv);
+        ctx.lineTo(width - pad.r, yInv);
+        ctx.stroke();
+        ctx.restore();
+        drawPill(ctx, `✕ B失效 ${fmtPrice(sc.B.invalidation)}`, width - pad.r - 4, Math.max(pad.t + 2, yInv - 19), css('--inv-org'), '#fff', 'right');
+      }
+
+      // Scenario C: breakout / breakdown
+      if ((activeScen === 'all' || activeScen === 'C') && sc.C_up && sc.C_down) {
+        const colCu = css('--scen-c-up');
+        const colCd = css('--scen-c-dn');
+        const yUpTrig = yOf(sc.C_up.trigger);
+        const yUpTgt = yOf(sc.C_up.target);
+        drawArrow(ctx, x0, y0, xMid2, yUpTrig, colCu, true, 1.8);
+        drawArrow(ctx, xMid2, yUpTrig, xEnd, yUpTgt, colCu, false, 2.0);
+        drawPill(ctx, `C↑三买 ${fmtPrice(sc.C_up.trigger)}`, xMid2, Math.max(pad.t + 20, yUpTrig - 20), colCu, '#fff', 'center');
+
+        const yDnTrig = yOf(sc.C_down.trigger);
+        const yDnTgt = yOf(sc.C_down.target);
+        drawArrow(ctx, x0, y0, xMid2, yDnTrig, colCd, true, 1.8);
+        drawArrow(ctx, xMid2, yDnTrig, xEnd, yDnTgt, colCd, false, 2.0);
+        drawPill(ctx, `C↓破位 ${fmtPrice(sc.C_down.trigger)}`, xMid2, Math.min(pad.t + mainH - 18, yDnTrig + 4), colCd, '#fff', 'center');
+      }
+    }
+
+    // Current price line
+    const lastP = bars[bars.length - 1].c;
+    const yLast = yOf(lastP);
+    ctx.save();
+    ctx.setLineDash([2, 2]);
+    ctx.strokeStyle = css('--muted');
+    ctx.beginPath();
+    ctx.moveTo(pad.l, yLast);
+    ctx.lineTo(width - pad.r, yLast);
+    ctx.stroke();
+    ctx.restore();
+    drawPill(ctx, fmtPrice(lastP), width - pad.r + 3, yLast - 8.5, css('--accent'), '#fff', 'left');
+
+    // MACD sub-panel
+    const yZero = ymOf(0);
+    ctx.strokeStyle = css('--border');
+    ctx.beginPath();
+    ctx.moveTo(pad.l, macdTop);
+    ctx.lineTo(width - pad.r, macdTop);
+    ctx.moveTo(pad.l, yZero);
+    ctx.lineTo(width - pad.r, yZero);
+    ctx.stroke();
+
+    for (let i = 0; i < bars.length; i++) {
+      const m = bars[i].macd || 0;
+      const x = xOf(i);
+      const y = ymOf(m);
+      ctx.fillStyle = m >= 0 ? upC : dnC;
+      ctx.fillRect(x - barW * 0.4, Math.min(yZero, y), Math.max(1.2, barW * 0.8), Math.max(1, Math.abs(y - yZero)));
+    }
+    // DIF / DEA lines
+    ctx.save();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#f59e0b';
+    ctx.beginPath();
+    bars.forEach((b, i) => {
+      const x = xOf(i), y = ymOf(b.dif || 0);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.strokeStyle = '#3b82f6';
+    ctx.beginPath();
+    bars.forEach((b, i) => {
+      const x = xOf(i), y = ymOf(b.dea || 0);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = css('--muted');
+    ctx.font = '10px -apple-system, sans-serif';
+    ctx.fillText('MACD(12,26,9)', pad.l + 4, macdTop + 9);
+
+    // X-axis labels
+    const xTickStep = Math.max(1, Math.round(bars.length / 7));
+    ctx.fillStyle = css('--muted');
+    ctx.textAlign = 'center';
+    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    for (let i = 0; i < bars.length; i += xTickStep) {
+      ctx.fillText(fmtTimeShort(bars[i].t), xOf(i), height - 9);
+    }
+    ctx.textAlign = 'left';
+
+    // Hover crosshair
+    const hKey = canvasId === 'canvasTop' ? 'top' : 'main';
+    const hIdx = hoverState[hKey];
+    const activeBar = (hIdx !== null && hIdx >= 0 && hIdx < bars.length) ? bars[hIdx] : bars[bars.length - 1];
+    if (hIdx !== null && hIdx >= 0 && hIdx < bars.length) {
+      const hx = xOf(hIdx);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = css('--muted');
+      ctx.beginPath();
+      ctx.moveTo(hx, pad.t);
+      ctx.lineTo(hx, height - pad.b);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    titleEl.textContent = opts.title + (lv.fallback_used ? ' [代理源]' : '');
+    readoutEl.textContent = `${activeBar.t}  O:${fmtPrice(activeBar.o)} H:${fmtPrice(activeBar.h)} L:${fmtPrice(activeBar.l)} C:${fmtPrice(activeBar.c)}  DIF:${(activeBar.dif || 0).toFixed(3)} DEA:${(activeBar.dea || 0).toFixed(3)} MACD:${(activeBar.macd || 0).toFixed(3)}`;
+
+    // Bind pointer events once per canvas
+    if (!canvas.dataset.bound) {
+      canvas.dataset.bound = '1';
+      canvas.addEventListener('pointermove', e => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const curLv = canvasId === 'canvasTop' ? canvas.dataset.lv : canvas.dataset.lv;
+        const bList = DATA.levels[curLv]?.bars_for_chart || [];
+        const fSlots = canvas.dataset.fslots ? Number(canvas.dataset.fslots) : 12;
+        const pW = rect.width - 74;
+        const idx = Math.floor((x - 10) / (pW / (bList.length + fSlots)));
+        hoverState[hKey] = (idx >= 0 && idx < bList.length) ? idx : null;
+        renderAll();
+      });
+      canvas.addEventListener('pointerleave', () => {
+        hoverState[hKey] = null;
+        renderAll();
+      });
+    }
+    canvas.dataset.lv = lvKey;
+    canvas.dataset.fslots = String(futureSlots);
+  }
+
+  function renderInfoCards() {
+    const strip = document.getElementById('infoStrip');
+    const sc = (DATA.if_then_plan && DATA.if_then_plan.scenarios) || {};
+    const evs = (DATA.macro_events && DATA.macro_events.events) || [];
+    const disc = (DATA.if_then_plan && DATA.if_then_plan.discipline) || [];
+    const evHtml = evs.length
+      ? evs.slice(0, 5).map(e => `<div class="scen-line">• <b>${e.time_cst}</b> ${e.short_label}（${e.impact_tag}）</div>`).join('')
+      : `<div class="scen-line">未来窗口内暂无高影响 USD/CNY 事件（状态：${DATA.macro_events?.calendar_status || 'unknown'}）</div>`;
+
+    strip.innerHTML = `
+      <div class="mini-card">
+        <h3>If-Then 核心分支（${DATA.if_then_plan.focus_level}）</h3>
+        <div class="scen-line"><span class="dot" style="background:var(--scen-a)"></span><b>${sc.A?.name || 'A'}</b>：${sc.A?.trigger_text || ''} → 目标 ${fmtPrice(sc.A?.target1)} / ${fmtPrice(sc.A?.target2)} ｜ 失效 ${fmtPrice(sc.A?.invalidation)}</div>
+        <div class="scen-line"><span class="dot" style="background:var(--scen-b)"></span><b>${sc.B?.name || 'B'}</b>：${sc.B?.trigger_text || ''} → 回补 ${fmtPrice(sc.B?.target1)} ｜ 失效 ${fmtPrice(sc.B?.invalidation)}</div>
+        <div class="scen-line"><span class="dot" style="background:var(--scen-c-up)"></span><b>突破</b>：${sc.C_up?.text || ''}</div>
+        <div class="scen-line"><span class="dot" style="background:var(--scen-c-dn)"></span><b>破位</b>：${sc.C_down?.text || ''}</div>
+      </div>
+      <div class="mini-card">
+        <h3>高影响事件窗口（UTC+8）</h3>
+        ${evHtml}
+      </div>
+      <div class="mini-card">
+        <h3>风控纪律</h3>
+        ${disc.map(d => `<div class="scen-line">• ${d}</div>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderAll() {
+    const cardTop = document.getElementById('cardTop');
+    const cardMain = document.getElementById('cardMain');
+    if (activeView === 'overview') {
+      cardTop.classList.remove('hidden');
+      cardMain.classList.remove('hidden');
+      if (isDaily15m) {
+        renderChart('canvasTop', 'readoutTop', 'titleTop', '60m', { height: 270, showEvents: false, showIfThen: false, title: '③ 60m 背景中枢与压力/支撑边界' });
+        renderChart('canvasMain', 'readoutMain', 'titleMain', '15m', { height: 420, showEvents: false, showIfThen: true, title: '① 15m 当日走势预测 + If-Then 路径矩阵' });
+      } else {
+        renderChart('canvasTop', 'readoutTop', 'titleTop', '1d', { height: 290, showEvents: true, showIfThen: false, title: '① 日线 · 大势与未来5日高影响事件' });
+        renderChart('canvasMain', 'readoutMain', 'titleMain', '60m', { height: 430, showEvents: false, showIfThen: true, title: '② 60m · 核心中枢与 If-Then 决策路径' });
+      }
+    } else {
+      cardTop.classList.add('hidden');
+      cardMain.classList.remove('hidden');
+      const lv = activeView;
+      const showEv = lv === '1d';
+      const showIt = lv === (isDaily15m ? '15m' : '60m');
+      const label = viewDefs.find(v => v.id === lv)?.label || lv;
+      renderChart('canvasMain', 'readoutMain', 'titleMain', lv, { height: 520, showEvents: showEv, showIfThen: showIt, title: label });
+    }
+    renderInfoCards();
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
+"""
+
+
+def _fmt(v: Any) -> str:
+    if v is None:
+        return "-"
+    try:
+        fv = float(v)
+        return f"{fv:.3f}" if abs(fv) < 20 else f"{fv:.2f}"
+    except Exception:
+        return str(v)
+
+
+def render_html(report: Dict[str, Any], out_path: Path) -> None:
+    title = f"{report['display_name']} | {'当日15m预测' if report['mode'] == 'daily_15m' else '周度完整分析'}"
+    data_json = json.dumps(report, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    html = HTML_TEMPLATE.replace("__PAGE_TITLE__", title).replace("__REPORT_JSON__", data_json)
+    out_path.write_text(html, encoding="utf-8")
+
+
+def render_markdown_brief(report: Dict[str, Any]) -> str:
+    mode_cn = "当日 15m 走势预测" if report["mode"] == "daily_15m" else "周度完整多级别分析"
+    plan = report["if_then_plan"]
+    sc = plan["scenarios"]
+    evs = report.get("macro_events", {}).get("events", [])
+    sources = [f"{lv}: {info['source']}({info['actual_symbol']})" for lv, info in report["levels"].items()]
+
+    lines: List[str] = [
+        f"# {report['display_name']} · {mode_cn}",
+        "",
+    ]
+    if report.get("fallback_used"):
+        lines += [f"> **⚠️ 数据代理警告**：{report['fallback_warning']}", ""]
+
+    lines += [
+        "## 1. 数据来源与状态",
+        f"- **生成时间（UTC+8）**：{report['generated_at_cst']}",
+        f"- **最新价格 / 时间**：`{_fmt(report['latest_price'])}`（{report['latest_time']}）",
+        f"- **数据源**：{'；'.join(sources)}",
+        "",
+        "## 2. 自上而下结构导读",
+        f"- {report['resonance_summary']['summary_cn']}",
+        f"- **当前偏向（{plan['focus_level']}）**：{plan['bias_label']}",
+        "",
+        "## 3. If-Then 核心执行路径",
+        f"- **{sc['A']['name']}**：{sc['A']['trigger_text']} → 目标 `{_fmt(sc['A']['target1'])}` / `{_fmt(sc['A']['target2'])}` ｜ **硬失效**：`{_fmt(sc['A']['invalidation'])}`",
+        f"- **{sc['B']['name']}**：{sc['B']['trigger_text']} → 回补 `{_fmt(sc['B']['target1'])}` ｜ **硬失效**：`{_fmt(sc['B']['invalidation'])}`",
+        f"- **{sc['C_up']['name']}**：{sc['C_up']['text']}",
+        f"- **{sc['C_down']['name']}**：{sc['C_down']['text']}",
+        "",
+        "## 4. 高影响事件窗口（UTC+8）",
+    ]
+    if evs:
+        for e in evs[:6]:
+            lines.append(f"- **{e['time_cst']}** {e['short_label']}（{e['impact_tag']}）—— {e['risk_action']}")
+    else:
+        lines.append(f"- 窗口内无高影响 USD/CNY 事件（日历状态：{report.get('macro_events', {}).get('calendar_status', 'unknown')}）")
+
+    lines += ["", "## 5. 硬风控纪律"]
+    for d in plan.get("discipline", []):
+        lines.append(f"- {d}")
+    lines += [
+        "",
+        "> 免责声明：以上内容仅基于公开行情与缠论结构进行技术推演，不构成任何投资建议；衍生品及杠杆交易请严格执行止损。",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def render_summary_markdown(reports: List[Dict[str, Any]], mode: str, generated_at_cst: str) -> str:
+    mode_cn = "当日 15m 走势预测（周二–周日 08:00）" if mode == "daily_15m" else "周度完整多级别分析（周一 08:00）"
+    lines = [
+        f"# 缠论定时分析总览 · {mode_cn}",
+        "",
+        f"- **更新时间（UTC+8）**：{generated_at_cst}",
+        f"- **覆盖标的**：{', '.join(r['symbol'] for r in reports)}",
+        "",
+        "---",
+        "",
+    ]
+    for r in reports:
+        sc = r["if_then_plan"]["scenarios"]
+        warn = " ⚠️*[含备用代理源]*" if r.get("fallback_used") else ""
+        lines += [
+            f"## {r['display_name']}{warn}",
+            f"- **最新价**：`{_fmt(r['latest_price'])}`（{r['latest_time']}）｜ **主级别**：`{r['if_then_plan']['focus_level']}` ｜ **偏向**：{r['if_then_plan']['bias_label']}",
+            f"- **结构导读**：{r['resonance_summary']['summary_cn']}",
+            f"- **A 低吸**：{sc['A']['trigger_text']} → 目标 `{_fmt(sc['A']['target1'])}` ｜ 硬失效 `{_fmt(sc['A']['invalidation'])}`",
+            f"- **B 高抛**：{sc['B']['trigger_text']} → 回补 `{_fmt(sc['B']['target1'])}` ｜ 硬失效 `{_fmt(sc['B']['invalidation'])}`",
+            f"- **C 突破/破位**：向上 `{_fmt(sc['C_up']['trigger'])}` → `{_fmt(sc['C_up']['target'])}` ｜ 向下 `{_fmt(sc['C_down']['trigger'])}` → `{_fmt(sc['C_down']['target'])}`",
+            f"- **配套文件**：`{r['symbol']}_latest.html`（交互式大图）、`{r['symbol']}_latest.json`（完整结构数据）、`{r['symbol']}_latest.md`（单标的简报）",
+            "",
+        ]
+    # Shared macro events from first report
+    if reports:
+        evs = reports[0].get("macro_events", {}).get("events", [])
+        lines.append("## 近期高影响事件窗口（UTC+8）")
+        if evs:
+            for e in evs[:6]:
+                lines.append(f"- **{e['time_cst']}** {e['short_label']}（{e['impact_tag']}）— {e['risk_action']}")
+        else:
+            lines.append("- 窗口内暂无高影响 USD/CNY 事件。")
+        lines += [
+            "",
+            "> 免责声明：以上内容仅基于公开行情与缠论算法进行技术推演，不构成任何投资建议。",
+            "",
+        ]
+    return "\n".join(lines)
