@@ -320,8 +320,9 @@ const DATA = __REPORT_JSON__;
 
   const modeBadge = isDaily15m ? '当日15m走势预测' : '周度完整多级别分析';
   const primaryLv = DATA.if_then_plan.focus_level || (isDaily15m ? '15m' : '60m');
+  const tBadge = DATA.if_then_plan.t_rule ? ` <span class="badge">${DATA.if_then_plan.t_rule}</span>` : '';
   document.getElementById('pageTitle').innerHTML =
-    `${DATA.display_name} <span class="badge accent">${modeBadge}</span> <span class="badge">最新 ${DATA.latest_price}</span>`;
+    `${DATA.display_name} <span class="badge accent">${modeBadge}</span> <span class="badge">最新 ${DATA.latest_price}</span>${tBadge}`;
   document.getElementById('pageSub').textContent =
     `生成时间(UTC+8)：${DATA.generated_at_cst} ｜ 主操作级别：${primaryLv} ｜ 数据截至：${DATA.latest_time} ｜ ${DATA.resonance_summary.summary_cn}`;
 
@@ -845,7 +846,8 @@ const DATA = __REPORT_JSON__;
     }
 
     titleEl.textContent = opts.title + (lv.fallback_used ? ' [代理源]' : '');
-    readoutEl.textContent = `${activeBar.t}  O:${fmtPrice(activeBar.o)} H:${fmtPrice(activeBar.h)} L:${fmtPrice(activeBar.l)} C:${fmtPrice(activeBar.c)}  DIF:${(activeBar.dif || 0).toFixed(3)} DEA:${(activeBar.dea || 0).toFixed(3)} MACD:${(activeBar.macd || 0).toFixed(3)}`;
+    const mDec = Math.abs(activeBar.c || 0) < 2 ? 4 : 3;
+    readoutEl.textContent = `${activeBar.t}  O:${fmtPrice(activeBar.o)} H:${fmtPrice(activeBar.h)} L:${fmtPrice(activeBar.l)} C:${fmtPrice(activeBar.c)}  DIF:${(activeBar.dif || 0).toFixed(mDec)} DEA:${(activeBar.dea || 0).toFixed(mDec)} MACD:${(activeBar.macd || 0).toFixed(mDec)}`;
 
     // Bind pointer events once per canvas
     if (!canvas.dataset.bound) {

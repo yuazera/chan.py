@@ -23,9 +23,21 @@ FF_FEEDS = [
 # Known China / SHFE holiday & no-night-session reminders (MM-DD or YYYY-MM-DD)
 KNOWN_HOLIDAYS = [
     ("2026-12-31", "元旦前夜 · 上期所无夜盘提醒", "流动性下降/防跳空", "轻仓过节，避免隔夜高杠杆"),
-    ("2027-01-01", "元旦休市 · 国内期货与A股休市", "休市窗口", "关注国际金(GC=F)波动对节后开盘的跳空影响"),
+    ("2027-01-01", "元旦休市 · 国内期货与A股休市", "休市窗口", "关注国际金(GC=F)与海外科技股波动对节后开盘的跳空影响"),
     ("2027-01-02", "元旦假期休市", "休市窗口", "节后首日关注开盘缺口与点差收敛"),
     ("2027-01-03", "元旦假期休市", "休市窗口", "节后首日关注开盘缺口与点差收敛"),
+]
+
+# Known official China macro releases (NBS / PBOC) not always present on ForexFactory
+KNOWN_CN_RELEASES = [
+    (
+        "2026-12-31 09:30",
+        "Official Manufacturing PMI",
+        "CN 官方制造业PMI",
+        "高波 · 国内宏观/A股景气",
+        "影响汇率(USD/CNH)与A股科技/制造板块情绪",
+        "公布恰逢A股开盘集合竞价窗口，前15m观察量价承接再执行If-Then",
+    ),
 ]
 
 # Simple keyword heuristic for gold directional sensitivity
@@ -117,7 +129,9 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
             for item in data:
                 country = str(item.get("country", "")).upper()
                 impact = str(item.get("impact", "")).capitalize()
-                if country not in ("USD", "CNY") or impact != "High":
+                title = str(item.get("title", "")).strip()
+                is_cn_key = country == "CNY" and impact == "Medium" and any(k in title.upper() for k in GOLD_CN_KW)
+                if country not in ("USD", "CNY") or (impact != "High" and not is_cn_key):
                     continue
                 raw_dt = item.get("date")
                 if not raw_dt:
@@ -129,7 +143,6 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
                     continue
                 if dt_cst < now_cst - timedelta(hours=6) or dt_cst > end_cst:
                     continue
-                title = str(item.get("title", "")).strip()
                 risk = classify_event_risk(title, country)
                 events.append(
                     {
@@ -150,6 +163,31 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
                 )
         except Exception as e:
             errors.append(f"{url}: {type(e).__name__}: {e}")
+
+    # Append official China macro releases (e.g. NBS PMI) falling in window
+    for time_str, title, short_label, impact_tag, bias_desc, action in KNOWN_CN_RELEASES:
+        try:
+            dt_cst = datetime.strptime(time_str, "%Y-%m-%d %H:%M").replace(tzinfo=CST)
+        except ValueError:
+            continue
+        if now_cst - timedelta(hours=6) <= dt_cst <= end_cst:
+            events.append(
+                {
+                    "time_cst": time_str,
+                    "date_cst": dt_cst.strftime("%Y-%m-%d"),
+                    "weekday_cn": ["周一", "周二", "周三", "周四", "周五", "周六", "周日"][dt_cst.weekday()],
+                    "country": "CNY",
+                    "impact": "High",
+                    "title": title,
+                    "short_label": short_label,
+                    "forecast": "",
+                    "previous": "",
+                    "impact_tag": impact_tag,
+                    "gold_bias": bias_desc,
+                    "risk_action": action,
+                    "source": "NBS/Official",
+                }
+            )
 
     # Append static SHFE/China holiday reminders falling in window
     for date_str, label, impact_tag, action in KNOWN_HOLIDAYS:

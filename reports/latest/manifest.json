@@ -1,14 +1,18 @@
 {
   "mode": "daily_15m",
-  "generated_at_cst": "2026-12-29 08:04:18",
+  "generated_at_cst": "2026-12-29 10:00:50",
   "symbols_ok": [
     "AU0",
-    "518880"
+    "518880",
+    "159516"
   ],
   "symbols_failed": {},
   "calendar_status": "partial (https://nfs.faireconomy.media/ff_calendar_nextweek.json: HTTP 404)",
-  "event_count": 2,
+  "event_count": 3,
   "files": [
+    "159516_latest.html",
+    "159516_latest.json",
+    "159516_latest.md",
     "518880_latest.html",
     "518880_latest.json",
     "518880_latest.md",

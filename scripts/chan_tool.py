@@ -16,6 +16,7 @@ Data sources (domestic first, graceful proxy fallback with loud warning):
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import sys
 from datetime import datetime, timedelta, timezone
@@ -56,8 +57,27 @@ PERIOD_NUM = {
 DISPLAY_NAMES = {
     "AU0": "沪金主力 (AU0)",
     "518880": "黄金ETF (518880)",
+    "159516": "半导体设备ETF (159516)",
     "GC=F": "COMEX国际金 (GC=F)",
 }
+
+# Domestic commodity / gold / cross-border / bond ETFs that support T+0.
+# Domestic A-share equity ETFs (e.g. 159516) follow T+1 (need base position for intraday T).
+T0_ETFS = {
+    "518880", "518800", "159934", "159937", "518660", "518680", "518850",
+    "513050", "513100", "513500", "159941", "513180", "513330",
+    "511010", "511260", "511360", "511380",
+}
+
+_SINA_QFQ_CACHE: Dict[str, Optional[pd.DataFrame]] = {}
+
+
+def is_t0_symbol(clean_sym: str, asset_type: str) -> bool:
+    if asset_type in ("future", "intl_future"):
+        return True
+    if asset_type == "etf":
+        return clean_sym in T0_ETFS
+    return False
 
 
 def classify_symbol(raw: str) -> Tuple[str, str, str]:
@@ -127,6 +147,80 @@ def _fetch_yf(yf_sym: str, level: str) -> pd.DataFrame:
         {"open": "Open", "high": "High", "low": "Low", "close": "Close", "volume": "Volume"},
         is_intraday=(level != "1d"),
     )
+
+
+def _fetch_sina_qfq_factors(market_sym: str) -> Optional[pd.DataFrame]:
+    """Fetch and cache Sina forward-adjustment (qfq) factor table for an ETF or A-share stock."""
+    if market_sym in _SINA_QFQ_CACHE:
+        return _SINA_QFQ_CACHE[market_sym]
+    url = f"https://finance.sina.com.cn/realstock/company/{market_sym}/qfq.js"
+    try:
+        resp = requests.get(
+            url,
+            headers={"Referer": "https://finance.sina.com.cn", "User-Agent": "Mozilla/5.0"},
+            timeout=10,
+        )
+        if resp.status_code != 200 or "=" not in resp.text:
+            _SINA_QFQ_CACHE[market_sym] = None
+            return None
+        payload_str = resp.text.split("=", 1)[1].split("\n", 1)[0].strip().rstrip(";")
+        payload = ast.literal_eval(payload_str)
+        rows = payload.get("data", []) if isinstance(payload, dict) else []
+        if not rows:
+            _SINA_QFQ_CACHE[market_sym] = None
+            return None
+        fdf = pd.DataFrame(rows)
+        if "d" not in fdf.columns:
+            _SINA_QFQ_CACHE[market_sym] = None
+            return None
+        fdf["d"] = pd.to_datetime(fdf["d"], errors="coerce")
+        fdf = fdf.dropna(subset=["d"]).sort_values("d").drop_duplicates(subset=["d"], keep="last").reset_index(drop=True)
+        for col in ("s", "u", "f"):
+            if col in fdf.columns:
+                fdf[col] = pd.to_numeric(fdf[col], errors="coerce")
+        _SINA_QFQ_CACHE[market_sym] = fdf
+        return fdf
+    except Exception:
+        _SINA_QFQ_CACHE[market_sym] = None
+        return None
+
+
+def _apply_sina_qfq(df: pd.DataFrame, market_sym: str) -> Tuple[pd.DataFrame, bool]:
+    """Apply Sina forward-adjustment factors (qfq) to OHLC columns for splits/dividends."""
+    if df.empty or not market_sym.startswith(("sh", "sz")):
+        return df, False
+    fdf = _fetch_sina_qfq_factors(market_sym)
+    if fdf is None or fdf.empty:
+        return df, False
+
+    out = df.copy()
+    out["_d"] = out["dt"].dt.normalize().astype("datetime64[ns]")
+    is_fund = {"s", "u"}.issubset(fdf.columns) and fdf["s"].notna().all() and fdf["u"].notna().all()
+    if is_fund:
+        # Check if factor is trivial (all s==1, u==0)
+        if (fdf["s"] == 1.0).all() and (fdf["u"] == 0.0).all():
+            return df, False
+        fdf_sub = fdf[["d", "s", "u"]].copy()
+        fdf_sub["d"] = fdf_sub["d"].astype("datetime64[ns]")
+        merged = pd.merge_asof(out, fdf_sub, left_on="_d", right_on="d", direction="backward")
+        s_val = merged["s"].fillna(1.0).replace(0.0, 1.0)
+        u_val = merged["u"].fillna(0.0)
+        for col in ("open", "high", "low", "close"):
+            out[col] = out[col].values / s_val.values - u_val.values
+        return out.drop(columns=["_d"]), True
+
+    if "f" in fdf.columns and fdf["f"].notna().all():
+        if (fdf["f"] == 1.0).all():
+            return df, False
+        fdf_sub = fdf[["d", "f"]].copy()
+        fdf_sub["d"] = fdf_sub["d"].astype("datetime64[ns]")
+        merged = pd.merge_asof(out, fdf_sub, left_on="_d", right_on="d", direction="backward")
+        f_val = merged["f"].fillna(1.0).replace(0.0, 1.0)
+        for col in ("open", "high", "low", "close"):
+            out[col] = out[col].values / f_val.values
+        return out.drop(columns=["_d"]), True
+
+    return df, False
 
 
 def _fetch_sina_json_min(market_sym: str, period: str, datalen: int = 800) -> pd.DataFrame:
@@ -209,15 +303,19 @@ def fetch_bars(clean_sym: str, asset_type: str, market_sym: str, level: str) -> 
         if level == "1d":
             candidates = []
             if asset_type == "etf":
-                candidates.append(("akshare.fund_etf_hist_sina", lambda: ak.fund_etf_hist_sina(symbol=market_sym), "date", {"open": "open", "high": "high", "low": "low", "close": "close", "volume": "volume"}, False))
-                candidates.append(("akshare.fund_etf_hist_em", lambda: ak.fund_etf_hist_em(symbol=clean_sym, period="daily", adjust="qfq"), "日期", {"open": "开盘", "high": "最高", "low": "最低", "close": "收盘", "volume": "成交量"}, False))
+                candidates.append(("akshare.fund_etf_hist_sina", lambda: ak.fund_etf_hist_sina(symbol=market_sym), "date", {"open": "open", "high": "high", "low": "low", "close": "close", "volume": "volume"}, False, True))
+                candidates.append(("akshare.fund_etf_hist_em", lambda: ak.fund_etf_hist_em(symbol=clean_sym, period="daily", adjust="qfq"), "日期", {"open": "开盘", "high": "最高", "low": "最低", "close": "收盘", "volume": "成交量"}, False, False))
             else:
-                candidates.append(("akshare.stock_zh_a_hist", lambda: ak.stock_zh_a_hist(symbol=clean_sym, period="daily", adjust="qfq"), "日期", {"open": "开盘", "high": "最高", "low": "最低", "close": "收盘", "volume": "成交量"}, False))
-            for label, fn, tcol, cmap, is_fb in candidates:
+                candidates.append(("akshare.stock_zh_a_hist", lambda: ak.stock_zh_a_hist(symbol=clean_sym, period="daily", adjust="qfq"), "日期", {"open": "开盘", "high": "最高", "low": "最低", "close": "收盘", "volume": "成交量"}, False, False))
+            for label, fn, tcol, cmap, is_fb, needs_qfq in candidates:
                 try:
                     raw = fn()
                     if raw is not None and not raw.empty:
                         df = _normalize_df(raw, tcol, cmap, is_intraday=False)
+                        if needs_qfq:
+                            df, applied = _apply_sina_qfq(df, market_sym)
+                            if applied:
+                                label = f"{label}(qfq)"
                         return df.tail(600).reset_index(drop=True), label, market_sym, is_fb
                 except Exception as e:
                     errors.append(f"{label}: {type(e).__name__}: {e}")
@@ -230,7 +328,9 @@ def fetch_bars(clean_sym: str, asset_type: str, market_sym: str, level: str) -> 
             pnum = PERIOD_NUM[level]
             try:
                 df = _fetch_sina_json_min(market_sym, pnum, datalen=900)
-                return df.tail(900).reset_index(drop=True), "sina.CN_MarketData", market_sym, False
+                df, applied = _apply_sina_qfq(df, market_sym)
+                src_label = "sina.CN_MarketData(qfq)" if applied else "sina.CN_MarketData"
+                return df.tail(900).reset_index(drop=True), src_label, market_sym, False
             except Exception as e:
                 errors.append(f"sina.CN_MarketData: {type(e).__name__}: {e}")
             try:
@@ -468,7 +568,8 @@ def build_if_then_plan(levels_data: Dict[str, Any], clean_sym: str, asset_type: 
         mid = _round_p((zg + zd) / 2, clean_sym)
         pos = "above_ZG" if price > zg else ("below_ZD" if price < zd else "inside")
 
-    buf = _round_p(max((zg - zd) * 0.12, price * 0.0018), clean_sym)
+    min_tick = 0.001 if abs(price) < 20 else 0.01
+    buf = max(_round_p(max((zg - zd) * 0.12, price * 0.0018), clean_sym), min_tick)
     pos_cn = {"above_ZG": "中枢上方", "below_ZD": "中枢下方", "inside": "中枢震荡区"}[pos]
 
     d_info = levels_data.get("1d")
@@ -494,63 +595,133 @@ def build_if_then_plan(levels_data: Dict[str, Any], clean_sym: str, asset_type: 
         alignment = "neutral"
 
     # Build concrete, exact-level scenarios from measured ZS/Bi boundaries
-    a_trig_low = _round_p(min(zd, price - buf), clean_sym) if pos == "below_ZD" else _round_p(zd, clean_sym)
-    a_trig_high = _round_p(a_trig_low + buf, clean_sym)
-    if pos == "above_ZG":
-        a_trig_low = _round_p(zg - buf * 0.4, clean_sym)
-        a_trig_high = _round_p(zg + buf * 0.6, clean_sym)
-        a_tgt1 = _round_p(max(gg, zg + (zg - zd) * 0.6), clean_sym)
-        a_tgt2 = _round_p(max(gg + (zg - zd) * 0.5, a_tgt1 * 1.005), clean_sym)
-        a_inv = _round_p(mid, clean_sym)
+    recent_bi_lows = [min(b["begin_price"], b["end_price"]) for b in bi_list[-4:]]
+    recent_bi_highs = [max(b["begin_price"], b["end_price"]) for b in bi_list[-4:]]
+    recent_low = min(recent_bi_lows + [price])
+    recent_high = max(recent_bi_highs + [price])
+    deep_below = (pos == "below_ZD") and (zd > price * 1.035)
+
+    if deep_below:
+        # Departure leg well below old focus-level ZS: anchor to actual swing low + nearby 5m/60m structural resistance
+        res_candidates: List[float] = [zd]
+        if m5_info:
+            for b in m5_info.get("recent_bi", [])[-5:]:
+                res_candidates.extend([b["begin_price"], b["end_price"]])
+            for z5 in m5_info.get("recent_zs", [])[-2:]:
+                res_candidates.extend([z5["zd"], z5["zg"]])
+        if m60_info:
+            for z60 in m60_info.get("recent_zs", [])[-2:]:
+                res_candidates.extend([z60["zd"], z60["mid"], z60["zg"]])
+        res_above = sorted({ _round_p(v, clean_sym) for v in res_candidates if v > price + buf * 2 })
+        near_res = next((v for v in res_above if v >= price * 1.015), _round_p(min(zd, price * 1.025), clean_sym))
+        next_res = next((v for v in res_above if v >= near_res * 1.02), _round_p(min(zd, near_res + max(buf * 4, price * 0.03)), clean_sym))
+        near_res2 = next((v for v in res_above if near_res < v <= near_res + max(buf * 3, price * 0.015)), _round_p(near_res + buf, clean_sym))
+
+        # Support anchor: actual recent 15m/5m swing low (e.g. 15m 1-buy) and nearby 5m 2-buy
+        sup_buf = max(_round_p(price * 0.008, clean_sym), min_tick * 2)
+        a_trig_low = _round_p(recent_low, clean_sym)
+        a_trig_high = _round_p(min(price, recent_low + sup_buf), clean_sym)
+        if a_trig_high <= a_trig_low:
+            a_trig_high = _round_p(a_trig_low + min_tick * 2, clean_sym)
+        a_tgt1 = near_res
+        a_tgt2 = next_res
+        a_inv = _round_p(recent_low - max(buf, min_tick * 2), clean_sym)
+
+        b_trig_low = near_res
+        b_trig_high = max(near_res2, _round_p(near_res + min_tick * 2, clean_sym))
+        b_tgt1 = _round_p(max(a_trig_high, price - min_tick * 2), clean_sym)
+        b_tgt2 = _round_p(recent_low, clean_sym)
+        b_inv = _round_p(b_trig_high + max(buf, min_tick * 2), clean_sym)
+
+        c_up_trig = b_trig_high
+        c_up_tgt = next_res if next_res > c_up_trig else _round_p(c_up_trig + max(buf * 4, price * 0.03), clean_sym)
+        c_up_inv = near_res
+
+        sup_below = []
+        if m60_info:
+            for z60 in m60_info.get("recent_zs", [])[-2:]:
+                if z60["zd"] < recent_low:
+                    sup_below.append(z60["zd"])
+                if z60["dd"] < recent_low:
+                    sup_below.append(z60["dd"])
+        c_dn_trig = _round_p(recent_low, clean_sym)
+        c_dn_inv = _round_p(recent_low + max(buf, min_tick * 2), clean_sym)
+        default_dn_tgt = _round_p(recent_low - max((near_res - recent_low), price * 0.025), clean_sym)
+        c_dn_tgt = _round_p(max(sup_below), clean_sym) if sup_below and max(sup_below) <= recent_low - min_tick * 4 else default_dn_tgt
     else:
-        a_tgt1 = _round_p(mid if mid > a_trig_high else zg, clean_sym)
-        a_tgt2 = _round_p(max(zg, gg), clean_sym)
-        a_inv = _round_p(min(dd, a_trig_low - buf * 1.5), clean_sym)
+        a_trig_low = _round_p(min(zd, price - buf), clean_sym) if pos == "below_ZD" else _round_p(zd, clean_sym)
+        a_trig_high = _round_p(a_trig_low + buf, clean_sym)
+        if pos == "above_ZG":
+            a_trig_low = _round_p(zg - buf * 0.4, clean_sym)
+            a_trig_high = _round_p(zg + buf * 0.6, clean_sym)
+            a_tgt1 = _round_p(max(gg, zg + (zg - zd) * 0.6), clean_sym)
+            a_tgt2 = _round_p(max(gg + (zg - zd) * 0.5, a_tgt1 * 1.005), clean_sym)
+            a_inv = _round_p(mid, clean_sym)
+        else:
+            a_tgt1 = _round_p(mid if mid > a_trig_high else zg, clean_sym)
+            a_tgt2 = _round_p(max(zg, gg), clean_sym)
+            a_inv = _round_p(min(dd, recent_low, a_trig_low - buf * 1.5), clean_sym)
 
-    b_trig_high = _round_p(max(gg, zg + buf), clean_sym)
-    b_trig_low = _round_p(zg - buf * 0.4, clean_sym)
-    if pos == "above_ZG":
-        b_trig_low = _round_p(max(gg - buf * 0.8, price + buf * 0.3), clean_sym)
-        b_trig_high = _round_p(max(gg + buf * 0.5, b_trig_low + buf), clean_sym)
-        b_tgt1 = _round_p(zg, clean_sym)
-        b_tgt2 = _round_p(mid, clean_sym)
-        b_inv = _round_p(b_trig_high + buf * 1.2, clean_sym)
-    else:
-        b_tgt1 = _round_p(mid if mid < b_trig_low else zd, clean_sym)
-        b_tgt2 = _round_p(zd, clean_sym)
-        b_inv = _round_p(max(gg, b_trig_high) + buf * 0.8, clean_sym)
+        b_trig_high = _round_p(max(gg, zg + buf), clean_sym)
+        b_trig_low = _round_p(zg - buf * 0.4, clean_sym)
+        if pos == "above_ZG":
+            b_trig_low = _round_p(max(gg - buf * 0.8, price + buf * 0.3), clean_sym)
+            b_trig_high = _round_p(max(gg + buf * 0.5, b_trig_low + buf), clean_sym)
+            b_tgt1 = _round_p(zg, clean_sym)
+            b_tgt2 = _round_p(mid, clean_sym)
+            b_inv = _round_p(b_trig_high + buf * 1.2, clean_sym)
+        else:
+            b_tgt1 = _round_p(mid if mid < b_trig_low else zd, clean_sym)
+            b_tgt2 = _round_p(zd, clean_sym)
+            b_inv = _round_p(max(gg, b_trig_high) + buf * 0.8, clean_sym)
 
-    c_up_trig = _round_p(max(zg, gg), clean_sym)
-    c_up_tgt = _round_p(c_up_trig + max(zg - zd, price * 0.006), clean_sym)
-    c_up_inv = _round_p(zg, clean_sym)
+        c_up_trig = _round_p(max(zg, gg, recent_high if pos == "above_ZG" else zg), clean_sym)
+        c_up_tgt = _round_p(c_up_trig + max(zg - zd, price * 0.006), clean_sym)
+        c_up_inv = _round_p(zg, clean_sym)
 
-    c_dn_trig = _round_p(min(zd, dd), clean_sym)
-    c_dn_tgt = _round_p(c_dn_trig - max(zg - zd, price * 0.006), clean_sym)
-    c_dn_inv = _round_p(zd, clean_sym)
+        c_dn_trig = _round_p(min(zd, dd, recent_low) if pos == "below_ZD" else min(zd, dd), clean_sym)
+        c_dn_tgt = _round_p(c_dn_trig - max(zg - zd, price * 0.006), clean_sym)
+        c_dn_inv = _round_p(zd if zd > c_dn_trig and zd <= c_dn_trig + (zg - zd) * 1.2 else c_dn_trig + buf * 1.5, clean_sym)
 
-    t_rule = "T+0" if asset_type in ("future", "etf", "intl_future") else "T+1（需底仓）"
+    is_t0 = is_t0_symbol(clean_sym, asset_type)
+    t_rule = "T+0" if is_t0 else "T+1（需底仓正T/反T）"
     if mode == "daily_15m":
         bg_60 = ""
         if m60_info and m60_info["recent_zs"]:
             z60 = m60_info["recent_zs"][-1]
             bg_60 = f"60m中枢[{z60['zd']}~{z60['zg']}]为日内边界，"
         summary_cn = f"{bg_60}15m当前位于{pos_cn}[{zd}~{zg}]，{lv['divergence_hint']['summary_cn']}{sub_hint}。"
-        discipline = [
-            f"当日15m主控：{t_rule}执行，开盘前15分钟先观察缺口与量价是否站稳 {zg}/{zd}。",
-            "5m区间套确认：价格进入A/B触发带后，须待5m底/顶分型或MACD柱缩短再动手，不提前接飞刀。",
-            "高波动事件前30–60分钟若无浮盈缓冲，优先兑现日内做T仓位，数据公布后等15m收盘确认方向。",
-        ]
+        if is_t0:
+            discipline = [
+                f"当日15m主控：{t_rule}执行，开盘前15分钟先观察缺口与量价是否站稳 {zg}/{zd}。",
+                "5m区间套确认：价格进入A/B触发带后，须待5m底/顶分型或MACD柱缩短再动手，不提前接飞刀。",
+                "高波动事件前30–60分钟若无浮盈缓冲，优先兑现日内做T仓位，数据公布后等15m收盘确认方向。",
+            ]
+        else:
+            discipline = [
+                f"当日15m主控：{t_rule}；开盘前15分钟先观察缺口与量能是否站稳 {zg}/{zd}，无底仓不盲目追高。",
+                "5m区间套确认：价格进入A/B触发带后，须待5m底/顶分型或MACD柱缩短再动手，严禁提前接飞刀。",
+                "T+1风控：当日新买份额需次日方可卖出，优先利用已有底仓高抛低吸；有效跌破硬失效位按纪律止损。",
+            ]
     else:
         summary_cn = f"日线处于{d_dir_cn}{d_sure}，60m位于{pos_cn}[{zd}~{zg}]，{lv['divergence_hint']['summary_cn']}{sub_hint}。"
-        discipline = [
-            f"交易机制：{t_rule}；仅在60m关键边界与15m/5m共振区执行，中枢中部尽量少折腾。",
-            "高影响事件（如FOMC纪要/非农/CPI）公布前30–60分钟降杠杆/兑现日内机动仓，禁止裸押单边。",
-            "上期所夜盘与节假日前无夜盘窗口须防范跳空缺口，所有策略以硬失效位收盘确认作为止损红线。",
-        ]
+        if is_t0:
+            discipline = [
+                f"交易机制：{t_rule}；仅在60m关键边界与15m/5m共振区执行，中枢中部尽量少折腾。",
+                "高影响事件（如FOMC纪要/非农/CPI）公布前30–60分钟降杠杆/兑现日内机动仓，禁止裸押单边。",
+                "上期所夜盘与节假日前无夜盘窗口须防范跳空缺口，所有策略以硬失效位收盘确认作为止损红线。",
+            ]
+        else:
+            discipline = [
+                f"交易机制：{t_rule}；仅在60m关键边界与15m/5m共振区执行波段/底仓做T，中枢中部尽量少折腾。",
+                "宏观与板块风控：高影响数据（如官方PMI/FOMC纪要）及节假日前后控制仓位，防早盘跳空与科技板块高弹性分化。",
+                "所有低吸/波段仓位均以硬失效位收盘确认作为止损红线，严禁在向下破位未企稳前持续加仓摊低。",
+            ]
 
     if_then_plan = {
         "focus_level": focus_lv,
         "bias_label": bias_label,
+        "t_rule": t_rule,
         "scenarios": {
             "A": {
                 "name": "场景A · 回踩低吸",

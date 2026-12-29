@@ -20,7 +20,7 @@ on:
       symbols:
         description: '逗号分隔的标的列表'
         required: true
-        default: 'AU0,518880'
+        default: 'AU0,518880,159516'
         type: string
 
 permissions:
@@ -58,10 +58,10 @@ jobs:
             SYMBOLS="${{ inputs.symbols }}"
           elif [ "${{ github.event.schedule }}" = "0 0 * * 1" ]; then
             MODE="weekly_full"
-            SYMBOLS="AU0,518880"
+            SYMBOLS="AU0,518880,159516"
           else
             MODE="daily_15m"
-            SYMBOLS="AU0,518880"
+            SYMBOLS="AU0,518880,159516"
           fi
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "symbols=$SYMBOLS" >> "$GITHUB_OUTPUT"

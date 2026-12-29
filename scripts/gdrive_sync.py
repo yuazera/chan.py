@@ -59,7 +59,7 @@ def guess_mime(path: Path) -> str:
 # CLI Backend (using official gdrive CLI with caching & retry)
 # ---------------------------------------------------------------------------
 
-def run_cmd_with_retry(cmd: List[str], max_retries: int = 3, retry_delay: float = 2.0) -> subprocess.CompletedProcess:
+def run_cmd_with_retry(cmd: List[str], max_retries: int = 5, retry_delay: float = 3.0) -> subprocess.CompletedProcess:
     last_proc: Optional[subprocess.CompletedProcess] = None
     for attempt in range(1, max_retries + 1):
         proc = subprocess.run(cmd, capture_output=True, text=True)
@@ -67,7 +67,7 @@ def run_cmd_with_retry(cmd: List[str], max_retries: int = 3, retry_delay: float 
             return proc
         last_proc = proc
         err_lower = (proc.stderr or "").lower() + (proc.stdout or "").lower()
-        if "rate" in err_lower or "quota" in err_lower or "limit" in err_lower or "transient" in err_lower:
+        if "rate" in err_lower or "quota" in err_lower or "limit" in err_lower or "transient" in err_lower or "403" in err_lower:
             time.sleep(retry_delay * attempt)
             continue
         time.sleep(1.0)
@@ -159,6 +159,7 @@ def sync_via_cli(
                 print(f"  - ERROR upload {fp.name}: {proc.stderr}", file=sys.stderr)
             else:
                 print(f"  - CREATE {fp.name}")
+        time.sleep(0.35)
 
     if not skip_archive:
         archive_root_id = root_children.get("archive", {}).get("id", DEFAULT_ARCHIVE_FOLDER_ID)
@@ -189,6 +190,7 @@ def sync_via_cli(
                     print(f"  - ERROR upload {fp.name}: {proc.stderr}", file=sys.stderr)
                 else:
                     print(f"  - CREATE {fp.name}")
+            time.sleep(0.35)
 
     print("[gdrive_sync-cli] Done.")
     return 0
