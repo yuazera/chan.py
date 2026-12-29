@@ -1,13 +1,13 @@
 {
-  "mode": "weekly_full",
-  "generated_at_cst": "2026-12-28 08:15:08",
+  "mode": "daily_15m",
+  "generated_at_cst": "2026-12-29 08:04:18",
   "symbols_ok": [
     "AU0",
     "518880"
   ],
   "symbols_failed": {},
   "calendar_status": "partial (https://nfs.faireconomy.media/ff_calendar_nextweek.json: HTTP 404)",
-  "event_count": 4,
+  "event_count": 2,
   "files": [
     "518880_latest.html",
     "518880_latest.json",
