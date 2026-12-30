@@ -1,15 +1,15 @@
 # 沪金主力 (AU0) · 当日 15m 走势预测
 
 ## 1. 数据来源与状态
-- **生成时间（UTC+8）**：2026-12-30 10:09:21
-- **最新价格 / 时间**：`764.32`（2026-12-30 10:10）
+- **生成时间（UTC+8）**：2026-12-30 11:54:59
+- **最新价格 / 时间**：`763.98`（2026-12-30 11:30）
 - **数据源**：1d: akshare.futures_zh_daily_sina(AU0)；60m: akshare.futures_zh_min_sina(AU0)；15m: akshare.futures_zh_min_sina(AU0)；5m: akshare.futures_zh_min_sina(AU0)
 
 ## 2. 闭市期间美盘联动与突发事件
-- **联动摘要**：COMEX金(GC=F) 3563.3 (-1.10%) ｜ GLD 324.74 (-1.30%) ｜ DXY 106.8 (+0.38%) ｜ US10Y 5.064% (+2.8bp)
+- **联动摘要**：COMEX金(GC=F) 3560.2 (-1.19%) ｜ GLD 324.74 (-1.30%) ｜ DXY 106.83 (+0.41%) ｜ US10Y 5.064% (+2.8bp)
+- **[美债/利率/美元异动/贵金属异动]** Gold News: Dollar Pauses, but 10-Year Yield Above 5% Keeps Buyers in Check（FXEmpire · 2026-12-30 08:18）
 - **[美联储/通胀/贵金属异动]** Gold slides below $3,550 ahead of Fed Minutes: Weakest year since 2013 in sight?（www.tmgm.com · 2026-12-30 07:03）
 - **[美联储/通胀/贵金属异动]** Gold slumps below $3,550, set for weakest year since 2013 ahead of Fed Minutes（FXStreet · 2026-12-30 06:58）
-- **[美债/利率/美元异动/贵金属异动]** Gold News: Dollar Pauses, but 10-Year Yield Above 5% Keeps Buyers in Check（FXEmpire · 2026-12-30 06:57）
 - **[美债/利率/美元异动/贵金属异动]** Gold falls toward $3,540, silver surrenders gains as U.S. dollar strengthens, Treasury yields climb – Kitco PM Report（Kitco · 2026-12-30 06:37）
 
 ## 3. 自上而下结构导读
@@ -17,10 +17,10 @@
 - **当前偏向（15m）**：偏弱防守 / 警惕反抽三卖压制
 
 ## 4. If-Then 核心执行路径
-- **场景A · 回踩低吸**：回踩 [762.94 ~ 764.32] 出现5m底分型/绿柱缩短 → 目标 `783.68` / `788.72` ｜ **硬失效**：`760.80`
+- **场景A · 回踩低吸**：回踩 [762.61 ~ 763.99] 出现5m底分型/绿柱缩短 → 目标 `783.68` / `788.72` ｜ **硬失效**：`760.55`
 - **场景B · 冲高高抛**：冲高 [784.41 ~ 788.72] 出现5m顶分型/红柱缩短 → 回补 `783.68` ｜ **硬失效**：`789.82`
-- **场景C上 · 突破三买**：放量突破 788.72 后回踩不破 784.96 → 顺势跟随，目标 793.31
-- **场景C下 · 破位防守**：有效跌破 760.8 且反抽不过 762.86 → 放弃抄底，下看 756.21
+- **场景C上 · 突破三买**：放量突破 788.72 后回踩不破 784.96 → 顺势跟随，目标 793.3
+- **场景C下 · 破位防守**：有效跌破 760.8 且反抽不过 762.86 → 放弃抄底，下看 756.22
 
 ## 5. 高影响事件窗口（UTC+8）
 - **2026-12-31 03:00** US FOMC纪要（高波 · 利率/鹰鸽风险）—— 公布前30–60m减仓，关注国内夜盘02:30收盘后的跳空风险
