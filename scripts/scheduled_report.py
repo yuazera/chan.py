@@ -513,11 +513,12 @@ def render_enhanced_summary(
             lines.append(f"- 暂无高信号突发快讯（状态：{bn.get('status', 'unknown')}）")
         lines.append("")
 
+    price_lbl = "前收盘价" if fut.get("has_night_lead") else "最新价"
     lines += [
         "---",
         "",
         f"## 一、黄金实盘操作标的：{etf['display_name']}（融合沪金 `{ref_sym}` + 美盘 `GC=F/GLD/DXY/US10Y` 先导）",
-        f"- **前收盘价**：`{etf['latest_price']}`（{etf['latest_time']}）｜ **主级别**：`{etf['if_then_plan']['focus_level']}` ｜ **偏向**：{etf['if_then_plan']['bias_label']}",
+        f"- **{price_lbl}**：`{etf['latest_price']}`（{etf['latest_time']}）｜ **主级别**：`{etf['if_then_plan']['focus_level']}` ｜ **偏向**：{etf['if_then_plan']['bias_label']}",
         f"- **期货与美盘先导联动**：`{ref_sym}` 最新 `{fut.get('ref_latest_price')}`（{fut.get('ref_latest_time')}，盘后 `{fut.get('au0_post_etf_pct', 0.0):+0.2f}%`）｜ 02:30后 COMEX金续动 `{fut.get('gc_post_au0_pct', 0.0):+0.2f}%` ｜ **合计隐含开盘参考约 `{fut.get('implied_etf_open')}`（`{fut.get('total_implied_pct', 0.0):+0.2f}%`）**｜ 5m信号：{fut.get('au0_latest_5m_bsp')}",
         f"- **执行指引**：{fut.get('guidance_cn')}",
         f"- **近端中枢边界**：`15m` [{z15.get('zd')} ~ {z15.get('zg')}] ({z15.get('price_pos')}) ｜ `5m` [{z5.get('zd')} ~ {z5.get('zg')}] ({z5.get('price_pos')})",

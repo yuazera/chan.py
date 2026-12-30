@@ -108,25 +108,35 @@ def _fetch_single_ticker(symbol: str, label_cn: str, kind: str) -> Dict[str, Any
     }
     try:
         tk = yf.Ticker(symbol)
-        hist_d = tk.history(period="7d", interval="1d", auto_adjust=False)
+        hist_d = tk.history(period="10d", interval="1d", auto_adjust=False)
         if hist_d is None or hist_d.empty:
             rec["error"] = "empty daily history"
             return rec
 
-        closes = [float(x) for x in hist_d["Close"].dropna().tolist()]
-        if not closes:
+        hist_d = hist_d.dropna(subset=["Close"])
+        if hist_d.empty:
             rec["error"] = "no valid close"
             return rec
 
+        daily_dates = [ts.date() for ts in hist_d.index]
+        closes = [float(x) for x in hist_d["Close"].tolist()]
+        last_daily_date = daily_dates[-1]
         latest_price = closes[-1]
         prev_close = closes[-2] if len(closes) >= 2 else closes[-1]
         latest_dt = hist_d.index[-1]
 
-        # Try 15m intraday bars to capture latest after-hours / Asian-session price (vital for GC=F, DX-Y.NYB, ^TNX)
+        # Try 15m intraday bars to capture latest after-hours / Asian-session price
         intraday_bars: List[Dict[str, Any]] = []
+        last_intra_local_date = None
         try:
-            hist_15m = tk.history(period="5d", interval="15m", auto_adjust=False, prepost=(symbol in ("GLD", "SOXX", "SMH")))
+            hist_15m = tk.history(
+                period="5d",
+                interval="15m",
+                auto_adjust=False,
+                prepost=(symbol in ("GLD", "SOXX", "SMH")),
+            )
             if hist_15m is not None and not hist_15m.empty:
+                daily_tz = hist_d.index.tz
                 for ts, row in hist_15m.iterrows():
                     c = float(row["Close"])
                     if c != c:  # NaN
@@ -136,11 +146,42 @@ def _fetch_single_ticker(symbol: str, label_cn: str, kind: str) -> Dict[str, Any
                         dt = dt.replace(tzinfo=timezone.utc)
                     dt_cst = dt.astimezone(CST)
                     intraday_bars.append({"t_cst": dt_cst.strftime("%Y-%m-%d %H:%M"), "c": c})
+                    dt_local = dt.astimezone(daily_tz) if daily_tz is not None else dt
+                    last_intra_local_date = dt_local.date()
                 if intraday_bars:
                     latest_price = intraday_bars[-1]["c"]
                     rec["latest_time_cst"] = intraday_bars[-1]["t_cst"]
         except Exception:
             pass
+
+        # Align prev_close strictly to the trading day BEFORE the latest intraday bar:
+        # If Yahoo daily history has not yet finalized the latest session bar (last_intra_local_date > last_daily_date),
+        # then closes[-1] IS the previous session's close (not closes[-2]).
+        if last_intra_local_date is not None:
+            prior_closes = [c for d, c in zip(daily_dates, closes) if d < last_intra_local_date]
+            if prior_closes:
+                prev_close = prior_closes[-1]
+        else:
+            # Prefer fast_info previous close when available and daily bar might lag
+            try:
+                fi_prev = tk.fast_info.get("regular_market_previous_close") or tk.fast_info.get("previous_close")
+                if fi_prev and float(fi_prev) > 0:
+                    prev_close = float(fi_prev)
+            except Exception:
+                pass
+
+        # For US regular-session equities/ETFs, cross-check fast_info.previous_close if intraday prepost rolled past midnight
+        if symbol in ("GLD", "SOXX", "SMH", "ASML", "AMAT", "LRCX", "KLAC", "^IXIC", "^GSPC"):
+            try:
+                fi = tk.fast_info
+                fi_prev = fi.get("regular_market_previous_close") or fi.get("previous_close")
+                fi_last = fi.get("last_price")
+                if fi_prev and float(fi_prev) > 0:
+                    prev_close = float(fi_prev)
+                if fi_last and float(fi_last) > 0:
+                    latest_price = float(fi_last)
+            except Exception:
+                pass
 
         if not rec["latest_time_cst"]:
             try:
