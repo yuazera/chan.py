@@ -3,7 +3,7 @@
   "display_name": "沪金主力 (AU0)",
   "asset_type": "future",
   "mode": "daily_15m",
-  "generated_at_cst": "2026-12-30 10:06:35",
+  "generated_at_cst": "2026-12-30 10:09:21",
   "fallback_used": false,
   "fallback_warning": "",
   "latest_price": 764.32,
@@ -7184,7 +7184,7 @@
     ]
   },
   "macro_events": {
-    "fetched_at_cst": "2026-12-30 10:06:35",
+    "fetched_at_cst": "2026-12-30 10:09:21",
     "window_days": 2,
     "calendar_status": "ok",
     "events": [
@@ -7251,17 +7251,17 @@
     ]
   },
   "us_overnight": {
-    "fetched_at_cst": "2026-12-30 10:06:35",
+    "fetched_at_cst": "2026-12-30 10:09:21",
     "relevant_quotes": [
       {
         "symbol": "GC=F",
         "label_cn": "COMEX黄金期货",
         "kind": "price",
         "ok": true,
-        "price": 3566.8,
+        "price": 3563.3,
         "prev_close": 3603.1,
-        "change": -36.3,
-        "change_pct": -1.01,
+        "change": -39.8,
+        "change_pct": -1.1,
         "change_bp": null,
         "latest_time_cst": "2026-12-30 09:45",
         "error": ""
@@ -7272,9 +7272,9 @@
         "kind": "price",
         "ok": true,
         "price": 324.74,
-        "prev_close": 332.44,
-        "change": -7.7,
-        "change_pct": -2.32,
+        "prev_close": 329.02,
+        "change": -4.28,
+        "change_pct": -1.3,
         "change_bp": null,
         "latest_time_cst": "2026-12-30 08:45",
         "error": ""
@@ -7284,10 +7284,10 @@
         "label_cn": "COMEX白银期货",
         "kind": "price",
         "ok": true,
-        "price": 41.54,
+        "price": 41.45,
         "prev_close": 41.55,
-        "change": -0.01,
-        "change_pct": -0.03,
+        "change": -0.1,
+        "change_pct": -0.25,
         "change_bp": null,
         "latest_time_cst": "2026-12-30 09:45",
         "error": ""
@@ -7297,10 +7297,10 @@
         "label_cn": "美元指数(DXY)",
         "kind": "index",
         "ok": true,
-        "price": 106.79,
+        "price": 106.8,
         "prev_close": 106.4,
-        "change": 0.39,
-        "change_pct": 0.36,
+        "change": 0.4,
+        "change_pct": 0.38,
         "change_bp": null,
         "latest_time_cst": "2026-12-30 09:45",
         "error": ""
@@ -7332,7 +7332,7 @@
         "error": ""
       }
     ],
-    "summary_cn": "COMEX金(GC=F) 3566.8 (-1.01%) ｜ GLD 324.74 (-2.32%) ｜ DXY 106.79 (+0.36%) ｜ US10Y 5.064% (+2.8bp)",
+    "summary_cn": "COMEX金(GC=F) 3563.3 (-1.10%) ｜ GLD 324.74 (-1.30%) ｜ DXY 106.8 (+0.38%) ｜ US10Y 5.064% (+2.8bp)",
     "breaking_news": [
       {
         "bucket": "gold_macro",

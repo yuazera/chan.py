@@ -1,12 +1,12 @@
 # 沪金主力 (AU0) · 当日 15m 走势预测
 
 ## 1. 数据来源与状态
-- **生成时间（UTC+8）**：2026-12-30 10:06:35
+- **生成时间（UTC+8）**：2026-12-30 10:09:21
 - **最新价格 / 时间**：`764.32`（2026-12-30 10:10）
 - **数据源**：1d: akshare.futures_zh_daily_sina(AU0)；60m: akshare.futures_zh_min_sina(AU0)；15m: akshare.futures_zh_min_sina(AU0)；5m: akshare.futures_zh_min_sina(AU0)
 
 ## 2. 闭市期间美盘联动与突发事件
-- **联动摘要**：COMEX金(GC=F) 3566.8 (-1.01%) ｜ GLD 324.74 (-2.32%) ｜ DXY 106.79 (+0.36%) ｜ US10Y 5.064% (+2.8bp)
+- **联动摘要**：COMEX金(GC=F) 3563.3 (-1.10%) ｜ GLD 324.74 (-1.30%) ｜ DXY 106.8 (+0.38%) ｜ US10Y 5.064% (+2.8bp)
 - **[美联储/通胀/贵金属异动]** Gold slides below $3,550 ahead of Fed Minutes: Weakest year since 2013 in sight?（www.tmgm.com · 2026-12-30 07:03）
 - **[美联储/通胀/贵金属异动]** Gold slumps below $3,550, set for weakest year since 2013 ahead of Fed Minutes（FXStreet · 2026-12-30 06:58）
 - **[美债/利率/美元异动/贵金属异动]** Gold News: Dollar Pauses, but 10-Year Yield Above 5% Keeps Buyers in Check（FXEmpire · 2026-12-30 06:57）
