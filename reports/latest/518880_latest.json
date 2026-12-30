@@ -3,11 +3,11 @@
   "display_name": "黄金ETF (518880)",
   "asset_type": "etf",
   "mode": "daily_15m",
-  "generated_at_cst": "2026-12-30 08:03:18",
+  "generated_at_cst": "2026-12-30 10:06:35",
   "fallback_used": false,
   "fallback_warning": "",
-  "latest_price": 7.386,
-  "latest_time": "2026-12-29 15:00",
+  "latest_price": 7.242,
+  "latest_time": "2026-12-30 10:10",
   "latest_level": "5m",
   "levels": {
     "1d": {
@@ -1785,17 +1785,17 @@
     "60m": {
       "level": "60m",
       "bar_count": 900,
-      "latest_time": "2026-12-29 15:00",
-      "latest_price": 7.386,
+      "latest_time": "2026-12-30 10:30",
+      "latest_price": 7.242,
       "latest_bar": {
-        "open": 7.384,
-        "high": 7.394,
-        "low": 7.374,
-        "close": 7.386,
+        "open": 7.222,
+        "high": 7.261,
+        "low": 7.221,
+        "close": 7.242,
         "macd": {
-          "dif": -0.0284,
-          "dea": -0.0308,
-          "hist": 0.0049
+          "dif": -0.0378,
+          "dea": -0.0322,
+          "hist": -0.0113
         }
       },
       "recent_bi": [
@@ -1960,12 +1960,12 @@
           "dir": "down",
           "begin_time": "2026-12-24 15:00",
           "begin_price": 7.488,
-          "end_time": "2026-12-29 10:30",
-          "end_price": 7.343,
-          "amp_pct": -1.94,
-          "macd_area": 0.0103,
-          "macd_peak": 0.0028,
-          "is_sure": true
+          "end_time": "2026-12-30 10:30",
+          "end_price": 7.221,
+          "amp_pct": -3.57,
+          "macd_area": 0.0235,
+          "macd_peak": 0.0113,
+          "is_sure": false
         }
       ],
       "recent_seg": [
@@ -2017,15 +2017,15 @@
           "end_time": "2026-12-10 14:00",
           "end_price": 7.754,
           "bi_count": 3,
-          "is_sure": true
+          "is_sure": false
         },
         {
           "idx": 6,
           "dir": "down",
           "begin_time": "2026-12-10 14:00",
           "begin_price": 7.754,
-          "end_time": "2026-12-29 10:30",
-          "end_price": 7.343,
+          "end_time": "2026-12-30 10:30",
+          "end_price": 7.221,
           "bi_count": 3,
           "is_sure": false
         }
@@ -2139,17 +2139,6 @@
         "summary_cn": "底背驰警示（创新极值但MACD力度减弱）"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-11-13 14:00",
-          "o": 8.0,
-          "h": 8.003,
-          "l": 7.951,
-          "c": 7.971,
-          "v": 134057992.0,
-          "dif": -0.0665,
-          "dea": -0.0238,
-          "macd": -0.0856
-        },
         {
           "t": "2026-11-13 15:00",
           "o": 7.971,
@@ -3568,6 +3557,17 @@
           "dif": -0.0284,
           "dea": -0.0308,
           "macd": 0.0049
+        },
+        {
+          "t": "2026-12-30 10:30",
+          "o": 7.222,
+          "h": 7.261,
+          "l": 7.221,
+          "c": 7.242,
+          "v": 120883500.0,
+          "dif": -0.0378,
+          "dea": -0.0322,
+          "macd": -0.0113
         }
       ],
       "source": "sina.CN_MarketData",
@@ -3577,20 +3577,32 @@
     "15m": {
       "level": "15m",
       "bar_count": 900,
-      "latest_time": "2026-12-29 15:00",
-      "latest_price": 7.386,
+      "latest_time": "2026-12-30 10:15",
+      "latest_price": 7.242,
       "latest_bar": {
-        "open": 7.391,
-        "high": 7.391,
-        "low": 7.382,
-        "close": 7.386,
+        "open": 7.249,
+        "high": 7.25,
+        "low": 7.241,
+        "close": 7.242,
         "macd": {
-          "dif": -0.0002,
-          "dea": -0.0043,
-          "hist": 0.0083
+          "dif": -0.0251,
+          "dea": -0.0116,
+          "hist": -0.027
         }
       },
       "recent_bi": [
+        {
+          "idx": 20,
+          "dir": "up",
+          "begin_time": "2026-12-02 11:30",
+          "begin_price": 7.281,
+          "end_time": "2026-12-03 11:00",
+          "end_price": 7.492,
+          "amp_pct": 2.9,
+          "macd_area": 0.2585,
+          "macd_peak": 0.0376,
+          "is_sure": true
+        },
         {
           "idx": 21,
           "dir": "down",
@@ -3740,27 +3752,25 @@
           "dir": "down",
           "begin_time": "2026-12-24 14:30",
           "begin_price": 7.488,
-          "end_time": "2026-12-29 10:15",
-          "end_price": 7.343,
-          "amp_pct": -1.94,
-          "macd_area": 0.2135,
+          "end_time": "2026-12-30 09:45",
+          "end_price": 7.221,
+          "amp_pct": -3.57,
+          "macd_area": 0.2236,
           "macd_peak": 0.0128,
           "is_sure": true
-        },
-        {
-          "idx": 34,
-          "dir": "up",
-          "begin_time": "2026-12-29 10:15",
-          "begin_price": 7.343,
-          "end_time": "2026-12-29 14:45",
-          "end_price": 7.394,
-          "amp_pct": 0.69,
-          "macd_area": 0.054,
-          "macd_peak": 0.0086,
-          "is_sure": false
         }
       ],
       "recent_seg": [
+        {
+          "idx": 0,
+          "dir": "up",
+          "begin_time": "2026-10-13 10:00",
+          "begin_price": 8.516,
+          "end_time": "2026-10-13 13:30",
+          "end_price": 8.621,
+          "bi_count": 1,
+          "is_sure": false
+        },
         {
           "idx": 1,
           "dir": "down",
@@ -3806,19 +3816,9 @@
           "dir": "down",
           "begin_time": "2026-12-10 13:30",
           "begin_price": 7.754,
-          "end_time": "2026-12-29 10:15",
-          "end_price": 7.343,
+          "end_time": "2026-12-30 09:45",
+          "end_price": 7.221,
           "bi_count": 5,
-          "is_sure": false
-        },
-        {
-          "idx": 6,
-          "dir": "up",
-          "begin_time": "2026-12-29 10:15",
-          "begin_price": 7.343,
-          "end_time": "2026-12-29 14:45",
-          "end_price": 7.394,
-          "bi_count": 1,
           "is_sure": false
         }
       ],
@@ -3871,6 +3871,15 @@
       "recent_bsp": [
         {
           "types": [
+            "1p"
+          ],
+          "side": "buy",
+          "price": 7.169,
+          "time": "2026-11-25 15:00",
+          "is_sure": true
+        },
+        {
+          "types": [
             "2"
           ],
           "side": "buy",
@@ -3911,60 +3920,18 @@
             "1"
           ],
           "side": "buy",
-          "price": 7.343,
-          "time": "2026-12-29 10:15",
+          "price": 7.221,
+          "time": "2026-12-30 09:45",
           "is_sure": true
-        },
-        {
-          "types": [
-            "3a"
-          ],
-          "side": "sell",
-          "price": 7.394,
-          "time": "2026-12-29 14:45",
-          "is_sure": false
         }
       ],
       "divergence_hint": {
-        "dir": "up",
-        "new_extreme": false,
+        "dir": "down",
+        "new_extreme": true,
         "is_weakening": true,
-        "summary_cn": "未破前高，关注内部结构转折"
+        "summary_cn": "底背驰警示（创新极值但MACD力度减弱）"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-12-17 14:45",
-          "o": 7.555,
-          "h": 7.564,
-          "l": 7.552,
-          "c": 7.557,
-          "v": 27664000.0,
-          "dif": 0.0001,
-          "dea": -0.0011,
-          "macd": 0.0024
-        },
-        {
-          "t": "2026-12-17 15:00",
-          "o": 7.557,
-          "h": 7.561,
-          "l": 7.556,
-          "c": 7.557,
-          "v": 15560500.0,
-          "dif": 0.0006,
-          "dea": -0.0008,
-          "macd": 0.0026
-        },
-        {
-          "t": "2026-12-18 09:45",
-          "o": 7.594,
-          "h": 7.61,
-          "l": 7.591,
-          "c": 7.609,
-          "v": 43488500.0,
-          "dif": 0.005,
-          "dea": 0.0004,
-          "macd": 0.0093
-        },
         {
           "t": "2026-12-18 10:00",
           "o": 7.608,
@@ -5361,6 +5328,39 @@
           "dif": -0.0002,
           "dea": -0.0043,
           "macd": 0.0083
+        },
+        {
+          "t": "2026-12-30 09:45",
+          "o": 7.222,
+          "h": 7.255,
+          "l": 7.221,
+          "c": 7.246,
+          "v": 75003700.0,
+          "dif": -0.0107,
+          "dea": -0.0056,
+          "macd": -0.0102
+        },
+        {
+          "t": "2026-12-30 10:00",
+          "o": 7.246,
+          "h": 7.261,
+          "l": 7.243,
+          "c": 7.249,
+          "v": 31518400.0,
+          "dif": -0.0186,
+          "dea": -0.0082,
+          "macd": -0.0207
+        },
+        {
+          "t": "2026-12-30 10:15",
+          "o": 7.249,
+          "h": 7.25,
+          "l": 7.241,
+          "c": 7.242,
+          "v": 14361400.0,
+          "dif": -0.0251,
+          "dea": -0.0116,
+          "macd": -0.027
         }
       ],
       "source": "sina.CN_MarketData",
@@ -5370,32 +5370,20 @@
     "5m": {
       "level": "5m",
       "bar_count": 900,
-      "latest_time": "2026-12-29 15:00",
-      "latest_price": 7.386,
+      "latest_time": "2026-12-30 10:10",
+      "latest_price": 7.242,
       "latest_bar": {
-        "open": 7.385,
-        "high": 7.386,
-        "low": 7.382,
-        "close": 7.386,
+        "open": 7.247,
+        "high": 7.249,
+        "low": 7.241,
+        "close": 7.242,
         "macd": {
-          "dif": 0.0052,
-          "dea": 0.0049,
-          "hist": 0.0006
+          "dif": -0.0349,
+          "dea": -0.023,
+          "hist": -0.0238
         }
       },
       "recent_bi": [
-        {
-          "idx": 10,
-          "dir": "down",
-          "begin_time": "2026-12-10 13:30",
-          "begin_price": 7.754,
-          "end_time": "2026-12-11 11:05",
-          "end_price": 7.434,
-          "amp_pct": -4.13,
-          "macd_area": 0.6086,
-          "macd_peak": 0.0559,
-          "is_sure": true
-        },
         {
           "idx": 11,
           "dir": "up",
@@ -5551,14 +5539,26 @@
           "macd_area": 0.0393,
           "macd_peak": 0.0044,
           "is_sure": true
+        },
+        {
+          "idx": 24,
+          "dir": "down",
+          "begin_time": "2026-12-29 14:45",
+          "begin_price": 7.394,
+          "end_time": "2026-12-30 09:35",
+          "end_price": 7.221,
+          "amp_pct": -2.34,
+          "macd_area": 0.0171,
+          "macd_peak": 0.0171,
+          "is_sure": true
         }
       ],
       "recent_seg": [
         {
           "idx": 0,
           "dir": "down",
-          "begin_time": "2026-12-03 10:55",
-          "begin_price": 7.492,
+          "begin_time": "2026-12-03 11:30",
+          "begin_price": 7.467,
           "end_time": "2026-12-04 14:00",
           "end_price": 7.419,
           "bi_count": 3,
@@ -5616,7 +5616,7 @@
           "dd": 7.36,
           "gg": 7.488,
           "is_sure": true,
-          "price_pos": "inside"
+          "price_pos": "below_ZD"
         }
       ],
       "recent_bsp": [
@@ -5659,100 +5659,12 @@
         }
       ],
       "divergence_hint": {
-        "dir": "up",
+        "dir": "down",
         "new_extreme": true,
-        "is_weakening": true,
-        "summary_cn": "顶背驰警示（创新极值但MACD力度减弱）"
+        "is_weakening": false,
+        "summary_cn": "顺向创新低，动能未明显衰减"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-12-25 10:45",
-          "o": 7.425,
-          "h": 7.425,
-          "l": 7.42,
-          "c": 7.422,
-          "v": 5074000.0,
-          "dif": -0.0075,
-          "dea": -0.0054,
-          "macd": -0.0042
-        },
-        {
-          "t": "2026-12-25 10:50",
-          "o": 7.422,
-          "h": 7.424,
-          "l": 7.418,
-          "c": 7.419,
-          "v": 3541100.0,
-          "dif": -0.008,
-          "dea": -0.0059,
-          "macd": -0.0041
-        },
-        {
-          "t": "2026-12-25 10:55",
-          "o": 7.418,
-          "h": 7.42,
-          "l": 7.418,
-          "c": 7.418,
-          "v": 2636200.0,
-          "dif": -0.0084,
-          "dea": -0.0064,
-          "macd": -0.0039
-        },
-        {
-          "t": "2026-12-25 11:00",
-          "o": 7.418,
-          "h": 7.42,
-          "l": 7.418,
-          "c": 7.419,
-          "v": 2504600.0,
-          "dif": -0.0085,
-          "dea": -0.0068,
-          "macd": -0.0033
-        },
-        {
-          "t": "2026-12-25 11:05",
-          "o": 7.418,
-          "h": 7.421,
-          "l": 7.418,
-          "c": 7.42,
-          "v": 1164800.0,
-          "dif": -0.0084,
-          "dea": -0.0072,
-          "macd": -0.0025
-        },
-        {
-          "t": "2026-12-25 11:10",
-          "o": 7.421,
-          "h": 7.422,
-          "l": 7.407,
-          "c": 7.408,
-          "v": 7301200.0,
-          "dif": -0.0092,
-          "dea": -0.0076,
-          "macd": -0.0033
-        },
-        {
-          "t": "2026-12-25 11:15",
-          "o": 7.408,
-          "h": 7.413,
-          "l": 7.405,
-          "c": 7.412,
-          "v": 4305500.0,
-          "dif": -0.0094,
-          "dea": -0.0079,
-          "macd": -0.003
-        },
-        {
-          "t": "2026-12-25 11:20",
-          "o": 7.413,
-          "h": 7.415,
-          "l": 7.412,
-          "c": 7.414,
-          "v": 2417900.0,
-          "dif": -0.0093,
-          "dea": -0.0082,
-          "macd": -0.0022
-        },
         {
           "t": "2026-12-25 11:25",
           "o": 7.415,
@@ -7094,6 +7006,94 @@
           "dif": 0.0052,
           "dea": 0.0049,
           "macd": 0.0006
+        },
+        {
+          "t": "2026-12-30 09:35",
+          "o": 7.222,
+          "h": 7.251,
+          "l": 7.221,
+          "c": 7.251,
+          "v": 42152900.0,
+          "dif": -0.0058,
+          "dea": 0.0027,
+          "macd": -0.0171
+        },
+        {
+          "t": "2026-12-30 09:40",
+          "o": 7.251,
+          "h": 7.253,
+          "l": 7.246,
+          "c": 7.249,
+          "v": 16483000.0,
+          "dif": -0.0145,
+          "dea": -0.0007,
+          "macd": -0.0276
+        },
+        {
+          "t": "2026-12-30 09:45",
+          "o": 7.249,
+          "h": 7.255,
+          "l": 7.243,
+          "c": 7.246,
+          "v": 16367800.0,
+          "dif": -0.0214,
+          "dea": -0.0049,
+          "macd": -0.0331
+        },
+        {
+          "t": "2026-12-30 09:50",
+          "o": 7.246,
+          "h": 7.256,
+          "l": 7.243,
+          "c": 7.254,
+          "v": 12022900.0,
+          "dif": -0.0259,
+          "dea": -0.0091,
+          "macd": -0.0337
+        },
+        {
+          "t": "2026-12-30 09:55",
+          "o": 7.254,
+          "h": 7.26,
+          "l": 7.251,
+          "c": 7.26,
+          "v": 9094800.0,
+          "dif": -0.0287,
+          "dea": -0.013,
+          "macd": -0.0314
+        },
+        {
+          "t": "2026-12-30 10:00",
+          "o": 7.259,
+          "h": 7.261,
+          "l": 7.248,
+          "c": 7.249,
+          "v": 10400700.0,
+          "dif": -0.0314,
+          "dea": -0.0167,
+          "macd": -0.0295
+        },
+        {
+          "t": "2026-12-30 10:05",
+          "o": 7.249,
+          "h": 7.25,
+          "l": 7.242,
+          "c": 7.247,
+          "v": 10965100.0,
+          "dif": -0.0333,
+          "dea": -0.02,
+          "macd": -0.0267
+        },
+        {
+          "t": "2026-12-30 10:10",
+          "o": 7.247,
+          "h": 7.249,
+          "l": 7.241,
+          "c": 7.242,
+          "v": 3396300.0,
+          "dif": -0.0349,
+          "dea": -0.023,
+          "macd": -0.0238
         }
       ],
       "source": "sina.CN_MarketData",
@@ -7113,7 +7113,7 @@
       "zg": 7.488,
       "mid": 7.461
     },
-    "summary_cn": "60m中枢[8.13~8.293]为日内边界，15m当前位于中枢下方[7.434~7.488]，未破前高，关注内部结构转折；5m最近出现2买(7.358)供区间套参考。"
+    "summary_cn": "60m中枢[8.13~8.293]为日内边界，15m当前位于中枢下方[7.434~7.488]，底背驰警示（创新极值但MACD力度减弱）；5m最近出现2买(7.358)供区间套参考。"
   },
   "if_then_plan": {
     "focus_level": "15m",
@@ -7122,14 +7122,14 @@
     "scenarios": {
       "A": {
         "name": "场景A · 回踩低吸",
-        "trigger_low": 7.373,
-        "trigger_high": 7.386,
-        "trigger_text": "回踩 [7.373 ~ 7.386] 出现5m底分型/绿柱缩短",
+        "trigger_low": 7.229,
+        "trigger_high": 7.242,
+        "trigger_text": "回踩 [7.229 ~ 7.242] 出现5m底分型/绿柱缩短",
         "action_text": "低吸底仓的20%–30%机动仓",
         "target1": 7.461,
         "target2": 7.615,
-        "invalidation": 7.343,
-        "invalidation_text": "有效跌破 7.343 止损退出"
+        "invalidation": 7.21,
+        "invalidation_text": "有效跌破 7.21 止损退出"
       },
       "B": {
         "name": "场景B · 冲高高抛",
@@ -7151,10 +7151,10 @@
       },
       "C_down": {
         "name": "场景C下 · 破位防守",
-        "trigger": 7.343,
-        "target": 7.289,
-        "invalidation": 7.362,
-        "text": "有效跌破 7.343 且反抽不过 7.362 → 放弃抄底，下看 7.289"
+        "trigger": 7.221,
+        "target": 7.167,
+        "invalidation": 7.24,
+        "text": "有效跌破 7.221 且反抽不过 7.24 → 放弃抄底，下看 7.167"
       }
     },
     "discipline": [
@@ -7164,9 +7164,9 @@
     ]
   },
   "macro_events": {
-    "fetched_at_cst": "2026-12-30 08:03:18",
+    "fetched_at_cst": "2026-12-30 10:06:35",
     "window_days": 2,
-    "calendar_status": "partial (https://nfs.faireconomy.media/ff_calendar_nextweek.json: HTTP 404)",
+    "calendar_status": "ok",
     "events": [
       {
         "time_cst": "2026-12-31 03:00",
@@ -7179,7 +7179,7 @@
         "forecast": "",
         "previous": "",
         "impact_tag": "高波 · 利率/鹰鸽风险",
-        "gold_bias": "若偏鹰/推迟降息则利空黄金，偏鸽则利多",
+        "gold_bias": "若偏鹰/推迟降息或加息预期升温则利空黄金，偏鸽则利多",
         "risk_action": "公布前30–60m减仓，关注国内夜盘02:30收盘后的跳空风险",
         "source": "ForexFactory"
       },
@@ -7230,19 +7230,201 @@
       }
     ]
   },
+  "us_overnight": {
+    "fetched_at_cst": "2026-12-30 10:06:35",
+    "relevant_quotes": [
+      {
+        "symbol": "GC=F",
+        "label_cn": "COMEX黄金期货",
+        "kind": "price",
+        "ok": true,
+        "price": 3566.8,
+        "prev_close": 3603.1,
+        "change": -36.3,
+        "change_pct": -1.01,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 09:45",
+        "error": ""
+      },
+      {
+        "symbol": "GLD",
+        "label_cn": "SPDR黄金ETF",
+        "kind": "price",
+        "ok": true,
+        "price": 324.74,
+        "prev_close": 332.44,
+        "change": -7.7,
+        "change_pct": -2.32,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 08:45",
+        "error": ""
+      },
+      {
+        "symbol": "SI=F",
+        "label_cn": "COMEX白银期货",
+        "kind": "price",
+        "ok": true,
+        "price": 41.54,
+        "prev_close": 41.55,
+        "change": -0.01,
+        "change_pct": -0.03,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 09:45",
+        "error": ""
+      },
+      {
+        "symbol": "DX-Y.NYB",
+        "label_cn": "美元指数(DXY)",
+        "kind": "index",
+        "ok": true,
+        "price": 106.79,
+        "prev_close": 106.4,
+        "change": 0.39,
+        "change_pct": 0.36,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 09:45",
+        "error": ""
+      },
+      {
+        "symbol": "^TNX",
+        "label_cn": "美债10Y收益率(%)",
+        "kind": "yield",
+        "ok": true,
+        "price": 5.064,
+        "prev_close": 5.036,
+        "change": 0.028,
+        "change_pct": 0.56,
+        "change_bp": 2.8,
+        "latest_time_cst": "2026-12-30 03:50",
+        "error": ""
+      },
+      {
+        "symbol": "CNY=X",
+        "label_cn": "美元/人民币",
+        "kind": "fx",
+        "ok": true,
+        "price": 6.6646,
+        "prev_close": 6.7052,
+        "change": -0.0406,
+        "change_pct": -0.61,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 10:00",
+        "error": ""
+      }
+    ],
+    "summary_cn": "COMEX金(GC=F) 3566.8 (-1.01%) ｜ GLD 324.74 (-2.32%) ｜ DXY 106.79 (+0.36%) ｜ US10Y 5.064% (+2.8bp)",
+    "breaking_news": [
+      {
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
+        "tags": [
+          "美联储/通胀",
+          "贵金属异动"
+        ],
+        "score": 6,
+        "time_cst": "2026-12-30 07:03",
+        "title": "Gold slides below $3,550 ahead of Fed Minutes: Weakest year since 2013 in sight?",
+        "source": "www.tmgm.com",
+        "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQUEhtazhvdkFYRHhyZHJvVHBJUFRLM0FrY1NIa2hPMzR0NnpOaW9iQ3dxbkxvMlFCeXAyNFNnRVA0V0I3RDJiRDZLdGh0VWQ1RjNwOFJMWnQtNU1OZXRTVkhBdTVEX1RtY1hlM2F0TGZjTGlfRFpYc3dHNVh1VTZhdkU2Y0FUTUsyN1lpTDJPYVFpQk5kWmVrSmN1QW81YkItYktXU2V0QXlYQlhxOE40MUtXNVFneFJVMTM0TC1Qd3ZKanFKbExaUWphbEpKTVU1VjJ3NUF1MlRUR0lMTHc?oc=5"
+      },
+      {
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
+        "tags": [
+          "美联储/通胀",
+          "贵金属异动"
+        ],
+        "score": 6,
+        "time_cst": "2026-12-30 06:58",
+        "title": "Gold slumps below $3,550, set for weakest year since 2013 ahead of Fed Minutes",
+        "source": "FXStreet",
+        "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOVE9ZQjQ5cmpfTU8wYkVGVUNPVnczQnR1bDBmdElJbFhEYkpqdGtEY3lya2I4ZjV1QVJUVWVZR3R5OVBNS0Q0X3d2MEZ2ZXl1Rlc4bDMzQV9JQ1lKWG5lSlZ1YjUzZEpwRmk3N3Q1eFF5SnhnVkpnNXp0cEFmVjFwaU1yRGhSZEVtU0syWG1TcWdkZWg3TkE5SGY1cWZKY2ZIenhjUVBkZjRBTlJhNGpJSkw4OVFWVEVmSDFV?oc=5"
+      },
+      {
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
+        "tags": [
+          "美债/利率",
+          "美元异动",
+          "贵金属异动"
+        ],
+        "score": 6,
+        "time_cst": "2026-12-30 06:57",
+        "title": "Gold News: Dollar Pauses, but 10-Year Yield Above 5% Keeps Buyers in Check",
+        "source": "FXEmpire",
+        "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNZkhHc0VVc29ZUTJGamJrTlMwMm5vU2FwdzZ1WVpHOHZSYkFwNGQ5QmZhcVM1UkRlb2RJY1c4eGwwSUxsaUxQYko5aVctWG85ZXd0WUl4ZVpyWmdKSXhZb2o0QmN6d1BGWTk4QmZydWpkUlY3dmg4ZkdhTUZYWUxLQ21jcEt1eTdyMmhjQXNoREtnT1I3Z2xCVlVnb2xzVkZiTldSem5qeVg5anZLZG9kY1loQ3pLeGU0VDNpNEJYWQ?oc=5"
+      },
+      {
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
+        "tags": [
+          "美债/利率",
+          "美元异动",
+          "贵金属异动"
+        ],
+        "score": 6,
+        "time_cst": "2026-12-30 06:37",
+        "title": "Gold falls toward $3,540, silver surrenders gains as U.S. dollar strengthens, Treasury yields climb – Kitco PM Report",
+        "source": "Kitco",
+        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPYWhmWUtWYmE0NEZuV01HUW9CTmNBQ0ZzQUJOZ1JXWXc2cGRfTk83ZlZvT3ItZFVUd28yc2J2TFFyVDR3a2hXaHB5SngzcFRVUmVHYjhDRU1LbU9VMXZELWh5SFVjcTdfNE43ZmJjQzlUcFZ5SW5oV3Q4NEdtcVhySVAwOEhJXzgwTTQxeGs3aVhUZlY0cFJvaUE2eXMxQU9CeTNWRXYxTW5JbGNyQU15X0dJM1E?oc=5"
+      },
+      {
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
+        "tags": [
+          "美债/利率",
+          "美联储/通胀",
+          "贵金属异动"
+        ],
+        "score": 6,
+        "time_cst": "2026-12-30 05:35",
+        "title": "Silver Stuck Near $42 as 5% Treasury Yields, Fed Minutes Loom Over Metals",
+        "source": "BigGo Finance",
+        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1jSXZKYXNoVmUwTXVBeXltYXFhOUlPcFk4VlBpeWtBaV9VdXRtTmp5WXFyS21zalJ4dS02bFM4ZFlwRXhEQ0RPLVByU3B5dVRLanhpZWw1MUc5VDhhZDZHNV9kMHIzSkUxU1BOcVRTczRuQ0FMSmc?oc=5"
+      },
+      {
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
+        "tags": [
+          "美联储/通胀",
+          "美元异动",
+          "贵金属异动"
+        ],
+        "score": 6,
+        "time_cst": "2026-12-30 03:42",
+        "title": "Gold falls as dollar firms, traders eye Fed minutes",
+        "source": "Reuters",
+        "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOMzlOR0lBbU9PZ1ppODd2R3BRalNsU0VkRUtUNDNPYzNFSWhRREVuVlA4YklzZ3l5UEtDQzRCREcta0dmTUhoR21WMlBPSUpKSFo1UHJsTGlQNlJkRW5TRENJT2pKbWljSjltSzBTVnRZcXc5Q3B6Z0tabXdjQlJ6SnY0cVpncjNlQ1d5LVVuVkpleV8xOVhjaDFNTWZXVjBxT3A2cW8wSVU?oc=5"
+      }
+    ]
+  },
   "futures_reference": {
     "ref_symbol": "AU0",
-    "ref_latest_price": 766.42,
-    "ref_latest_time": "2026-12-30 02:30",
+    "ref_latest_price": 764.32,
+    "ref_latest_time": "2026-12-30 10:10",
     "ref_fallback_used": false,
-    "ref_close_at_etf_time": 779.14,
-    "ref_bar_tag": "15m:2026-12-29 15:00",
-    "has_night_lead": true,
-    "au0_post_etf_pct": -1.63,
-    "implied_etf_open": 7.266,
+    "ref_close_at_etf_time": 764.56,
+    "ref_bar_tag": "15m:2026-12-30 10:00",
+    "has_night_lead": false,
+    "au0_post_etf_pct": -0.03,
+    "implied_etf_open_from_au0": 7.24,
+    "gc_post_au0_pct": 0.0,
+    "gc_window_drifts": {
+      "gc_latest_price": 3566.8,
+      "gc_latest_time_cst": "2026-12-30 09:45",
+      "gc_at_etf_close": 3566.8,
+      "gc_at_etf_close_time": "2026-12-30 09:45",
+      "gc_pct_since_etf_close": 0.0,
+      "gc_at_au0_close": 3566.8,
+      "gc_at_au0_close_time": "2026-12-30 09:45",
+      "has_post_au0_drift": false,
+      "gc_pct_since_au0_close": 0.0
+    },
+    "total_implied_pct": -0.03,
+    "implied_etf_open": 7.24,
     "au0_focus_level": "15m",
     "au0_bias_label": "偏弱防守 / 警惕反抽三卖压制",
-    "au0_latest_5m_bsp": "2/3b卖@766.48（待确认）",
+    "au0_latest_5m_bsp": "2/3b卖@766.48（确定）",
     "etf_short_term_zs": {
       "15m": {
         "begin_time": "2026-12-11 11:15",
@@ -7264,9 +7446,16 @@
         "dd": 7.36,
         "gg": 7.488,
         "is_sure": true,
-        "price_pos": "inside"
+        "price_pos": "below_ZD"
       }
     },
-    "guidance_cn": "AU0 盘后较 518880 收盘下跌 -1.63%（隐含开盘参考约 7.266），且 AU0 偏弱/5m 现卖点，早盘切忌盲目抄底，等待 5m 底分型确认；关注 518880 近端中枢 15m[7.434~7.488] / 5m[7.382~7.411]。"
+    "guidance_cn": "AU0 与 518880 同步交易中（AU0 最新 764.32 @ 2026-12-30 10:10，偏弱防守 / 警惕反抽三卖压制，5m：2/3b卖@766.48（确定）），重点关注 518880 近端中枢 15m[7.434~7.488] / 5m[7.382~7.411] 边界得失。"
+  },
+  "overnight_gap_alert": {
+    "triggered": false,
+    "direction": "flat",
+    "implied_open": 7.24,
+    "implied_gap_pct": -0.03,
+    "headline_cn": ""
   }
 }

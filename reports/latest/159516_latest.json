@@ -3,11 +3,11 @@
   "display_name": "半导体设备ETF (159516)",
   "asset_type": "etf",
   "mode": "daily_15m",
-  "generated_at_cst": "2026-12-30 08:03:18",
+  "generated_at_cst": "2026-12-30 10:06:35",
   "fallback_used": false,
   "fallback_warning": "",
-  "latest_price": 0.506,
-  "latest_time": "2026-12-29 15:00",
+  "latest_price": 0.505,
+  "latest_time": "2026-12-30 10:10",
   "latest_level": "5m",
   "levels": {
     "1d": {
@@ -1796,17 +1796,17 @@
     "60m": {
       "level": "60m",
       "bar_count": 900,
-      "latest_time": "2026-12-29 15:00",
-      "latest_price": 0.506,
+      "latest_time": "2026-12-30 10:30",
+      "latest_price": 0.505,
       "latest_bar": {
-        "open": 0.505,
-        "high": 0.507,
-        "low": 0.503,
-        "close": 0.506,
+        "open": 0.502,
+        "high": 0.509,
+        "low": 0.501,
+        "close": 0.505,
         "macd": {
-          "dif": -0.0138,
-          "dea": -0.0146,
-          "hist": 0.0015
+          "dif": -0.0134,
+          "dea": -0.0143,
+          "hist": 0.002
         }
       },
       "recent_bi": [
@@ -2139,17 +2139,6 @@
         "summary_cn": "底背驰警示（创新极值但MACD力度减弱）"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-11-13 14:00",
-          "o": 0.534,
-          "h": 0.534,
-          "l": 0.518,
-          "c": 0.52,
-          "v": 1633892102.0,
-          "dif": 0.0086,
-          "dea": 0.01,
-          "macd": -0.0028
-        },
         {
           "t": "2026-11-13 15:00",
           "o": 0.52,
@@ -3568,6 +3557,17 @@
           "dif": -0.0138,
           "dea": -0.0146,
           "macd": 0.0015
+        },
+        {
+          "t": "2026-12-30 10:30",
+          "o": 0.502,
+          "h": 0.509,
+          "l": 0.501,
+          "c": 0.505,
+          "v": 592131483.0,
+          "dif": -0.0134,
+          "dea": -0.0143,
+          "macd": 0.002
         }
       ],
       "source": "sina.CN_MarketData(qfq)",
@@ -3577,32 +3577,20 @@
     "15m": {
       "level": "15m",
       "bar_count": 900,
-      "latest_time": "2026-12-29 15:00",
-      "latest_price": 0.506,
+      "latest_time": "2026-12-30 10:15",
+      "latest_price": 0.505,
       "latest_bar": {
-        "open": 0.505,
-        "high": 0.507,
-        "low": 0.504,
-        "close": 0.506,
+        "open": 0.503,
+        "high": 0.506,
+        "low": 0.503,
+        "close": 0.505,
         "macd": {
-          "dif": -0.0012,
+          "dif": -0.0013,
           "dea": -0.0012,
-          "hist": 0.0001
+          "hist": -0.0001
         }
       },
       "recent_bi": [
-        {
-          "idx": 23,
-          "dir": "down",
-          "begin_time": "2026-11-24 10:30",
-          "begin_price": 0.535,
-          "end_time": "2026-11-26 14:30",
-          "end_price": 0.451,
-          "amp_pct": -15.7,
-          "macd_area": 0.1113,
-          "macd_peak": 0.0074,
-          "is_sure": true
-        },
         {
           "idx": 24,
           "dir": "up",
@@ -3758,6 +3746,18 @@
           "macd_area": 0.0299,
           "macd_peak": 0.0032,
           "is_sure": true
+        },
+        {
+          "idx": 37,
+          "dir": "down",
+          "begin_time": "2026-12-29 11:30",
+          "begin_price": 0.516,
+          "end_time": "2026-12-30 10:15",
+          "end_price": 0.503,
+          "amp_pct": -2.52,
+          "macd_area": 0.0003,
+          "macd_peak": 0.0002,
+          "is_sure": false
         }
       ],
       "recent_seg": [
@@ -3871,15 +3871,6 @@
       "recent_bsp": [
         {
           "types": [
-            "1"
-          ],
-          "side": "sell",
-          "price": 0.565,
-          "time": "2026-11-12 10:30",
-          "is_sure": true
-        },
-        {
-          "types": [
             "2"
           ],
           "side": "sell",
@@ -3923,48 +3914,24 @@
           "price": 0.497,
           "time": "2026-12-28 09:45",
           "is_sure": true
+        },
+        {
+          "types": [
+            "2"
+          ],
+          "side": "buy",
+          "price": 0.503,
+          "time": "2026-12-30 10:15",
+          "is_sure": false
         }
       ],
       "divergence_hint": {
-        "dir": "up",
+        "dir": "down",
         "new_extreme": false,
-        "is_weakening": false,
-        "summary_cn": "未破前高，关注内部结构转折"
+        "is_weakening": true,
+        "summary_cn": "未破前低，关注内部结构转折"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-12-17 14:45",
-          "o": 0.575,
-          "h": 0.576,
-          "l": 0.573,
-          "c": 0.574,
-          "v": 164176100.0,
-          "dif": -0.0021,
-          "dea": -0.0016,
-          "macd": -0.0009
-        },
-        {
-          "t": "2026-12-17 15:00",
-          "o": 0.574,
-          "h": 0.574,
-          "l": 0.572,
-          "c": 0.572,
-          "v": 281520900.0,
-          "dif": -0.0023,
-          "dea": -0.0018,
-          "macd": -0.0011
-        },
-        {
-          "t": "2026-12-18 09:45",
-          "o": 0.579,
-          "h": 0.582,
-          "l": 0.577,
-          "c": 0.581,
-          "v": 683732211.0,
-          "dif": -0.0017,
-          "dea": -0.0018,
-          "macd": 0.0
-        },
         {
           "t": "2026-12-18 10:00",
           "o": 0.581,
@@ -5361,6 +5328,39 @@
           "dif": -0.0012,
           "dea": -0.0012,
           "macd": 0.0001
+        },
+        {
+          "t": "2026-12-30 09:45",
+          "o": 0.502,
+          "h": 0.508,
+          "l": 0.501,
+          "c": 0.506,
+          "v": 288008359.0,
+          "dif": -0.0011,
+          "dea": -0.0012,
+          "macd": 0.0001
+        },
+        {
+          "t": "2026-12-30 10:00",
+          "o": 0.507,
+          "h": 0.509,
+          "l": 0.503,
+          "c": 0.503,
+          "v": 237976773.0,
+          "dif": -0.0013,
+          "dea": -0.0012,
+          "macd": -0.0002
+        },
+        {
+          "t": "2026-12-30 10:15",
+          "o": 0.503,
+          "h": 0.506,
+          "l": 0.503,
+          "c": 0.505,
+          "v": 66146351.0,
+          "dif": -0.0013,
+          "dea": -0.0012,
+          "macd": -0.0001
         }
       ],
       "source": "sina.CN_MarketData(qfq)",
@@ -5370,22 +5370,22 @@
     "5m": {
       "level": "5m",
       "bar_count": 900,
-      "latest_time": "2026-12-29 15:00",
-      "latest_price": 0.506,
+      "latest_time": "2026-12-30 10:10",
+      "latest_price": 0.505,
       "latest_bar": {
-        "open": 0.506,
-        "high": 0.507,
-        "low": 0.505,
-        "close": 0.506,
+        "open": 0.504,
+        "high": 0.506,
+        "low": 0.504,
+        "close": 0.505,
         "macd": {
-          "dif": -0.0006,
-          "dea": -0.0007,
-          "hist": 0.0001
+          "dif": -0.0004,
+          "dea": -0.0004,
+          "hist": 0.0
         }
       },
       "recent_bi": [
         {
-          "idx": 16,
+          "idx": 15,
           "dir": "up",
           "begin_time": "2026-12-17 13:15",
           "begin_price": 0.57,
@@ -5397,7 +5397,7 @@
           "is_sure": true
         },
         {
-          "idx": 17,
+          "idx": 16,
           "dir": "down",
           "begin_time": "2026-12-18 09:50",
           "begin_price": 0.588,
@@ -5409,7 +5409,7 @@
           "is_sure": true
         },
         {
-          "idx": 18,
+          "idx": 17,
           "dir": "up",
           "begin_time": "2026-12-21 10:00",
           "begin_price": 0.568,
@@ -5421,7 +5421,7 @@
           "is_sure": true
         },
         {
-          "idx": 19,
+          "idx": 18,
           "dir": "down",
           "begin_time": "2026-12-22 09:45",
           "begin_price": 0.58,
@@ -5433,7 +5433,7 @@
           "is_sure": true
         },
         {
-          "idx": 20,
+          "idx": 19,
           "dir": "up",
           "begin_time": "2026-12-23 09:35",
           "begin_price": 0.536,
@@ -5445,7 +5445,7 @@
           "is_sure": true
         },
         {
-          "idx": 21,
+          "idx": 20,
           "dir": "down",
           "begin_time": "2026-12-23 10:45",
           "begin_price": 0.548,
@@ -5457,7 +5457,7 @@
           "is_sure": true
         },
         {
-          "idx": 22,
+          "idx": 21,
           "dir": "up",
           "begin_time": "2026-12-24 09:40",
           "begin_price": 0.52,
@@ -5469,7 +5469,7 @@
           "is_sure": true
         },
         {
-          "idx": 23,
+          "idx": 22,
           "dir": "down",
           "begin_time": "2026-12-24 10:50",
           "begin_price": 0.538,
@@ -5481,7 +5481,7 @@
           "is_sure": true
         },
         {
-          "idx": 24,
+          "idx": 23,
           "dir": "up",
           "begin_time": "2026-12-24 13:45",
           "begin_price": 0.522,
@@ -5493,7 +5493,7 @@
           "is_sure": true
         },
         {
-          "idx": 25,
+          "idx": 24,
           "dir": "down",
           "begin_time": "2026-12-25 09:40",
           "begin_price": 0.533,
@@ -5505,7 +5505,7 @@
           "is_sure": true
         },
         {
-          "idx": 26,
+          "idx": 25,
           "dir": "up",
           "begin_time": "2026-12-28 09:45",
           "begin_price": 0.497,
@@ -5517,7 +5517,7 @@
           "is_sure": true
         },
         {
-          "idx": 27,
+          "idx": 26,
           "dir": "down",
           "begin_time": "2026-12-28 10:30",
           "begin_price": 0.515,
@@ -5529,7 +5529,7 @@
           "is_sure": true
         },
         {
-          "idx": 28,
+          "idx": 27,
           "dir": "up",
           "begin_time": "2026-12-28 13:40",
           "begin_price": 0.502,
@@ -5541,7 +5541,7 @@
           "is_sure": true
         },
         {
-          "idx": 29,
+          "idx": 28,
           "dir": "down",
           "begin_time": "2026-12-29 09:35",
           "begin_price": 0.512,
@@ -5557,11 +5557,11 @@
         {
           "idx": 0,
           "dir": "up",
-          "begin_time": "2026-12-03 11:05",
-          "begin_price": 0.589,
+          "begin_time": "2026-12-03 13:05",
+          "begin_price": 0.597,
           "end_time": "2026-12-04 09:50",
           "end_price": 0.602,
-          "bi_count": 3,
+          "bi_count": 2,
           "is_sure": false
         },
         {
@@ -5572,7 +5572,7 @@
           "end_time": "2026-12-08 09:40",
           "end_price": 0.545,
           "bi_count": 3,
-          "is_sure": false
+          "is_sure": true
         },
         {
           "idx": 2,
@@ -5667,94 +5667,6 @@
         "summary_cn": "底背驰警示（创新极值但MACD力度减弱）"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-12-25 10:45",
-          "o": 0.521,
-          "h": 0.521,
-          "l": 0.516,
-          "c": 0.517,
-          "v": 165713651.0,
-          "dif": -0.002,
-          "dea": -0.0009,
-          "macd": -0.002
-        },
-        {
-          "t": "2026-12-25 10:50",
-          "o": 0.517,
-          "h": 0.519,
-          "l": 0.517,
-          "c": 0.518,
-          "v": 57938200.0,
-          "dif": -0.0022,
-          "dea": -0.0012,
-          "macd": -0.002
-        },
-        {
-          "t": "2026-12-25 10:55",
-          "o": 0.517,
-          "h": 0.518,
-          "l": 0.512,
-          "c": 0.512,
-          "v": 212853300.0,
-          "dif": -0.0029,
-          "dea": -0.0015,
-          "macd": -0.0027
-        },
-        {
-          "t": "2026-12-25 11:00",
-          "o": 0.513,
-          "h": 0.514,
-          "l": 0.512,
-          "c": 0.514,
-          "v": 93563532.0,
-          "dif": -0.0032,
-          "dea": -0.0019,
-          "macd": -0.0026
-        },
-        {
-          "t": "2026-12-25 11:05",
-          "o": 0.514,
-          "h": 0.515,
-          "l": 0.513,
-          "c": 0.515,
-          "v": 48436500.0,
-          "dif": -0.0033,
-          "dea": -0.0022,
-          "macd": -0.0023
-        },
-        {
-          "t": "2026-12-25 11:10",
-          "o": 0.515,
-          "h": 0.517,
-          "l": 0.514,
-          "c": 0.514,
-          "v": 57972000.0,
-          "dif": -0.0035,
-          "dea": -0.0024,
-          "macd": -0.0021
-        },
-        {
-          "t": "2026-12-25 11:15",
-          "o": 0.515,
-          "h": 0.515,
-          "l": 0.513,
-          "c": 0.515,
-          "v": 75606900.0,
-          "dif": -0.0035,
-          "dea": -0.0026,
-          "macd": -0.0017
-        },
-        {
-          "t": "2026-12-25 11:20",
-          "o": 0.515,
-          "h": 0.515,
-          "l": 0.513,
-          "c": 0.515,
-          "v": 56883500.0,
-          "dif": -0.0034,
-          "dea": -0.0028,
-          "macd": -0.0013
-        },
         {
           "t": "2026-12-25 11:25",
           "o": 0.515,
@@ -7096,6 +7008,94 @@
           "dif": -0.0006,
           "dea": -0.0007,
           "macd": 0.0001
+        },
+        {
+          "t": "2026-12-30 09:35",
+          "o": 0.502,
+          "h": 0.507,
+          "l": 0.501,
+          "c": 0.507,
+          "v": 161656032.0,
+          "dif": -0.0005,
+          "dea": -0.0006,
+          "macd": 0.0003
+        },
+        {
+          "t": "2026-12-30 09:40",
+          "o": 0.507,
+          "h": 0.508,
+          "l": 0.505,
+          "c": 0.505,
+          "v": 70457000.0,
+          "dif": -0.0005,
+          "dea": -0.0006,
+          "macd": 0.0002
+        },
+        {
+          "t": "2026-12-30 09:45",
+          "o": 0.506,
+          "h": 0.508,
+          "l": 0.505,
+          "c": 0.506,
+          "v": 55895327.0,
+          "dif": -0.0004,
+          "dea": -0.0006,
+          "macd": 0.0003
+        },
+        {
+          "t": "2026-12-30 09:50",
+          "o": 0.507,
+          "h": 0.509,
+          "l": 0.505,
+          "c": 0.508,
+          "v": 84243000.0,
+          "dif": -0.0002,
+          "dea": -0.0005,
+          "macd": 0.0006
+        },
+        {
+          "t": "2026-12-30 09:55",
+          "o": 0.508,
+          "h": 0.509,
+          "l": 0.506,
+          "c": 0.508,
+          "v": 88234473.0,
+          "dif": -0.0,
+          "dea": -0.0004,
+          "macd": 0.0008
+        },
+        {
+          "t": "2026-12-30 10:00",
+          "o": 0.508,
+          "h": 0.508,
+          "l": 0.503,
+          "c": 0.503,
+          "v": 65499300.0,
+          "dif": -0.0003,
+          "dea": -0.0004,
+          "macd": 0.0002
+        },
+        {
+          "t": "2026-12-30 10:05",
+          "o": 0.503,
+          "h": 0.506,
+          "l": 0.503,
+          "c": 0.505,
+          "v": 51174051.0,
+          "dif": -0.0003,
+          "dea": -0.0004,
+          "macd": 0.0001
+        },
+        {
+          "t": "2026-12-30 10:10",
+          "o": 0.504,
+          "h": 0.506,
+          "l": 0.504,
+          "c": 0.505,
+          "v": 14972300.0,
+          "dif": -0.0004,
+          "dea": -0.0004,
+          "macd": 0.0
         }
       ],
       "source": "sina.CN_MarketData(qfq)",
@@ -7115,7 +7115,7 @@
       "zg": 0.581,
       "mid": 0.572
     },
-    "summary_cn": "60m中枢[0.489~0.547]为日内边界，15m当前位于中枢下方[0.563~0.581]，未破前高，关注内部结构转折；5m最近出现2买(0.502)供区间套参考。"
+    "summary_cn": "60m中枢[0.489~0.547]为日内边界，15m当前位于中枢下方[0.563~0.581]，未破前低，关注内部结构转折；5m最近出现2买(0.502)供区间套参考。"
   },
   "if_then_plan": {
     "focus_level": "15m",
@@ -7139,7 +7139,7 @@
         "trigger_high": 0.518,
         "trigger_text": "冲高 [0.515 ~ 0.518] 出现5m顶分型/红柱缩短",
         "action_text": "高抛兑现做T仓位/减持机动仓",
-        "target1": 0.504,
+        "target1": 0.503,
         "target2": 0.497,
         "invalidation": 0.52,
         "invalidation_text": "放量站稳 0.52 上方取消防守/切换顺势"
@@ -7166,9 +7166,9 @@
     ]
   },
   "macro_events": {
-    "fetched_at_cst": "2026-12-30 08:03:18",
+    "fetched_at_cst": "2026-12-30 10:06:35",
     "window_days": 2,
-    "calendar_status": "partial (https://nfs.faireconomy.media/ff_calendar_nextweek.json: HTTP 404)",
+    "calendar_status": "ok",
     "events": [
       {
         "time_cst": "2026-12-31 03:00",
@@ -7181,7 +7181,7 @@
         "forecast": "",
         "previous": "",
         "impact_tag": "高波 · 利率/鹰鸽风险",
-        "gold_bias": "若偏鹰/推迟降息则利空黄金，偏鸽则利多",
+        "gold_bias": "若偏鹰/推迟降息或加息预期升温则利空黄金，偏鸽则利多",
         "risk_action": "公布前30–60m减仓，关注国内夜盘02:30收盘后的跳空风险",
         "source": "ForexFactory"
       },
@@ -7231,5 +7231,183 @@
         "source": "SHFE/Holiday"
       }
     ]
+  },
+  "us_overnight": {
+    "fetched_at_cst": "2026-12-30 10:06:35",
+    "relevant_quotes": [
+      {
+        "symbol": "SOXX",
+        "label_cn": "费城半导体ETF(SOXX)",
+        "kind": "price",
+        "ok": true,
+        "price": 140.1,
+        "prev_close": 141.76,
+        "change": -1.66,
+        "change_pct": -1.17,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 08:45",
+        "error": ""
+      },
+      {
+        "symbol": "SMH",
+        "label_cn": "VanEck半导体ETF(SMH)",
+        "kind": "price",
+        "ok": true,
+        "price": 444.46,
+        "prev_close": 448.65,
+        "change": -4.19,
+        "change_pct": -0.93,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 08:45",
+        "error": ""
+      },
+      {
+        "symbol": "ASML",
+        "label_cn": "阿斯麦(ASML)",
+        "kind": "price",
+        "ok": true,
+        "price": 1376.25,
+        "prev_close": 1344.54,
+        "change": 31.71,
+        "change_pct": 2.36,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 04:45",
+        "error": ""
+      },
+      {
+        "symbol": "AMAT",
+        "label_cn": "应用材料(AMAT)",
+        "kind": "price",
+        "ok": true,
+        "price": 298.03,
+        "prev_close": 297.52,
+        "change": 0.51,
+        "change_pct": 0.17,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 04:45",
+        "error": ""
+      },
+      {
+        "symbol": "LRCX",
+        "label_cn": "泛林集团(LRCX)",
+        "kind": "price",
+        "ok": true,
+        "price": 181.32,
+        "prev_close": 179.05,
+        "change": 2.27,
+        "change_pct": 1.27,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 04:45",
+        "error": ""
+      },
+      {
+        "symbol": "KLAC",
+        "label_cn": "科磊(KLAC)",
+        "kind": "price",
+        "ok": true,
+        "price": 139.49,
+        "prev_close": 138.6,
+        "change": 0.89,
+        "change_pct": 0.64,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 04:45",
+        "error": ""
+      },
+      {
+        "symbol": "^IXIC",
+        "label_cn": "纳斯达克综指",
+        "kind": "index",
+        "ok": true,
+        "price": 24935.95,
+        "prev_close": 25090.63,
+        "change": -154.68,
+        "change_pct": -0.62,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 04:45",
+        "error": ""
+      },
+      {
+        "symbol": "^GSPC",
+        "label_cn": "标普500指数",
+        "kind": "index",
+        "ok": true,
+        "price": 7393.38,
+        "prev_close": 7418.97,
+        "change": -25.59,
+        "change_pct": -0.34,
+        "change_bp": null,
+        "latest_time_cst": "2026-12-30 04:45",
+        "error": ""
+      }
+    ],
+    "summary_cn": "SOXX -1.17% ｜ SMH -0.93% ｜ ASML +2.36% ｜ AMAT +0.17% ｜ LRCX +1.27% ｜ KLAC +0.64% ｜ 纳指 -0.62%",
+    "breaking_news": [
+      {
+        "bucket": "semiconductor",
+        "bucket_cn": "半导体/管制",
+        "tags": [
+          "芯片管制/半导体"
+        ],
+        "score": 4,
+        "time_cst": "2026-12-29 23:11",
+        "title": "China Is on Track for Record Chip-Tool Imports in 2026, per SemiAnalysis. That Could Make ASML’s 2027 Drop Steeper",
+        "source": "TIKR.com",
+        "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFAzSUpkUExSMmhCOFhPSGNuN3E5Z25sS1k0UnlnLUNkeHNKNkY2NktwOEQ4YnhJNWRjazNQZnh2TGhnLWRtUGxFYUR3ekZvQ3V6STZaaW5JZmIwYkdhR01VcHdrVGFtd3pxbzZBMzhEeUQ3UUhSd3JXSXRtN0Y?oc=5"
+      },
+      {
+        "bucket": "geopolitics",
+        "bucket_cn": "突发地缘",
+        "tags": [
+          "突发地缘"
+        ],
+        "score": 2,
+        "time_cst": "2026-12-30 09:02",
+        "title": "Oil falls as US stockpile build offsets Hormuz risks, renewed Iran tensions",
+        "source": "Investing.com",
+        "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNSWpIRzNMcDNJcVg2cFNDeTdyXzV3eGgwOWFNYXh3OTRPb1ZLYmt0MWJ2aTZHLVNXQlQzdWZMTXB6Tzh5T01FX2NTb3hiMTUzQ0Vsbm51QVNVeFVJX2JnYXVLR3lnQ1V5YThTOWRCQi1JREwzajhkQ3gxVmdYSzc4bHl5SXMwMkRyejE2WXBsTWYybUgwdTQtelMycVRRVm1jYnpIbFZPaUdtU0N6LXdMaUM5enJVZ1hDUVR2dEdsbko2VElfRloyOXVR?oc=5"
+      },
+      {
+        "bucket": "geopolitics",
+        "bucket_cn": "突发地缘",
+        "tags": [
+          "突发地缘"
+        ],
+        "score": 2,
+        "time_cst": "2026-12-30 02:41",
+        "title": "Strait of Hormuz tensions escalate after U.S. military destroys suspected Iranian sea drone amid soaring energy costs and disrupted oil shipments",
+        "source": "AOL.com",
+        "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxORVN4WkRlZ0hreElmRmJKT1UtTmd0ckExZV9PcGsyRjlBQVFmTXF2ZV81WjVQSjZSNV9YYjA5RVRQQkdKR1oxcEd0a1Z2a2wtVkQ1WWxVYmNFeXNNTVExeDI2V0d4Q2pvNkxHZ0RjSlhCU1FLdU9XVWNLSmlUSzU4QjRwNA?oc=5"
+      },
+      {
+        "bucket": "semiconductor",
+        "bucket_cn": "半导体/管制",
+        "tags": [
+          "芯片管制/半导体"
+        ],
+        "score": 2,
+        "time_cst": "2026-12-30 02:23",
+        "title": "As the AI Chip Export Law Kicks In, Which of the Top 3 Exposed Stocks Faces the Biggest Hit: AMD (NASDAQ:AMD), Lam Research (NASDAQ:LRCX) or Intel (NASDAQ:INTC)?",
+        "source": "Kalkine",
+        "url": "https://news.google.com/rss/articles/CBMilgJBVV95cUxNN1lMSHJUd1hwUUE2RmRvMktReml4UFZ5SDhUbU14V3pDcUh1WjBtbWVkMnRnRGhNYlpQZ3A2dl9MbFBPTGpsTmxCRnVyNG1OaFJPOGdYX1Y5eUI4bm5mSE9Qd1NhXzExVnI1ZkNmRXI3aWJYMFpFQUFmR0RtWTFPRTJkU01ZelBWWFYyQU5HUkgwa3NwTU13OXBnSFp4M2JsYV9IUGVXTm9OODBKdi1UX2laMUliQU1qQkxqajFCeTY4R3F1b0JVYm5JQnZTdFRZMGJsSWNGZEtvZnJ5SHg0ZHlCSDBoeXM5dDJJUVBQUmNSbk1RQ1pXaktaVzdDalMtSlVsVDJVZEFJdllLSjJET3o0MGUwUQ?oc=5"
+      },
+      {
+        "bucket": "semiconductor",
+        "bucket_cn": "半导体/管制",
+        "tags": [
+          "芯片管制/半导体"
+        ],
+        "score": 2,
+        "time_cst": "2026-12-30 02:20",
+        "title": "AMD (NASDAQ:AMD), Lam Research (NASDAQ:LRCX) or Intel (NASDAQ:INTC): Which of the Top 3 Chip Names Has the Most Riding on the New AI Chip Export Law?",
+        "source": "kalkine.ca",
+        "url": "https://news.google.com/rss/articles/CBMiggJBVV95cUxPX1BJZ0I0dTdLc2hHM2dJMXN3MDEwWEVJY3hhU2ZlVlFRT1BhQWFGNGRwR2xLNGkyY3JHYmxSdE9pX3o2WVZnek9qcmJLMzdpQmdwNGNVNlBDY21xOHBkdW96T0ctQU9zaWxWbnVCdHNMZGNFUlpLZnBNcFUtSE5mQ0s4MWpXTXBVUlY1Y2RfVFo5WUF4SUtVR0Qybm5ScWdFa0R6QVdIazNIS1Rqb1BXaXFqd1Y0dGstbGxwdXJuRUs2aG1LdEd1OVlITUR0V0VNeTNRaW1hX0J2cndHSVNFOUd1SWVoNzI1X3VleGpCcHdSUUhVZC1oUHN4clk4c0syc2c?oc=5"
+      }
+    ]
+  },
+  "overnight_gap_alert": {
+    "triggered": false,
+    "semi_avg_pct": 0.39,
+    "equip_avg_pct": 1.11,
+    "headline_cn": ""
   }
 }
