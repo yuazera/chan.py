@@ -41,20 +41,27 @@ KNOWN_CN_RELEASES = [
 ]
 
 # Simple keyword heuristic for gold directional sensitivity
-GOLD_HAWKISH_KW = ["FOMC", "CPI", "PCE", "Non-Farm", "Payroll", "NFP", "Unemployment", "ISM", "GDP", "Retail Sales", "Powell", "Fed"]
+GOLD_HAWKISH_KW = ["FOMC", "CPI", "PCE", "Non-Farm", "Payroll", "NFP", "Unemployment", "ISM", "GDP", "Retail Sales", "Powell", "Warsh", "Fed"]
 GOLD_CN_KW = ["PMI", "CPI", "LPR", "PBOC", "GDP", "MLF"]
+USD_MEDIUM_CATALYST_KW = ["BOND AUCTION", "NOTE AUCTION", "TREASURY", "CONSUMER CONFIDENCE", "FOMC", "POWELL", "WARSH", "FED ", "PCE"]
 
 
 def classify_event_risk(title: str, country: str) -> Dict[str, str]:
     t_up = title.upper()
     if country == "USD":
-        if any(k in t_up for k in ["FOMC", "FED", "POWELL"]):
+        if any(k in t_up for k in ["FOMC", "FED", "POWELL", "WARSH"]):
             return {
                 "impact_tag": "高波 · 利率/鹰鸽风险",
-                "gold_bias": "若偏鹰/推迟降息则利空黄金，偏鸽则利多",
+                "gold_bias": "若偏鹰/推迟降息或加息预期升温则利空黄金，偏鸽则利多",
                 "risk_action": "公布前30–60m减仓，关注国内夜盘02:30收盘后的跳空风险",
             }
-        if any(k in t_up for k in ["CPI", "PCE", "NON-FARM", "PAYROLL", "UNEMPLOYMENT", "ISM", "GDP", "RETAIL"]):
+        if any(k in t_up for k in ["BOND AUCTION", "NOTE AUCTION", "TREASURY"]):
+            return {
+                "impact_tag": "高波 · 美债标售/长端利率冲击",
+                "gold_bias": "若美债拍卖需求疲软/尾部走宽推升10Y美债收益率，往往引发黄金与科技股同步急跌",
+                "risk_action": "拍卖多在美东13:00（北京时间次日01:00–02:00），临近沪金夜盘尾盘须防突袭跳水",
+            }
+        if any(k in t_up for k in ["CPI", "PCE", "NON-FARM", "PAYROLL", "UNEMPLOYMENT", "ISM", "GDP", "RETAIL", "CONSUMER CONFIDENCE"]):
             return {
                 "impact_tag": "高波 · 美元/实际利率驱动",
                 "gold_bias": "数据强于预期通常利空黄金，弱于预期通常利多",
@@ -79,7 +86,7 @@ def _short_label(title: str, country: str) -> str:
         ("Federal Funds Rate", "FOMC利率决议"),
         ("FOMC Meeting Minutes", "FOMC纪要"),
         ("FOMC Statement", "FOMC声明"),
-        ("FOMC Press Conference", "鲍威尔发布会"),
+        ("FOMC Press Conference", "美联储主席发布会"),
         ("Non-Farm Employment Change", "美国非农(NFP)"),
         ("Core PCE Price Index", "核心PCE"),
         ("Core CPI", "核心CPI"),
@@ -92,6 +99,10 @@ def _short_label(title: str, country: str) -> str:
         ("Prelim GDP", "GDP修正值"),
         ("Final GDP", "GDP终值"),
         ("Retail Sales", "零售销售"),
+        ("CB Consumer Confidence", "咨商会消费者信心"),
+        ("10-y Bond Auction", "10Y美债拍卖"),
+        ("30-y Bond Auction", "30Y美债拍卖"),
+        ("7-y Bond Auction", "7Y美债拍卖"),
         ("Manufacturing PMI", "官方制造业PMI"),
     ]
     for src, dst in replacements:
@@ -119,6 +130,9 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
         try:
             resp = requests.get(url, headers=headers, timeout=12)
             if resp.status_code != 200:
+                if "nextweek" in url and resp.status_code == 404:
+                    # ForexFactory does not publish nextweek JSON on some days/holidays
+                    continue
                 errors.append(f"{url}: HTTP {resp.status_code}")
                 continue
             data = resp.json()
@@ -130,8 +144,10 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
                 country = str(item.get("country", "")).upper()
                 impact = str(item.get("impact", "")).capitalize()
                 title = str(item.get("title", "")).strip()
-                is_cn_key = country == "CNY" and impact == "Medium" and any(k in title.upper() for k in GOLD_CN_KW)
-                if country not in ("USD", "CNY") or (impact != "High" and not is_cn_key):
+                t_up = title.upper()
+                is_cn_key = country == "CNY" and impact == "Medium" and any(k in t_up for k in GOLD_CN_KW)
+                is_us_catalyst = country == "USD" and impact == "Medium" and any(k in t_up for k in USD_MEDIUM_CATALYST_KW)
+                if country not in ("USD", "CNY") or (impact != "High" and not is_cn_key and not is_us_catalyst):
                     continue
                 raw_dt = item.get("date")
                 if not raw_dt:
@@ -141,7 +157,7 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
                     dt_cst = dt_utc.astimezone(CST)
                 except ValueError:
                     continue
-                if dt_cst < now_cst - timedelta(hours=6) or dt_cst > end_cst:
+                if dt_cst < now_cst - timedelta(hours=12) or dt_cst > end_cst:
                     continue
                 risk = classify_event_risk(title, country)
                 events.append(
@@ -150,7 +166,7 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
                         "date_cst": dt_cst.strftime("%Y-%m-%d"),
                         "weekday_cn": ["周一", "周二", "周三", "周四", "周五", "周六", "周日"][dt_cst.weekday()],
                         "country": country,
-                        "impact": "High",
+                        "impact": "High" if impact == "High" else "Medium-Catalyst",
                         "title": title,
                         "short_label": _short_label(title, country),
                         "forecast": str(item.get("forecast", "") or ""),

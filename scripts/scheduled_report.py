@@ -2,8 +2,8 @@
 """Scheduled entry point for chan.py multi-level reports.
 
 Usage:
-  python3 scripts/scheduled_report.py --mode weekly_full --symbols AU0,518880 --out reports
-  python3 scripts/scheduled_report.py --mode daily_15m --symbols AU0,518880 --out reports
+  python3 scripts/scheduled_report.py --mode weekly_full --symbols AU0,518880,159516 --out reports
+  python3 scripts/scheduled_report.py --mode daily_15m --symbols AU0,518880,159516 --out reports
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import shutil
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
@@ -26,11 +26,55 @@ if str(REPO_ROOT) not in sys.path:
 from chan_tool import analyze_symbol  # noqa: E402
 from macro_calendar import fetch_high_impact_events  # noqa: E402
 from render_report import render_html, render_markdown_brief, render_summary_markdown  # noqa: E402
+from us_market_watch import (  # noqa: E402
+    compute_gc_window_drifts,
+    fetch_us_market_watch,
+    strip_internal_tails,
+)
 
 CST = timezone(timedelta(hours=8))
 
 
-def compute_futures_reference(primary_rep: Dict[str, Any], ref_rep: Dict[str, Any]) -> Dict[str, Any]:
+def _r3(v: float) -> float:
+    return round(float(v), 3)
+
+
+def _r2(v: float) -> float:
+    return round(float(v), 2)
+
+
+def _round_for(v: float, sym: str) -> float:
+    return _r2(v) if sym.upper().startswith("AU") else _r3(v)
+
+
+def _collect_structural_levels(rep: Dict[str, Any]) -> List[float]:
+    """Collect historical structural price anchors from 1d, 60m, and 15m levels."""
+    vals: List[float] = []
+    levels = rep.get("levels", {})
+    for lv_key in ("1d", "60m", "15m"):
+        lv = levels.get(lv_key, {})
+        for z in lv.get("recent_zs", []):
+            for k in ("dd", "zd", "mid", "zg", "gg"):
+                if z.get(k) is not None:
+                    vals.append(float(z[k]))
+        for b in lv.get("recent_bi", [])[-8:]:
+            for k in ("begin_price", "end_price"):
+                if b.get(k) is not None:
+                    vals.append(float(b[k]))
+        for bar in lv.get("bars_for_chart", [])[-25:]:
+            for k in ("l", "h"):
+                if bar.get(k) is not None:
+                    vals.append(float(bar[k]))
+    if rep.get("latest_price"):
+        vals.append(float(rep["latest_price"]))
+    return sorted({round(v, 4) for v in vals if v > 0})
+
+
+def compute_futures_reference(
+    primary_rep: Dict[str, Any],
+    ref_rep: Dict[str, Any],
+    us_watch: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
     etf_time = primary_rep.get("latest_time", "")
     etf_price = float(primary_rep.get("latest_price", 0.0))
     bars = ref_rep.get("levels", {}).get("15m", {}).get("bars_for_chart", [])
@@ -41,8 +85,26 @@ def compute_futures_reference(primary_rep: Dict[str, Any], ref_rep: Dict[str, An
     au0_price = float(ref_rep.get("latest_price", 0.0))
     au0_time = ref_rep.get("latest_time", "")
     has_night = au0_time > etf_time
-    pct = round(((au0_price - ref_close) / ref_close) * 100, 2) if ref_close > 0 else 0.0
-    implied_open = round(etf_price * (1 + pct / 100.0), 3) if etf_price > 0 else 0.0
+    au0_pct = round(((au0_price - ref_close) / ref_close) * 100, 2) if ref_close > 0 else 0.0
+    implied_from_au0 = round(etf_price * (1 + au0_pct / 100.0), 3) if etf_price > 0 else 0.0
+
+    # Check post-02:30 COMEX GC=F drift during SHFE night-close -> A-share open vacuum
+    gc_drifts: Dict[str, Any] = {}
+    gc_post_au0_pct = 0.0
+    if us_watch:
+        gold_map = {q["symbol"]: q for q in us_watch.get("gold_quotes", [])}
+        gc_rec = gold_map.get("GC=F")
+        if gc_rec and gc_rec.get("ok"):
+            gc_drifts = compute_gc_window_drifts(gc_rec, etf_time, au0_time)
+            if gc_drifts.get("has_post_au0_drift"):
+                gc_post_au0_pct = float(gc_drifts.get("gc_pct_since_au0_close", 0.0))
+
+    # Combined overnight percentage: AU0 night move + post-02:30 GC=F drift (only when market is closed/pre-open)
+    if has_night:
+        total_pct = round(((1 + au0_pct / 100.0) * (1 + gc_post_au0_pct / 100.0) - 1) * 100.0, 2)
+    else:
+        total_pct = au0_pct
+    implied_open = round(etf_price * (1 + total_pct / 100.0), 3) if etf_price > 0 else 0.0
 
     bsp5_list = ref_rep.get("levels", {}).get("5m", {}).get("recent_bsp", [])
     if bsp5_list:
@@ -61,18 +123,29 @@ def compute_futures_reference(primary_rep: Dict[str, Any], ref_rep: Dict[str, An
 
     au0_bias = ref_rep.get("if_then_plan", {}).get("bias_label", "")
     is_bearish_sig = ("偏弱" in au0_bias) or ("卖" in bsp5_str)
+    post_note = (
+        f"，且02:30后 COMEX 金续动 {gc_post_au0_pct:+0.2f}%"
+        if (has_night and abs(gc_post_au0_pct) >= 0.1)
+        else ""
+    )
+
     if has_night:
-        if pct >= 0 and is_bearish_sig:
+        if total_pct <= -0.8:
+            caution = "⚠️ 隔夜跌幅显著，将大幅低开并可能直接击穿前收盘静态防守位，严禁开盘盲目抄底，先看前15m承接与5m底分型"
+        elif total_pct >= 0.8:
+            caution = "⚠️ 隔夜涨幅显著，早盘将大幅高开，严禁追高，等待回踩缺口上沿及5m确认"
+        elif total_pct >= 0 and is_bearish_sig:
             caution = "但 AU0 仍处弱势压制或 5m 现卖点，早盘切忌追高，谨防高开回落"
-        elif pct < 0 and is_bearish_sig:
+        elif total_pct < 0 and is_bearish_sig:
             caution = "且 AU0 偏弱/5m 现卖点，早盘切忌盲目抄底，等待 5m 底分型确认"
-        elif pct >= 0:
+        elif total_pct >= 0:
             caution = "夜盘偏强，早盘观察高开后回踩 15m/5m 支撑的承接力度，不追急拉"
         else:
             caution = "夜盘走弱但需结合 5m 结构观察低开后的背驰承接"
         guidance = (
-            f"AU0 盘后较 {primary_rep.get('symbol', '518880')} 收盘{'上涨' if pct >= 0 else '下跌'} {pct:+0.2f}%（隐含开盘参考约 {implied_open}），"
-            f"{caution}；关注 {primary_rep.get('symbol', '518880')} 近端中枢 15m{z15_str} / 5m{z5_str}。"
+            f"AU0 盘后较 {primary_rep.get('symbol', '518880')} 收盘{'上涨' if au0_pct >= 0 else '下跌'} {au0_pct:+0.2f}%{post_note}"
+            f"（合计 {total_pct:+0.2f}%，隐含开盘参考约 {implied_open}），{caution}；"
+            f"关注 {primary_rep.get('symbol', '518880')} 近端中枢 15m{z15_str} / 5m{z5_str}。"
         )
     else:
         guidance = (
@@ -88,7 +161,11 @@ def compute_futures_reference(primary_rep: Dict[str, Any], ref_rep: Dict[str, An
         "ref_close_at_etf_time": ref_close,
         "ref_bar_tag": ref_bar_tag,
         "has_night_lead": has_night,
-        "au0_post_etf_pct": pct,
+        "au0_post_etf_pct": au0_pct,
+        "implied_etf_open_from_au0": implied_from_au0,
+        "gc_post_au0_pct": gc_post_au0_pct,
+        "gc_window_drifts": gc_drifts,
+        "total_implied_pct": total_pct,
         "implied_etf_open": implied_open,
         "au0_focus_level": ref_rep.get("if_then_plan", {}).get("focus_level", "60m"),
         "au0_bias_label": au0_bias,
@@ -98,6 +175,234 @@ def compute_futures_reference(primary_rep: Dict[str, Any], ref_rep: Dict[str, An
             "5m": z5,
         },
         "guidance_cn": guidance,
+    }
+
+
+def compute_gold_gap_alert(
+    etf_rep: Dict[str, Any],
+    fut_ref: Dict[str, Any],
+    us_watch: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Emit overnight gap alert & dynamically recalibrated scenarios if implied open breaks static bounds."""
+    sym = etf_rep["symbol"]
+    prev_close = float(etf_rep["latest_price"])
+    implied_open = float(fut_ref.get("implied_etf_open") or prev_close)
+    total_pct = float(fut_ref.get("total_implied_pct") or 0.0)
+    sc = etf_rep["if_then_plan"]["scenarios"]
+    static_a_inv = float(sc["A"]["invalidation"])
+    static_b_inv = float(sc["B"]["invalidation"])
+
+    has_night = bool(fut_ref.get("has_night_lead"))
+    breach_down = implied_open <= static_a_inv
+    breach_up = implied_open >= static_b_inv
+    large_gap = has_night and (abs(total_pct) >= 0.8 or breach_down or breach_up)
+
+    if not large_gap:
+        return {
+            "triggered": False,
+            "direction": "flat",
+            "implied_open": implied_open,
+            "implied_gap_pct": total_pct,
+            "headline_cn": "",
+        }
+
+    direction = "gap_down" if total_pct < 0 else "gap_up"
+    struct_levels = _collect_structural_levels(etf_rep)
+
+    # Extract key US macro drivers for the alert reason
+    us_reason = us_watch.get("gold_summary_cn", "") if us_watch else ""
+    news_titles = [
+        f"[{','.join(n['tags'])}] {n['title']}"
+        for n in (us_watch.get("breaking_news", {}).get("gold_headlines", [])[:2] if us_watch else [])
+    ]
+
+    if direction == "gap_down":
+        # Find structural supports near implied_open and a meaningfully lower major 1d support
+        sups_near = [v for v in struct_levels if implied_open * 0.992 <= v <= implied_open * 1.004]
+        near_sup = _round_for(sups_near[-1] if sups_near else implied_open * 0.996, sym)
+        a_trig_low = _round_for(min(near_sup, implied_open * 0.996), sym)
+        a_trig_high = _round_for(max(near_sup, implied_open * 1.002), sym)
+        a_inv = _round_for(a_trig_low * 0.994, sym)
+
+        # Pick major deeper support at least 0.6% below a_inv (prefer 1d Bi/ZS lows such as 7.169 / 7.010)
+        d1 = etf_rep.get("levels", {}).get("1d", {})
+        d1_anchors: List[float] = []
+        for b in d1.get("recent_bi", [])[-6:]:
+            d1_anchors.extend([float(b["begin_price"]), float(b["end_price"])])
+        for z in d1.get("recent_zs", []):
+            d1_anchors.extend([float(z["dd"]), float(z["zd"])])
+        d1_below = sorted({v for v in d1_anchors if a_inv * 0.93 <= v <= a_inv * 0.995})
+        if d1_below:
+            deep_sup = _round_for(d1_below[-1], sym)
+        else:
+            sups_below = [v for v in struct_levels if a_inv * 0.93 <= v <= a_inv * 0.994]
+            deep_sup = _round_for(sups_below[-1] if sups_below else a_inv * 0.985, sym)
+
+        res_above = [v for v in struct_levels if implied_open * 1.005 < v <= prev_close * 1.012]
+        res1 = _round_for(static_a_inv if static_a_inv > implied_open * 1.004 else (res_above[0] if res_above else prev_close * 0.995), sym)
+        res2 = _round_for(prev_close if prev_close > res1 else max(prev_close, res1 * 1.006), sym)
+        b_inv = _round_for(max(res2 * 1.004, float(sc["B"]["trigger_low"])), sym)
+
+        recal = {
+            "A": {
+                "name": "跳空修正A · 低开企稳试多",
+                "trigger_low": a_trig_low,
+                "trigger_high": a_trig_high,
+                "trigger_text": f"早盘低开后前15m不破 [{a_trig_low} ~ {a_trig_high}] 且5m出现底分型/绿柱缩短",
+                "target1": res1,
+                "target2": res2,
+                "invalidation": a_inv,
+                "invalidation_text": f"有效跌破 {a_inv} 放弃抄底，防范下探日线前低 {deep_sup}",
+            },
+            "B": {
+                "name": "跳空修正B · 反抽缺口高抛",
+                "trigger_low": res1,
+                "trigger_high": res2,
+                "trigger_text": f"低开反抽至原破位线/昨收缺口 [{res1} ~ {res2}] 遇阻且5m现顶分型",
+                "target1": _round_for(implied_open, sym),
+                "target2": deep_sup,
+                "invalidation": b_inv,
+                "invalidation_text": f"放量回补站稳 {b_inv} 上方则解除弱势警报",
+            },
+            "C_up": {
+                "name": "跳空修正C上 · 回补转强",
+                "trigger": res2,
+                "target": _round_for(max(float(sc["B"]["trigger_low"]), res2 * 1.01), sym),
+                "invalidation": res1,
+                "text": f"放量回补昨收缺口 {res2} 且回踩不破 {res1} → 切换偏多修复",
+            },
+            "C_down": {
+                "name": "跳空修正C下 · 失守前低防守",
+                "trigger": a_inv,
+                "target": deep_sup,
+                "invalidation": a_trig_high,
+                "text": f"有效跌破 {a_inv} 且反抽不过 {a_trig_high} → 严禁接飞刀，防守下看日线关键支撑 {deep_sup}",
+            },
+        }
+        breach_txt = f"（已直接击穿原静态硬失效位 {static_a_inv}，原前收盘低吸区间失效！）" if breach_down else ""
+        headline = f"🚨 隔夜重大低开预警：{sym} 隐含开盘约 {implied_open}（{total_pct:+0.2f}%）{breach_txt}"
+    else:
+        res_above = [v for v in struct_levels if implied_open * 1.004 < v <= implied_open * 1.04]
+        near_res = _round_for(res_above[0] if res_above else implied_open * 1.012, sym)
+        far_res = _round_for(res_above[1] if len(res_above) > 1 else near_res * 1.012, sym)
+        sup_gap = _round_for(max(prev_close, implied_open * 0.992), sym)
+        a_inv = _round_for(min(prev_close * 0.996, sup_gap * 0.994), sym)
+        b_inv = _round_for(far_res * 1.005, sym)
+
+        recal = {
+            "A": {
+                "name": "跳空修正A · 高开回踩不补缺低吸",
+                "trigger_low": sup_gap,
+                "trigger_high": _round_for(implied_open, sym),
+                "trigger_text": f"高开回踩 [{sup_gap} ~ {_round_for(implied_open, sym)}] 获5m底分型承接",
+                "target1": near_res,
+                "target2": far_res,
+                "invalidation": a_inv,
+                "invalidation_text": f"完全回补缺口并跌破 {a_inv} 止损退出",
+            },
+            "B": {
+                "name": "跳空修正B · 高开急拉兑现高抛",
+                "trigger_low": near_res,
+                "trigger_high": far_res,
+                "trigger_text": f"高开急冲 [{near_res} ~ {far_res}] 出现5m顶分型/红柱背驰",
+                "target1": _round_for(implied_open, sym),
+                "target2": sup_gap,
+                "invalidation": b_inv,
+                "invalidation_text": f"放量站稳 {b_inv} 上方取消高抛防守",
+            },
+            "C_up": {
+                "name": "跳空修正C上 · 强趋势突破",
+                "trigger": near_res,
+                "target": far_res,
+                "invalidation": _round_for(implied_open, sym),
+                "text": f"站稳 {near_res} 且回踩不破 {_round_for(implied_open, sym)} → 顺势上看 {far_res}",
+            },
+            "C_down": {
+                "name": "跳空修正C下 · 假高开回补防守",
+                "trigger": sup_gap,
+                "target": _round_for(prev_close * 0.992, sym),
+                "invalidation": _round_for(implied_open, sym),
+                "text": f"跌破 {sup_gap} 回补缺口且反抽不过 {_round_for(implied_open, sym)} → 防高开低走",
+            },
+        }
+        breach_txt = f"（已越过原静态压力失效位 {static_b_inv}）" if breach_up else ""
+        headline = f"🚨 隔夜重大高开预警：{sym} 隐含开盘约 {implied_open}（{total_pct:+0.2f}%）{breach_txt}"
+
+    return {
+        "triggered": True,
+        "severity": "high" if (abs(total_pct) >= 1.2 or breach_down or breach_up) else "medium",
+        "direction": direction,
+        "prev_close": prev_close,
+        "implied_open": implied_open,
+        "implied_gap_pct": total_pct,
+        "breaches_static_invalidation": breach_down or breach_up,
+        "static_invalidation_breached": static_a_inv if breach_down else (static_b_inv if breach_up else None),
+        "headline_cn": headline,
+        "us_drivers_cn": us_reason,
+        "breaking_catalysts": news_titles,
+        "recalibrated_scenarios": recal,
+    }
+
+
+def compute_semi_overnight_alert(
+    rep: Dict[str, Any],
+    us_watch: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Build US semiconductor overnight linkage alert for equity chip ETFs (e.g. 159516)."""
+    if not us_watch:
+        return {"triggered": False, "headline_cn": ""}
+    semi_avg = us_watch.get("semi_avg_pct")
+    equip_avg = us_watch.get("equip_avg_pct")
+    semi_map = {q["symbol"]: q for q in us_watch.get("semi_quotes", [])}
+    soxx_pct = semi_map.get("SOXX", {}).get("change_pct")
+    smh_pct = semi_map.get("SMH", {}).get("change_pct")
+
+    ref_pct = equip_avg if equip_avg is not None else (semi_avg if semi_avg is not None else soxx_pct)
+    if ref_pct is None or abs(float(ref_pct)) < 1.2:
+        return {
+            "triggered": False,
+            "semi_avg_pct": semi_avg,
+            "equip_avg_pct": equip_avg,
+            "headline_cn": "",
+        }
+
+    direction = "us_selloff" if float(ref_pct) < 0 else "us_rally"
+    sym = rep["symbol"]
+    news_titles = [
+        f"[{','.join(n['tags'])}] {n['title']}"
+        for n in us_watch.get("breaking_news", {}).get("semi_headlines", [])[:2]
+    ]
+    has_export_news = any("export" in t.lower() or "管制" in t for t in news_titles)
+
+    if direction == "us_selloff":
+        dual_note = (
+            "但须留意芯片出口管制引发A股「国产替代」双向分化，切忌盲目杀跌或冲高追买（T+1新仓当日不可卖）。"
+            if has_export_news
+            else "警惕早盘情绪低开考验15m/60m支撑，严格等开盘前15m承接与5m底分型确认（T+1底仓做T）。"
+        )
+        headline = (
+            f"⚠️ 美盘半导体联动预警：美股设备股均值 {equip_avg:+.2f}% / SOXX {soxx_pct:+.2f}% / SMH {smh_pct:+.2f}%，"
+            f"{sym} 早盘承压波动放大；{dual_note}"
+            if (equip_avg is not None and soxx_pct is not None and smh_pct is not None)
+            else f"⚠️ 美盘半导体联动预警：隔夜外盘半导体均值 {float(ref_pct):+.2f}%，{sym} 早盘波动放大；{dual_note}"
+        )
+    else:
+        headline = (
+            f"⚠️ 美盘半导体走强预警：隔夜外盘半导体均值 {float(ref_pct):+.2f}%，{sym} 存在高开动能，"
+            "严禁开盘盲目追高（T+1风险），观察高开回踩确认或借反抽做反T。"
+        )
+
+    return {
+        "triggered": True,
+        "severity": "high" if abs(float(ref_pct)) >= 1.8 else "medium",
+        "direction": direction,
+        "semi_avg_pct": semi_avg,
+        "equip_avg_pct": equip_avg,
+        "soxx_pct": soxx_pct,
+        "smh_pct": smh_pct,
+        "headline_cn": headline,
+        "us_drivers_cn": us_watch.get("semi_summary_cn", ""),
+        "breaking_catalysts": news_titles,
     }
 
 
@@ -119,12 +424,32 @@ def _latest_5m_bsp_str(rep: Dict[str, Any]) -> str:
     return f"{'/'.join(b.get('types', []))}{'买' if b.get('side') == 'buy' else '卖'}@{b.get('price')}{'（确定）' if b.get('is_sure') else '（待确认）'}"
 
 
+def _build_us_table_lines(quotes: List[Dict[str, Any]]) -> List[str]:
+    rows = [
+        "| 联动标的 | 最新价/收益率 | 日涨跌 | 更新时间(UTC+8) |",
+        "| --- | --- | --- | --- |",
+    ]
+    for q in quotes:
+        if not q.get("ok"):
+            continue
+        if q.get("kind") == "yield":
+            val_s = f"`{q['price']}%`"
+            bp = q.get("change_bp")
+            chg_s = f"`{bp:+.1f}bp`" if bp is not None else f"`{q['change_pct']:+.2f}%`"
+        else:
+            val_s = f"`{q['price']}`"
+            chg_s = f"`{q['change_pct']:+.2f}%`"
+        rows.append(f"| {q['label_cn']} (`{q['symbol']}`) | {val_s} | {chg_s} | {q.get('latest_time_cst', '')} |")
+    return rows if len(rows) > 2 else ["- 暂无可用美盘联动报价"]
+
+
 def render_enhanced_summary(
     reports: List[Dict[str, Any]],
     mode: str,
     generated_at_cst: str,
     primary_sym: str = "518880",
     ref_sym: str = "AU0",
+    us_watch: Optional[Dict[str, Any]] = None,
 ) -> str:
     mode_cn = "当日 15m 走势预测（周二–周日 08:00）" if mode == "daily_15m" else "周度完整多级别分析（周一 08:00）"
     rep_map = {r["symbol"]: r for r in reports}
@@ -137,6 +462,7 @@ def render_enhanced_summary(
     actionable_syms = [primary_sym] + [r["symbol"] for r in extra_reps]
 
     fut = etf.get("futures_reference", {})
+    gap_alert = etf.get("overnight_gap_alert", {})
     sc_etf = etf["if_then_plan"]["scenarios"]
     sc_au0 = au0["if_then_plan"]["scenarios"]
     z15 = fut.get("etf_short_term_zs", {}).get("15m", {})
@@ -146,21 +472,76 @@ def render_enhanced_summary(
         f"# 缠论定时分析总览 · {mode_cn}",
         "",
         f"- **更新时间（UTC+8）**：{generated_at_cst}",
-        f"- **实盘操作建议标的**：{', '.join(f'`{s}`' for s in actionable_syms)}（黄金先导参考：`{ref_sym}`）",
+        f"- **实盘操作建议标的**：{', '.join(f'`{s}`' for s in actionable_syms)}（黄金先导参考：`{ref_sym}` + 美盘联动）",
         f"- **覆盖标的**：{', '.join(r['symbol'] for r in reports)}",
         "",
+    ]
+
+    # Top-level Overnight Gap / US Shock Alerts Banner
+    alerts: List[str] = []
+    if gap_alert.get("triggered"):
+        alerts.append(gap_alert["headline_cn"])
+    for ex in extra_reps:
+        ex_alert = ex.get("overnight_gap_alert", {})
+        if ex_alert.get("triggered"):
+            alerts.append(ex_alert["headline_cn"])
+    if alerts:
+        lines.append("## 🚨 隔夜跳空与突发异动置顶预警")
+        for al in alerts:
+            lines.append(f"> **{al}**")
+        lines.append("")
+
+    # US Overnight Market & Ad-hoc Breaking News Section
+    if us_watch:
+        lines += [
+            "## 〇、闭市期间美盘联动标的与临时突发事件",
+            f"- **黄金美盘联动**：{us_watch.get('gold_summary_cn', '-')}",
+            f"- **半导体美盘联动**：{us_watch.get('semi_summary_cn', '-')}",
+            "",
+        ]
+        all_us_q = us_watch.get("gold_quotes", []) + us_watch.get("semi_quotes", [])
+        lines += _build_us_table_lines(all_us_q)
+        lines.append("")
+        bn = us_watch.get("breaking_news", {})
+        top_hl = bn.get("top_headlines", [])
+        lines.append("### 隔夜突发事件/新闻扫描（近36h高信号RSS）")
+        if top_hl:
+            for h in top_hl[:6]:
+                tag_s = "/".join(h.get("tags", [])) or h.get("bucket_cn", "")
+                lines.append(f"- **[{tag_s}]** {h['title']}（{h.get('source', '')} · {h.get('time_cst', '')}）")
+        else:
+            lines.append(f"- 暂无高信号突发快讯（状态：{bn.get('status', 'unknown')}）")
+        lines.append("")
+
+    lines += [
         "---",
         "",
-        f"## 一、黄金实盘操作标的：{etf['display_name']}（融合沪金期货 `{ref_sym}` 先导参考）",
-        f"- **最新价**：`{etf['latest_price']}`（{etf['latest_time']}）｜ **主级别**：`{etf['if_then_plan']['focus_level']}` ｜ **偏向**：{etf['if_then_plan']['bias_label']}",
-        f"- **期货先导联动（`{ref_sym}`）**：最新 `{fut.get('ref_latest_price')}`（{fut.get('ref_latest_time')}），较 `{primary_sym}` 收盘后变动 `{fut.get('au0_post_etf_pct', 0.0):+0.2f}%`，隐含开盘参考约 **`{fut.get('implied_etf_open')}`**｜5m信号：{fut.get('au0_latest_5m_bsp')}",
+        f"## 一、黄金实盘操作标的：{etf['display_name']}（融合沪金 `{ref_sym}` + 美盘 `GC=F/GLD/DXY/US10Y` 先导）",
+        f"- **前收盘价**：`{etf['latest_price']}`（{etf['latest_time']}）｜ **主级别**：`{etf['if_then_plan']['focus_level']}` ｜ **偏向**：{etf['if_then_plan']['bias_label']}",
+        f"- **期货与美盘先导联动**：`{ref_sym}` 最新 `{fut.get('ref_latest_price')}`（{fut.get('ref_latest_time')}，盘后 `{fut.get('au0_post_etf_pct', 0.0):+0.2f}%`）｜ 02:30后 COMEX金续动 `{fut.get('gc_post_au0_pct', 0.0):+0.2f}%` ｜ **合计隐含开盘参考约 `{fut.get('implied_etf_open')}`（`{fut.get('total_implied_pct', 0.0):+0.2f}%`）**｜ 5m信号：{fut.get('au0_latest_5m_bsp')}",
         f"- **执行指引**：{fut.get('guidance_cn')}",
         f"- **近端中枢边界**：`15m` [{z15.get('zd')} ~ {z15.get('zg')}] ({z15.get('price_pos')}) ｜ `5m` [{z5.get('zd')} ~ {z5.get('zg')}] ({z5.get('price_pos')})",
         f"- **结构导读**：{etf['resonance_summary']['summary_cn']}",
-        f"- **A 低吸**：{sc_etf['A']['trigger_text']} → 目标 `{sc_etf['A']['target1']}` / `{sc_etf['A']['target2']}` ｜ **硬失效**：`{sc_etf['A']['invalidation']}`",
-        f"- **B 高抛**：{sc_etf['B']['trigger_text']} → 回补 `{sc_etf['B']['target1']}` ｜ **硬失效**：`{sc_etf['B']['invalidation']}`",
-        f"- **C 突破/破位**：向上 `{sc_etf['C_up']['trigger']}` → `{sc_etf['C_up']['target']}` ｜ 向下 `{sc_etf['C_down']['trigger']}` → `{sc_etf['C_down']['target']}`",
-        "- **交易纪律**：T+0 灵活滚动，严守硬失效止损红线，仅在关键边界+5m确认后出手。",
+    ]
+
+    if gap_alert.get("triggered") and gap_alert.get("recalibrated_scenarios"):
+        rc = gap_alert["recalibrated_scenarios"]
+        lines += [
+            f"- **🔥 跳空修正版 If-Then（优先执行，原静态点位已因大幅跳空偏离）**：",
+            f"  - **{rc['A']['name']}**：{rc['A']['trigger_text']} → 目标 `{rc['A']['target1']}` / `{rc['A']['target2']}` ｜ **硬失效**：`{rc['A']['invalidation']}`",
+            f"  - **{rc['B']['name']}**：{rc['B']['trigger_text']} → 回补 `{rc['B']['target1']}` ｜ **硬失效**：`{rc['B']['invalidation']}`",
+            f"  - **突破/破位**：{rc['C_up']['text']} ｜ {rc['C_down']['text']}",
+            f"- **前收盘静态中枢参考（仅作缺口回补后参考）**：A低吸 `[{sc_etf['A']['trigger_low']}~{sc_etf['A']['trigger_high']}]`（失效 `{sc_etf['A']['invalidation']}`）｜ B高抛 `[{sc_etf['B']['trigger_low']}~{sc_etf['B']['trigger_high']}]`",
+        ]
+    else:
+        lines += [
+            f"- **A 低吸**：{sc_etf['A']['trigger_text']} → 目标 `{sc_etf['A']['target1']}` / `{sc_etf['A']['target2']}` ｜ **硬失效**：`{sc_etf['A']['invalidation']}`",
+            f"- **B 高抛**：{sc_etf['B']['trigger_text']} → 回补 `{sc_etf['B']['target1']}` ｜ **硬失效**：`{sc_etf['B']['invalidation']}`",
+            f"- **C 突破/破位**：向上 `{sc_etf['C_up']['trigger']}` → `{sc_etf['C_up']['target']}` ｜ 向下 `{sc_etf['C_down']['trigger']}` → `{sc_etf['C_down']['target']}`",
+        ]
+
+    lines += [
+        "- **交易纪律**：T+0 灵活滚动，严守硬失效止损红线，大幅跳空日开盘前15m严禁盲目接飞刀/追高。",
         f"- **配套文件**：`{primary_sym}_latest.html`（交互式大图）、`{primary_sym}_latest.json`、`{primary_sym}_latest.md`",
         "",
     ]
@@ -175,9 +556,16 @@ def render_enhanced_summary(
         sec_lbl = cn_nums[sec_num - 1] if sec_num <= len(cn_nums) else str(sec_num)
         sec_num += 1
         warn = " ⚠️*[含备用代理源]*" if ex.get("fallback_used") else ""
+        ex_alert = ex.get("overnight_gap_alert", {})
         lines += [
             f"## {sec_lbl}、独立实盘操作标的：{ex['display_name']}{warn}",
             f"- **最新价**：`{ex['latest_price']}`（{ex['latest_time']}）｜ **主级别**：`{ex['if_then_plan']['focus_level']}` ｜ **交易机制**：`{t_rule}` ｜ **偏向**：{ex['if_then_plan']['bias_label']}",
+        ]
+        if us_watch and ex_sym == "159516":
+            lines.append(f"- **美盘半导体联动**：{us_watch.get('semi_summary_cn', '-')}")
+        if ex_alert.get("triggered"):
+            lines.append(f"- **隔夜联动预警**：{ex_alert['headline_cn']}")
+        lines += [
             f"- **近端中枢边界**：{_short_term_zs_line(ex)} ｜ **5m信号**：{_latest_5m_bsp_str(ex)}",
             f"- **结构导读**：{ex['resonance_summary']['summary_cn']}",
             f"- **A 低吸**：{sc_ex['A']['trigger_text']} → 目标 `{sc_ex['A']['target1']}` / `{sc_ex['A']['target2']}` ｜ **硬失效**：`{sc_ex['A']['invalidation']}`",
@@ -198,14 +586,13 @@ def render_enhanced_summary(
         "",
     ]
 
-    # Prefer macro events from the most recently updated report
     evs = reports[-1].get("macro_events", {}).get("events", []) or reports[0].get("macro_events", {}).get("events", [])
-    lines.append("## 近期高影响事件窗口（UTC+8）")
+    lines.append("## 近期高影响预设事件窗口（UTC+8）")
     if evs:
-        for e in evs[:6]:
+        for e in evs[:8]:
             lines.append(f"- **{e['time_cst']}** {e['short_label']}（{e['impact_tag']}）— {e['risk_action']}")
     else:
-        lines.append("- 窗口内暂无高影响 USD/CNY 事件。")
+        lines.append("- 窗口内暂无高影响 USD/CNY 预设事件。")
     lines += [
         "",
         "> 免责声明：以上内容仅基于公开行情与缠论算法进行技术推演，不构成任何投资建议。",
@@ -217,7 +604,7 @@ def render_enhanced_summary(
 def _load_existing_reports(latest_dir: Path, skip_symbols: set[str]) -> List[Dict[str, Any]]:
     loaded: List[Dict[str, Any]] = []
     for jp in sorted(latest_dir.glob("*_latest.json")):
-        sym = jp.name[:-len("_latest.json")]
+        sym = jp.name[: -len("_latest.json")]
         if sym in skip_symbols:
             continue
         try:
@@ -257,6 +644,20 @@ def main() -> int:
     macro_events = fetch_high_impact_events(days_ahead=window_days, now_cst=now_cst)
     print(f"[scheduled_report] Calendar status={macro_events['calendar_status']}, count={len(macro_events['events'])}")
 
+    print("[scheduled_report] Fetching overnight US linked assets & breaking news...")
+    try:
+        us_watch_raw = fetch_us_market_watch(now_cst=now_cst)
+        us_watch_clean = strip_internal_tails(us_watch_raw)
+        print(
+            f"[scheduled_report] US watch OK: gold=[{us_watch_clean.get('gold_summary_cn')}] "
+            f"semi=[{us_watch_clean.get('semi_summary_cn')}] "
+            f"news={len(us_watch_clean.get('breaking_news', {}).get('top_headlines', []))}"
+        )
+    except Exception as e:
+        print(f"[scheduled_report] WARN: US market watch failed: {e}", file=sys.stderr)
+        us_watch_raw = None
+        us_watch_clean = None
+
     out_root = Path(args.out)
     latest_dir = out_root / "latest"
     archive_dir = out_root / "archive" / f"{date_tag}_{args.mode}"
@@ -276,19 +677,21 @@ def main() -> int:
                 macro_events=macro_events,
                 now_cst=now_cst,
             )
+            if us_watch_clean:
+                is_semi = report["symbol"] in ("159516",)
+                report["us_overnight"] = {
+                    "fetched_at_cst": us_watch_clean["fetched_at_cst"],
+                    "relevant_quotes": us_watch_clean["semi_quotes"] if is_semi else us_watch_clean["gold_quotes"],
+                    "summary_cn": us_watch_clean["semi_summary_cn"] if is_semi else us_watch_clean["gold_summary_cn"],
+                    "breaking_news": (
+                        us_watch_clean["breaking_news"].get("semi_headlines", [])
+                        if is_semi
+                        else us_watch_clean["breaking_news"].get("gold_headlines", [])
+                    ),
+                }
             fresh_reports.append(report)
-            clean_sym = report["symbol"]
-
-            json_path = latest_dir / f"{clean_sym}_latest.json"
-            md_path = latest_dir / f"{clean_sym}_latest.md"
-            html_path = latest_dir / f"{clean_sym}_latest.html"
-
-            json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-            md_path.write_text(render_markdown_brief(report), encoding="utf-8")
-            render_html(report, html_path)
-
             print(
-                f"  -> OK {clean_sym}: price={report['latest_price']} "
+                f"  -> OK {report['symbol']}: price={report['latest_price']} "
                 f"fallback={report['fallback_used']} focus={report['if_then_plan']['focus_level']}"
             )
         except Exception as e:
@@ -306,24 +709,47 @@ def main() -> int:
     else:
         reports = fresh_reports
 
-    # Canonical ordering: AU0, 518880, then remaining symbols in order
     order_pref = [args.futures_ref.strip(), args.primary_target.strip()]
     reports.sort(key=lambda r: (order_pref.index(r["symbol"]) if r["symbol"] in order_pref else len(order_pref), r["symbol"]))
 
     rep_map = {r["symbol"]: r for r in reports}
     primary_sym = args.primary_target.strip()
     ref_sym = args.futures_ref.strip()
+
+    # Attach futures_reference + overnight_gap_alert BEFORE rendering MD/HTML/JSON
     if primary_sym in rep_map and ref_sym in rep_map:
         primary_rep = rep_map[primary_sym]
         ref_rep = rep_map[ref_sym]
-        # Recompute futures_reference only if either gold symbol was freshly run or field is missing
         if (primary_sym in fresh_syms or ref_sym in fresh_syms) or not primary_rep.get("futures_reference"):
-            fut_ref = compute_futures_reference(primary_rep, ref_rep)
+            fut_ref = compute_futures_reference(primary_rep, ref_rep, us_watch=us_watch_raw)
             primary_rep["futures_reference"] = fut_ref
-            (latest_dir / f"{primary_sym}_latest.json").write_text(
-                json.dumps(primary_rep, ensure_ascii=False, indent=2), encoding="utf-8"
-            )
-        summary_md = render_enhanced_summary(reports, args.mode, generated_at_cst, primary_sym, ref_sym)
+            primary_rep["overnight_gap_alert"] = compute_gold_gap_alert(primary_rep, fut_ref, us_watch=us_watch_clean)
+            if primary_rep["overnight_gap_alert"].get("triggered"):
+                print(f"[scheduled_report] ALERT {primary_sym}: {primary_rep['overnight_gap_alert']['headline_cn']}")
+
+    if "159516" in rep_map and us_watch_clean:
+        semi_rep = rep_map["159516"]
+        semi_rep["overnight_gap_alert"] = compute_semi_overnight_alert(semi_rep, us_watch=us_watch_clean)
+        if semi_rep["overnight_gap_alert"].get("triggered"):
+            print(f"[scheduled_report] ALERT 159516: {semi_rep['overnight_gap_alert']['headline_cn']}")
+
+    # Render all fresh reports now that overnight alerts & US linkage are populated
+    for report in reports:
+        clean_sym = report["symbol"]
+        if clean_sym not in fresh_syms and clean_sym != primary_sym:
+            continue
+        json_path = latest_dir / f"{clean_sym}_latest.json"
+        md_path = latest_dir / f"{clean_sym}_latest.md"
+        html_path = latest_dir / f"{clean_sym}_latest.html"
+
+        json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        md_path.write_text(render_markdown_brief(report), encoding="utf-8")
+        render_html(report, html_path)
+
+    if primary_sym in rep_map and ref_sym in rep_map:
+        summary_md = render_enhanced_summary(
+            reports, args.mode, generated_at_cst, primary_sym, ref_sym, us_watch=us_watch_clean
+        )
     else:
         summary_md = render_summary_markdown(reports, args.mode, generated_at_cst)
 
@@ -336,6 +762,13 @@ def main() -> int:
         "symbols_failed": errors,
         "calendar_status": macro_events["calendar_status"],
         "event_count": len(macro_events["events"]),
+        "us_watch_ok": bool(us_watch_clean),
+        "breaking_news_count": len(us_watch_clean.get("breaking_news", {}).get("top_headlines", [])) if us_watch_clean else 0,
+        "gap_alerts": {
+            r["symbol"]: r["overnight_gap_alert"]["headline_cn"]
+            for r in reports
+            if r.get("overnight_gap_alert", {}).get("triggered")
+        },
         "files": sorted([p.name for p in latest_dir.iterdir() if p.is_file() and p.name != "manifest.json"] + ["manifest.json"]),
     }
     (latest_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")

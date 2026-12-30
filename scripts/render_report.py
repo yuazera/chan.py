@@ -313,9 +313,16 @@ const DATA = __REPORT_JSON__;
   const hoverState = { top: null, main: null };
 
   const warnEl = document.getElementById('warnBanner');
+  const warnMsgs = [];
   if (DATA.fallback_used) {
+    warnMsgs.push('⚠ ' + (DATA.fallback_warning || '当前部分数据来自备用代理源，不可直接作为国内挂单价。'));
+  }
+  if (DATA.overnight_gap_alert && DATA.overnight_gap_alert.triggered && DATA.overnight_gap_alert.headline_cn) {
+    warnMsgs.push(DATA.overnight_gap_alert.headline_cn);
+  }
+  if (warnMsgs.length) {
     warnEl.classList.remove('hidden');
-    warnEl.textContent = '⚠ ' + (DATA.fallback_warning || '当前部分数据来自备用代理源，不可直接作为国内挂单价。');
+    warnEl.innerHTML = warnMsgs.map(m => `<div>${m}</div>`).join('');
   }
 
   const modeBadge = isDaily15m ? '当日15m走势预测' : '周度完整多级别分析';
@@ -874,21 +881,52 @@ const DATA = __REPORT_JSON__;
 
   function renderInfoCards() {
     const strip = document.getElementById('infoStrip');
-    const sc = (DATA.if_then_plan && DATA.if_then_plan.scenarios) || {};
+    const gap = DATA.overnight_gap_alert || {};
+    const useRecal = Boolean(gap.triggered && gap.recalibrated_scenarios);
+    const sc = useRecal ? gap.recalibrated_scenarios : ((DATA.if_then_plan && DATA.if_then_plan.scenarios) || {});
     const evs = (DATA.macro_events && DATA.macro_events.events) || [];
     const disc = (DATA.if_then_plan && DATA.if_then_plan.discipline) || [];
+    const us = DATA.us_overnight || null;
+
     const evHtml = evs.length
       ? evs.slice(0, 5).map(e => `<div class="scen-line">• <b>${e.time_cst}</b> ${e.short_label}（${e.impact_tag}）</div>`).join('')
       : `<div class="scen-line">未来窗口内暂无高影响 USD/CNY 事件（状态：${DATA.macro_events?.calendar_status || 'unknown'}）</div>`;
 
+    let usCardHtml = '';
+    if (us) {
+      const qList = (us.relevant_quotes || []).filter(q => q.ok).slice(0, 6);
+      const qHtml = qList.map(q => {
+        const chg = q.kind === 'yield' && q.change_bp !== null && q.change_bp !== undefined
+          ? `${q.change_bp >= 0 ? '+' : ''}${q.change_bp}bp`
+          : `${q.change_pct >= 0 ? '+' : ''}${q.change_pct}%`;
+        const pVal = q.kind === 'yield' ? `${q.price}%` : `${q.price}`;
+        return `<div class="scen-line">• <b>${q.label_cn}</b>：${pVal}（${chg}）</div>`;
+      }).join('');
+      const newsHtml = (us.breaking_news || []).slice(0, 3).map(n =>
+        `<div class="scen-line">• <b>[${(n.tags || []).join('/') || n.bucket_cn || '快讯'}]</b> ${n.title}</div>`
+      ).join('');
+      usCardHtml = `
+        <div class="mini-card">
+          <h3>闭市期间美盘联动 & 突发快讯</h3>
+          ${qHtml || '<div class="scen-line">暂无可用美盘报价</div>'}
+          ${newsHtml ? `<hr style="border:0;border-top:1px solid var(--border);margin:6px 0;">${newsHtml}` : ''}
+        </div>
+      `;
+    }
+
+    const planTitle = useRecal
+      ? `🔥 跳空修正 If-Then（优先执行）`
+      : `If-Then 核心分支（${DATA.if_then_plan.focus_level}）`;
+
     strip.innerHTML = `
       <div class="mini-card">
-        <h3>If-Then 核心分支（${DATA.if_then_plan.focus_level}）</h3>
+        <h3>${planTitle}</h3>
         <div class="scen-line"><span class="dot" style="background:var(--scen-a)"></span><b>${sc.A?.name || 'A'}</b>：${sc.A?.trigger_text || ''} → 目标 ${fmtPrice(sc.A?.target1)} / ${fmtPrice(sc.A?.target2)} ｜ 失效 ${fmtPrice(sc.A?.invalidation)}</div>
         <div class="scen-line"><span class="dot" style="background:var(--scen-b)"></span><b>${sc.B?.name || 'B'}</b>：${sc.B?.trigger_text || ''} → 回补 ${fmtPrice(sc.B?.target1)} ｜ 失效 ${fmtPrice(sc.B?.invalidation)}</div>
         <div class="scen-line"><span class="dot" style="background:var(--scen-c-up)"></span><b>突破</b>：${sc.C_up?.text || ''}</div>
         <div class="scen-line"><span class="dot" style="background:var(--scen-c-dn)"></span><b>破位</b>：${sc.C_down?.text || ''}</div>
       </div>
+      ${usCardHtml}
       <div class="mini-card">
         <h3>高影响事件窗口（UTC+8）</h3>
         ${evHtml}
@@ -954,6 +992,8 @@ def render_markdown_brief(report: Dict[str, Any]) -> str:
     mode_cn = "当日 15m 走势预测" if report["mode"] == "daily_15m" else "周度完整多级别分析"
     plan = report["if_then_plan"]
     sc = plan["scenarios"]
+    gap = report.get("overnight_gap_alert", {})
+    us = report.get("us_overnight", {})
     evs = report.get("macro_events", {}).get("events", [])
     sources = [f"{lv}: {info['source']}({info['actual_symbol']})" for lv, info in report["levels"].items()]
 
@@ -963,6 +1003,8 @@ def render_markdown_brief(report: Dict[str, Any]) -> str:
     ]
     if report.get("fallback_used"):
         lines += [f"> **⚠️ 数据代理警告**：{report['fallback_warning']}", ""]
+    if gap.get("triggered"):
+        lines += [f"> **{gap['headline_cn']}**", ""]
 
     lines += [
         "## 1. 数据来源与状态",
@@ -970,17 +1012,46 @@ def render_markdown_brief(report: Dict[str, Any]) -> str:
         f"- **最新价格 / 时间**：`{_fmt(report['latest_price'])}`（{report['latest_time']}）",
         f"- **数据源**：{'；'.join(sources)}",
         "",
-        "## 2. 自上而下结构导读",
+    ]
+
+    if us:
+        lines += [
+            "## 2. 闭市期间美盘联动与突发事件",
+            f"- **联动摘要**：{us.get('summary_cn', '-')}",
+        ]
+        for n in (us.get("breaking_news") or [])[:4]:
+            tag_s = "/".join(n.get("tags", [])) or n.get("bucket_cn", "快讯")
+            lines.append(f"- **[{tag_s}]** {n['title']}（{n.get('source', '')} · {n.get('time_cst', '')}）")
+        lines.append("")
+
+    lines += [
+        "## 3. 自上而下结构导读",
         f"- {report['resonance_summary']['summary_cn']}",
         f"- **当前偏向（{plan['focus_level']}）**：{plan['bias_label']}",
         "",
-        "## 3. If-Then 核心执行路径",
-        f"- **{sc['A']['name']}**：{sc['A']['trigger_text']} → 目标 `{_fmt(sc['A']['target1'])}` / `{_fmt(sc['A']['target2'])}` ｜ **硬失效**：`{_fmt(sc['A']['invalidation'])}`",
-        f"- **{sc['B']['name']}**：{sc['B']['trigger_text']} → 回补 `{_fmt(sc['B']['target1'])}` ｜ **硬失效**：`{_fmt(sc['B']['invalidation'])}`",
-        f"- **{sc['C_up']['name']}**：{sc['C_up']['text']}",
-        f"- **{sc['C_down']['name']}**：{sc['C_down']['text']}",
+        "## 4. If-Then 核心执行路径",
+    ]
+    if gap.get("triggered") and gap.get("recalibrated_scenarios"):
+        rc = gap["recalibrated_scenarios"]
+        lines += [
+            "- **🔥 跳空修正版方案（优先执行）**：",
+            f"  - **{rc['A']['name']}**：{rc['A']['trigger_text']} → 目标 `{_fmt(rc['A']['target1'])}` / `{_fmt(rc['A']['target2'])}` ｜ **硬失效**：`{_fmt(rc['A']['invalidation'])}`",
+            f"  - **{rc['B']['name']}**：{rc['B']['trigger_text']} → 回补 `{_fmt(rc['B']['target1'])}` ｜ **硬失效**：`{_fmt(rc['B']['invalidation'])}`",
+            f"  - **{rc['C_up']['name']}**：{rc['C_up']['text']}",
+            f"  - **{rc['C_down']['name']}**：{rc['C_down']['text']}",
+            f"- *前收盘静态参考（已偏离）*：A低吸 `[{_fmt(sc['A']['trigger_low'])}~{_fmt(sc['A']['trigger_high'])}]`（失效 `{_fmt(sc['A']['invalidation'])}`）｜ B高抛 `[{_fmt(sc['B']['trigger_low'])}~{_fmt(sc['B']['trigger_high'])}]`",
+        ]
+    else:
+        lines += [
+            f"- **{sc['A']['name']}**：{sc['A']['trigger_text']} → 目标 `{_fmt(sc['A']['target1'])}` / `{_fmt(sc['A']['target2'])}` ｜ **硬失效**：`{_fmt(sc['A']['invalidation'])}`",
+            f"- **{sc['B']['name']}**：{sc['B']['trigger_text']} → 回补 `{_fmt(sc['B']['target1'])}` ｜ **硬失效**：`{_fmt(sc['B']['invalidation'])}`",
+            f"- **{sc['C_up']['name']}**：{sc['C_up']['text']}",
+            f"- **{sc['C_down']['name']}**：{sc['C_down']['text']}",
+        ]
+
+    lines += [
         "",
-        "## 4. 高影响事件窗口（UTC+8）",
+        "## 5. 高影响事件窗口（UTC+8）",
     ]
     if evs:
         for e in evs[:6]:
@@ -988,7 +1059,7 @@ def render_markdown_brief(report: Dict[str, Any]) -> str:
     else:
         lines.append(f"- 窗口内无高影响 USD/CNY 事件（日历状态：{report.get('macro_events', {}).get('calendar_status', 'unknown')}）")
 
-    lines += ["", "## 5. 硬风控纪律"]
+    lines += ["", "## 6. 硬风控纪律"]
     for d in plan.get("discipline", []):
         lines.append(f"- {d}")
     lines += [
