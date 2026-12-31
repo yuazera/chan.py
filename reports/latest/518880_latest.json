@@ -3,11 +3,11 @@
   "display_name": "黄金ETF (518880)",
   "asset_type": "etf",
   "mode": "daily_15m",
-  "generated_at_cst": "2026-12-31 08:03:06",
+  "generated_at_cst": "2026-12-31 09:33:32",
   "fallback_used": false,
   "fallback_warning": "",
-  "latest_price": 7.277,
-  "latest_time": "2026-12-30 15:00",
+  "latest_price": 7.21,
+  "latest_time": "2026-12-31 09:35",
   "latest_level": "5m",
   "levels": {
     "1d": {
@@ -1785,17 +1785,17 @@
     "60m": {
       "level": "60m",
       "bar_count": 900,
-      "latest_time": "2026-12-30 15:00",
-      "latest_price": 7.277,
+      "latest_time": "2026-12-31 10:30",
+      "latest_price": 7.21,
       "latest_bar": {
-        "open": 7.276,
-        "high": 7.289,
-        "low": 7.272,
-        "close": 7.277,
+        "open": 7.213,
+        "high": 7.214,
+        "low": 7.2,
+        "close": 7.21,
         "macd": {
-          "dif": -0.0478,
-          "dea": -0.0391,
-          "hist": -0.0175
+          "dif": -0.0536,
+          "dea": -0.042,
+          "hist": -0.0233
         }
       },
       "recent_bi": [
@@ -1960,12 +1960,12 @@
           "dir": "down",
           "begin_time": "2026-12-24 15:00",
           "begin_price": 7.488,
-          "end_time": "2026-12-30 10:30",
-          "end_price": 7.221,
-          "amp_pct": -3.57,
-          "macd_area": 0.0223,
-          "macd_peak": 0.019,
-          "is_sure": true
+          "end_time": "2026-12-31 10:30",
+          "end_price": 7.2,
+          "amp_pct": -3.85,
+          "macd_area": 0.1015,
+          "macd_peak": 0.0233,
+          "is_sure": false
         }
       ],
       "recent_seg": [
@@ -2017,15 +2017,15 @@
           "end_time": "2026-12-10 14:00",
           "end_price": 7.754,
           "bi_count": 3,
-          "is_sure": true
+          "is_sure": false
         },
         {
           "idx": 6,
           "dir": "down",
           "begin_time": "2026-12-10 14:00",
           "begin_price": 7.754,
-          "end_time": "2026-12-30 10:30",
-          "end_price": 7.221,
+          "end_time": "2026-12-31 10:30",
+          "end_price": 7.2,
           "bi_count": 3,
           "is_sure": false
         }
@@ -2139,17 +2139,6 @@
         "summary_cn": "底背驰警示（创新极值但MACD力度减弱）"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-11-16 14:00",
-          "o": 7.907,
-          "h": 7.916,
-          "l": 7.823,
-          "c": 7.832,
-          "v": 141011547.0,
-          "dif": -0.1004,
-          "dea": -0.0625,
-          "macd": -0.0759
-        },
         {
           "t": "2026-11-16 15:00",
           "o": 7.833,
@@ -3568,6 +3557,17 @@
           "dif": -0.0478,
           "dea": -0.0391,
           "macd": -0.0175
+        },
+        {
+          "t": "2026-12-31 10:30",
+          "o": 7.213,
+          "h": 7.214,
+          "l": 7.2,
+          "c": 7.21,
+          "v": 35098300.0,
+          "dif": -0.0536,
+          "dea": -0.042,
+          "macd": -0.0233
         }
       ],
       "source": "sina.CN_MarketData",
@@ -3577,17 +3577,17 @@
     "15m": {
       "level": "15m",
       "bar_count": 900,
-      "latest_time": "2026-12-30 15:00",
-      "latest_price": 7.277,
+      "latest_time": "2026-12-31 09:45",
+      "latest_price": 7.21,
       "latest_bar": {
-        "open": 7.278,
-        "high": 7.281,
-        "low": 7.273,
-        "close": 7.277,
+        "open": 7.213,
+        "high": 7.214,
+        "low": 7.2,
+        "close": 7.21,
         "macd": {
-          "dif": -0.0204,
-          "dea": -0.0253,
-          "hist": 0.0097
+          "dif": -0.0244,
+          "dea": -0.0251,
+          "hist": 0.0014
         }
       },
       "recent_bi": [
@@ -3752,12 +3752,12 @@
           "dir": "down",
           "begin_time": "2026-12-24 14:30",
           "begin_price": 7.488,
-          "end_time": "2026-12-30 09:45",
-          "end_price": 7.221,
-          "amp_pct": -3.57,
-          "macd_area": 0.2236,
-          "macd_peak": 0.0128,
-          "is_sure": true
+          "end_time": "2026-12-31 09:45",
+          "end_price": 7.2,
+          "amp_pct": -3.85,
+          "macd_area": 0.4144,
+          "macd_peak": 0.028,
+          "is_sure": false
         }
       ],
       "recent_seg": [
@@ -3806,8 +3806,8 @@
           "dir": "down",
           "begin_time": "2026-12-10 13:30",
           "begin_price": 7.754,
-          "end_time": "2026-12-30 09:45",
-          "end_price": 7.221,
+          "end_time": "2026-12-31 09:45",
+          "end_price": 7.2,
           "bi_count": 5,
           "is_sure": false
         }
@@ -3910,29 +3910,18 @@
             "1"
           ],
           "side": "buy",
-          "price": 7.221,
-          "time": "2026-12-30 09:45",
-          "is_sure": true
+          "price": 7.2,
+          "time": "2026-12-31 09:45",
+          "is_sure": false
         }
       ],
       "divergence_hint": {
         "dir": "down",
         "new_extreme": true,
-        "is_weakening": true,
-        "summary_cn": "底背驰警示（创新极值但MACD力度减弱）"
+        "is_weakening": false,
+        "summary_cn": "顺向创新低，动能未明显衰减"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-12-18 14:45",
-          "o": 7.525,
-          "h": 7.53,
-          "l": 7.523,
-          "c": 7.528,
-          "v": 16334204.0,
-          "dif": -0.0077,
-          "dea": -0.0037,
-          "macd": -0.0078
-        },
         {
           "t": "2026-12-18 15:00",
           "o": 7.528,
@@ -5351,6 +5340,17 @@
           "dif": -0.0204,
           "dea": -0.0253,
           "macd": 0.0097
+        },
+        {
+          "t": "2026-12-31 09:45",
+          "o": 7.213,
+          "h": 7.214,
+          "l": 7.2,
+          "c": 7.21,
+          "v": 35098300.0,
+          "dif": -0.0244,
+          "dea": -0.0251,
+          "macd": 0.0014
         }
       ],
       "source": "sina.CN_MarketData",
@@ -5360,17 +5360,17 @@
     "5m": {
       "level": "5m",
       "bar_count": 900,
-      "latest_time": "2026-12-30 15:00",
-      "latest_price": 7.277,
+      "latest_time": "2026-12-31 09:35",
+      "latest_price": 7.21,
       "latest_bar": {
-        "open": 7.275,
-        "high": 7.278,
-        "low": 7.274,
-        "close": 7.277,
+        "open": 7.213,
+        "high": 7.214,
+        "low": 7.2,
+        "close": 7.21,
         "macd": {
-          "dif": 0.0019,
-          "dea": 0.0018,
-          "hist": 0.0002
+          "dif": -0.0037,
+          "dea": 0.0007,
+          "hist": -0.0087
         }
       },
       "recent_bi": [
@@ -5535,12 +5535,12 @@
           "dir": "down",
           "begin_time": "2026-12-29 14:45",
           "begin_price": 7.394,
-          "end_time": "2026-12-30 09:35",
-          "end_price": 7.221,
-          "amp_pct": -2.34,
-          "macd_area": 0.0171,
-          "macd_peak": 0.0171,
-          "is_sure": true
+          "end_time": "2026-12-31 09:35",
+          "end_price": 7.2,
+          "amp_pct": -2.62,
+          "macd_area": 0.2936,
+          "macd_peak": 0.0337,
+          "is_sure": false
         }
       ],
       "recent_seg": [
@@ -5655,17 +5655,6 @@
         "summary_cn": "顺向创新低，动能未明显衰减"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-12-28 10:45",
-          "o": 7.369,
-          "h": 7.376,
-          "l": 7.367,
-          "c": 7.371,
-          "v": 5336800.0,
-          "dif": -0.01,
-          "dea": -0.0081,
-          "macd": -0.0039
-        },
         {
           "t": "2026-12-28 10:50",
           "o": 7.371,
@@ -7084,6 +7073,17 @@
           "dif": 0.0019,
           "dea": 0.0018,
           "macd": 0.0002
+        },
+        {
+          "t": "2026-12-31 09:35",
+          "o": 7.213,
+          "h": 7.214,
+          "l": 7.2,
+          "c": 7.21,
+          "v": 35098300.0,
+          "dif": -0.0037,
+          "dea": 0.0007,
+          "macd": -0.0087
         }
       ],
       "source": "sina.CN_MarketData",
@@ -7103,7 +7103,7 @@
       "zg": 7.488,
       "mid": 7.461
     },
-    "summary_cn": "60m中枢[8.13~8.293]为日内边界，15m当前位于中枢下方[7.434~7.488]，底背驰警示（创新极值但MACD力度减弱）；5m最近出现2买(7.358)供区间套参考。"
+    "summary_cn": "60m中枢[8.13~8.293]为日内边界，15m当前位于中枢下方[7.434~7.488]，顺向创新低，动能未明显衰减；5m最近出现2买(7.358)供区间套参考。"
   },
   "if_then_plan": {
     "focus_level": "15m",
@@ -7112,14 +7112,20 @@
     "scenarios": {
       "A": {
         "name": "场景A · 回踩低吸",
-        "trigger_low": 7.264,
-        "trigger_high": 7.277,
-        "trigger_text": "回踩 [7.264 ~ 7.277] 出现5m底分型/绿柱缩短",
+        "trigger_low": 7.197,
+        "trigger_high": 7.21,
+        "trigger_text": "回踩 [7.197 ~ 7.21] 出现5m底分型/绿柱缩短",
         "action_text": "低吸底仓的20%–30%机动仓",
         "target1": 7.461,
         "target2": 7.615,
-        "invalidation": 7.221,
-        "invalidation_text": "有效跌破 7.221 止损退出"
+        "invalidation": 7.178,
+        "invalidation_text": "有效跌破 7.178 止损退出",
+        "prob_pct": 16,
+        "prob_rank_cn": "🥉 备选路径 (16%)",
+        "event_driver_cn": "15m底背驰提供超跌反抽基础，但受FOMC偏鹰纪要+美元/美债高位压制，属「弱反弹修复」而非趋势反转",
+        "event_adjustment_cn": "事件修正：目标收窄优先在第一目标 7.461 分批兑现、不恋战 7.615；元旦无夜盘14:30前了结T仓；跌破 7.178 立即止损。",
+        "conditional_shift_cn": "若亚欧盘美元回落至106.5下方且现货金重返$3,550 → 场景A概率上调+10%；若09:30中国PMI强推人民币大升 → 压制内盘反弹幅度。",
+        "position_cap_cn": "轻仓试探 ≤10%–15%（鹰派冲击+节前无夜盘减半，仅日内做T不隔节）"
       },
       "B": {
         "name": "场景B · 冲高高抛",
@@ -7130,21 +7136,39 @@
         "target1": 7.461,
         "target2": 7.434,
         "invalidation": 7.625,
-        "invalidation_text": "放量站稳 7.625 上方取消防守/切换顺势"
+        "invalidation_text": "放量站稳 7.625 上方取消防守/切换顺势",
+        "prob_pct": 51,
+        "prob_rank_cn": "🥇 主概率路径 (51%)",
+        "event_driver_cn": "FOMC鹰派纪要（含50bp讨论）+ 美债5%上方 + 美元高位 + 节前获利/避险兑现 → 反抽原破位线/缺口处极易遭空头二次压制",
+        "event_adjustment_cn": "事件修正：反抽进入压力区不必等深度顶背驰，5m红柱缩短即可先高抛减仓、回补目标看 7.461；节前保留充足现金不恋战。",
+        "conditional_shift_cn": "若早盘低开后10:30前反抽无量且受阻于昨低/缺口下沿 → 场景B成为主执行路径。",
+        "position_cap_cn": "逢反抽减持机动/老仓 20%–30%（锁定现金规避节间跳空）"
       },
       "C_up": {
         "name": "场景C上 · 突破三买",
         "trigger": 7.615,
         "target": 7.669,
         "invalidation": 7.488,
-        "text": "放量突破 7.615 后回踩不破 7.488 → 顺势跟随，目标 7.669"
+        "text": "放量突破 7.615 后回踩不破 7.488 → 顺势跟随，目标 7.669",
+        "prob_pct": 5,
+        "prob_rank_cn": "⚠️ 低概率尾部 (5%)",
+        "event_driver_cn": "需美元/美债突发跳水或地缘剧烈升级扭转鹰派定价，否则在节前缩量背景下强力回补缺口并站稳的概率最低",
+        "event_adjustment_cn": "事件修正：严禁提前博弈突破，仅当放量站稳 7.615 且外盘现货金同步翻红突破时才解除偏空防守。",
+        "conditional_shift_cn": "若今晚美国初请失业金爆冷大幅弱于预期 → 节后首个交易日 C上 概率将显著抬升。",
+        "position_cap_cn": "观察为主，仅放量站稳后轻仓 ≤10% 跟随"
       },
       "C_down": {
         "name": "场景C下 · 破位防守",
-        "trigger": 7.221,
-        "target": 7.167,
-        "invalidation": 7.24,
-        "text": "有效跌破 7.221 且反抽不过 7.24 → 放弃抄底，下看 7.167"
+        "trigger": 7.2,
+        "target": 7.146,
+        "invalidation": 7.22,
+        "text": "有效跌破 7.2 且反抽不过 7.22 → 放弃抄底，下看 7.146",
+        "prob_pct": 28,
+        "prob_rank_cn": "🥈 次概率路径 (28%)",
+        "event_driver_cn": "鹰派纪要持续发酵 + 人民币升值双重挤压 + 沪银领跌拖累贵金属情绪 → 若早盘前15m承接失败将触发二次杀跌",
+        "event_adjustment_cn": "事件修正：有效跌破 7.2 严禁任何左侧抄底，直接将下一防守锚下移至日线大结构支撑 7.146。",
+        "conditional_shift_cn": "若现货金盘中失守$3,520关口或美元突破107.1 → 场景C下概率跃升+15%成为主导。",
+        "position_cap_cn": "严格防守 0% 抄底；持仓跌破失效线减仓防守"
       }
     },
     "discipline": [
@@ -7154,7 +7178,7 @@
     ]
   },
   "macro_events": {
-    "fetched_at_cst": "2026-12-31 08:03:06",
+    "fetched_at_cst": "2026-12-31 09:33:32",
     "window_days": 2,
     "calendar_status": "ok",
     "events": [
@@ -7164,13 +7188,16 @@
         "weekday_cn": "周四",
         "country": "USD",
         "impact": "High",
+        "status": "released",
+        "status_cn": "已落地",
+        "hours_from_now": -6.56,
         "title": "FOMC Meeting Minutes",
         "short_label": "US FOMC纪要",
         "forecast": "",
         "previous": "",
         "impact_tag": "高波 · 利率/鹰鸽风险",
         "gold_bias": "若偏鹰/推迟降息或加息预期升温则利空黄金，偏鸽则利多",
-        "risk_action": "公布前30–60m减仓，关注国内夜盘02:30收盘后的跳空风险",
+        "risk_action": "已落地：结合美盘与突发快讯核查鹰鸽/超预期方向，将其直接映射至今日跳空开盘与各场景概率权重",
         "source": "ForexFactory"
       },
       {
@@ -7179,13 +7206,16 @@
         "weekday_cn": "周四",
         "country": "CNY",
         "impact": "High",
+        "status": "released",
+        "status_cn": "已落地",
+        "hours_from_now": -0.06,
         "title": "Official Manufacturing PMI",
         "short_label": "CN 官方制造业PMI",
         "forecast": "",
         "previous": "",
         "impact_tag": "高波 · 国内宏观/A股景气",
         "gold_bias": "影响汇率(USD/CNH)与A股科技/制造板块情绪",
-        "risk_action": "公布恰逢A股开盘集合竞价窗口，前15m观察量价承接再执行If-Then",
+        "risk_action": "已落地：对照荣枯线50.0及预期差调整A股科技与汇率权重",
         "source": "NBS/Official"
       },
       {
@@ -7194,6 +7224,9 @@
         "weekday_cn": "周四",
         "country": "CNY",
         "impact": "High",
+        "status": "holiday_today",
+        "status_cn": "当日生效",
+        "hours_from_now": 0.0,
         "title": "元旦前夜 · 上期所无夜盘提醒",
         "short_label": "元旦前夜",
         "forecast": "",
@@ -7209,6 +7242,9 @@
         "weekday_cn": "周五",
         "country": "CNY",
         "impact": "High",
+        "status": "holiday_window",
+        "status_cn": "假期窗口",
+        "hours_from_now": 24.0,
         "title": "元旦休市 · 国内期货与A股休市",
         "short_label": "元旦休市",
         "forecast": "",
@@ -7224,6 +7260,9 @@
         "weekday_cn": "周六",
         "country": "CNY",
         "impact": "High",
+        "status": "holiday_window",
+        "status_cn": "假期窗口",
+        "hours_from_now": 48.0,
         "title": "元旦假期休市",
         "short_label": "元旦假期休市",
         "forecast": "",
@@ -7236,17 +7275,17 @@
     ]
   },
   "us_overnight": {
-    "fetched_at_cst": "2026-12-31 08:03:06",
+    "fetched_at_cst": "2026-12-31 09:33:32",
     "relevant_quotes": [
       {
         "symbol": "GC=F",
         "label_cn": "COMEX黄金期货",
         "kind": "price",
         "ok": true,
-        "price": 3534.5,
+        "price": 3521.6,
         "prev_close": 3564.2,
-        "change": -29.7,
-        "change_pct": -0.83,
+        "change": -42.6,
+        "change_pct": -1.2,
         "change_bp": null,
         "latest_time_cst": "2026-12-30 13:00",
         "error": ""
@@ -7256,12 +7295,12 @@
         "label_cn": "SPDR黄金ETF",
         "kind": "price",
         "ok": true,
-        "price": 322.02,
+        "price": 322.1,
         "prev_close": 324.24,
-        "change": -2.22,
-        "change_pct": -0.69,
+        "change": -2.14,
+        "change_pct": -0.66,
         "change_bp": null,
-        "latest_time_cst": "2026-12-31 08:01",
+        "latest_time_cst": "2026-12-31 08:45",
         "error": ""
       },
       {
@@ -7269,10 +7308,10 @@
         "label_cn": "COMEX白银期货",
         "kind": "price",
         "ok": true,
-        "price": 40.65,
+        "price": 40.34,
         "prev_close": 41.13,
-        "change": -0.48,
-        "change_pct": -1.17,
+        "change": -0.79,
+        "change_pct": -1.93,
         "change_bp": null,
         "latest_time_cst": "2026-12-30 13:00",
         "error": ""
@@ -7282,12 +7321,12 @@
         "label_cn": "美元指数(DXY)",
         "kind": "index",
         "ok": true,
-        "price": 106.98,
+        "price": 106.96,
         "prev_close": 106.81,
-        "change": 0.17,
-        "change_pct": 0.16,
+        "change": 0.15,
+        "change_pct": 0.14,
         "change_bp": null,
-        "latest_time_cst": "2026-12-31 07:00",
+        "latest_time_cst": "2026-12-31 09:15",
         "error": ""
       },
       {
@@ -7308,16 +7347,16 @@
         "label_cn": "美元/人民币",
         "kind": "fx",
         "ok": true,
-        "price": 6.6532,
+        "price": 6.665,
         "prev_close": 6.7052,
-        "change": -0.052,
-        "change_pct": -0.78,
+        "change": -0.0402,
+        "change_pct": -0.6,
         "change_bp": null,
-        "latest_time_cst": "2026-12-31 07:30",
+        "latest_time_cst": "2026-12-31 09:30",
         "error": ""
       }
     ],
-    "summary_cn": "COMEX金(GC=F) 3534.5 (-0.83%) ｜ GLD 322.02 (-0.69%) ｜ DXY 106.98 (+0.16%) ｜ US10Y 5.056% (-0.8bp)",
+    "summary_cn": "COMEX金(GC=F) 3521.6 (-1.20%) ｜ GLD 322.1 (-0.66%) ｜ DXY 106.96 (+0.14%) ｜ US10Y 5.056% (-0.8bp)",
     "breaking_news": [
       {
         "bucket": "gold_macro",
@@ -7338,7 +7377,7 @@
         "bucket_cn": "黄金/宏观",
         "tags": [
           "美联储/通胀",
-          "美元异动",
+          "美元/汇率",
           "贵金属异动"
         ],
         "score": 6,
@@ -7364,8 +7403,21 @@
         "bucket": "gold_macro",
         "bucket_cn": "黄金/宏观",
         "tags": [
+          "美联储/通胀",
+          "贵金属异动"
+        ],
+        "score": 6,
+        "time_cst": "2026-12-30 10:41",
+        "title": "Gold slumps below $3,550, set for weakest year since 2013 ahead of Fed Minutes",
+        "source": "Mitrade",
+        "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNTUhEYlRDVFFIdzExbmpHN2JYaXJ0SWFyamREQmdPREVqbXN3YnhweHpla1l5X014cHQwdXdHY1BGMGdNUUtCb1REeFktWERZOUNsemdUajBzaTVtZnEwVVdpUEhWQm44QUU1V2hzRHduRDRROU85RDN2Wkx3cE5VdExVNE43T3RCaHE1SndtM3M3YTNsMl9vTms2RmJaNDktQ2c?oc=5"
+      },
+      {
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
+        "tags": [
           "美债/利率",
-          "美元异动",
+          "美元/汇率",
           "贵金属异动"
         ],
         "score": 6,
@@ -7373,20 +7425,6 @@
         "title": "Global Gold Hits More Than One-Month Low as US Dollar and Treasury Yields Rise Together",
         "source": "BigGo Finance",
         "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFB5Q19lR0FJbF9xREVoLU9DejBSVERvdHBTT3A5bE04WWJzaHRyUjNTXzBvX2dWa3NjTFNIdGdHSUtVR2tETGlwTl8tZS1ZdllYekRLcTc3ckcwbnp1NXhrN2ZybnlFa2tmeXB3d0hXNzkwUUhmVFE?oc=5"
-      },
-      {
-        "bucket": "gold_macro",
-        "bucket_cn": "黄金/宏观",
-        "tags": [
-          "美债/利率",
-          "美元异动",
-          "贵金属异动"
-        ],
-        "score": 6,
-        "time_cst": "2026-12-30 08:18",
-        "title": "Gold News: Dollar Pauses, but 10-Year Yield Above 5% Keeps Buyers in Check",
-        "source": "FXEmpire",
-        "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNZkhHc0VVc29ZUTJGamJrTlMwMm5vU2FwdzZ1WVpHOHZSYkFwNGQ5QmZhcVM1UkRlb2RJY1c4eGwwSUxsaUxQYko5aVctWG85ZXd0WUl4ZVpyWmdKSXhZb2o0QmN6d1BGWTk4QmZydWpkUlY3dmg4ZkdhTUZYWUxLQ21jcEt1eTdyMmhjQXNoREtnT1I3Z2xCVlVnb2xzVkZiTldSem5qeVg5anZLZG9kY1loQ3pLeGU0VDNpNEJYWQ?oc=5"
       },
       {
         "bucket": "gold_macro",
@@ -7405,21 +7443,21 @@
   },
   "futures_reference": {
     "ref_symbol": "AU0",
-    "ref_latest_price": 758.68,
-    "ref_latest_time": "2026-12-31 02:30",
+    "ref_latest_price": 759.02,
+    "ref_latest_time": "2026-12-31 09:30",
     "ref_fallback_used": false,
-    "ref_close_at_etf_time": 767.62,
-    "ref_bar_tag": "15m:2026-12-30 15:00",
-    "has_night_lead": true,
-    "au0_post_etf_pct": -1.16,
-    "implied_etf_open_from_au0": 7.193,
+    "ref_close_at_etf_time": 759.02,
+    "ref_bar_tag": "15m:2026-12-31 09:30",
+    "has_night_lead": false,
+    "au0_post_etf_pct": 0.0,
+    "implied_etf_open_from_au0": 7.21,
     "gc_post_au0_pct": 0.0,
     "gc_window_drifts": {},
-    "total_implied_pct": -1.16,
-    "implied_etf_open": 7.193,
+    "total_implied_pct": 0.0,
+    "implied_etf_open": 7.21,
     "au0_focus_level": "15m",
     "au0_bias_label": "偏弱防守 / 警惕反抽三卖压制",
-    "au0_latest_5m_bsp": "3a卖@758.78（待确认）",
+    "au0_latest_5m_bsp": "1买@755.18（确定）",
     "etf_short_term_zs": {
       "15m": {
         "begin_time": "2026-12-11 11:15",
@@ -7444,57 +7482,147 @@
         "price_pos": "below_ZD"
       }
     },
-    "guidance_cn": "AU0 盘后较 518880 收盘下跌 -1.16%（合计 -1.16%，隐含开盘参考约 7.193），⚠️ 隔夜跌幅显著，将大幅低开并可能直接击穿前收盘静态防守位，严禁开盘盲目抄底，先看前15m承接与5m底分型；关注 518880 近端中枢 15m[7.434~7.488] / 5m[7.382~7.411]。"
+    "guidance_cn": "AU0 与 518880 同步交易中（AU0 最新 759.02 @ 2026-12-31 09:30，偏弱防守 / 警惕反抽三卖压制，5m：1买@755.18（确定）），重点关注 518880 近端中枢 15m[7.434~7.488] / 5m[7.382~7.411] 边界得失。"
   },
   "overnight_gap_alert": {
-    "triggered": true,
-    "severity": "high",
-    "direction": "gap_down",
-    "prev_close": 7.277,
-    "implied_open": 7.193,
-    "implied_gap_pct": -1.16,
-    "breaches_static_invalidation": true,
-    "static_invalidation_breached": 7.221,
-    "headline_cn": "🚨 隔夜重大低开预警：518880 隐含开盘约 7.193（-1.16%）（已直接击穿原静态硬失效位 7.221，原前收盘低吸区间失效！）",
-    "us_drivers_cn": "COMEX金(GC=F) 3534.5 (-0.83%) ｜ GLD 322.02 (-0.69%) ｜ DXY 106.98 (+0.16%) ｜ US10Y 5.056% (-0.8bp)",
-    "breaking_catalysts": [
-      "[美联储/通胀,突发地缘,贵金属异动] NY Gold Futures Fall for Third Straight Session to $3,532; Cuba Airstrike Concerns Fuel Prolonged Inflation Expectations, Annual Drop of 18% Projected",
-      "[美联储/通胀,美元异动,贵金属异动] Gold News: Gold Price Struggles with Firm Yields and Dollar as Traders Await Fed Minutes"
+    "triggered": false,
+    "direction": "flat",
+    "implied_open": 7.21,
+    "implied_gap_pct": 0.0,
+    "headline_cn": ""
+  },
+  "scenario_evaluation": {
+    "using_recalibrated_base": false,
+    "probabilities": {
+      "A": 16,
+      "B": 51,
+      "C_up": 5,
+      "C_down": 28
+    },
+    "ranked_order": [
+      "B",
+      "C_down",
+      "A",
+      "C_up"
     ],
-    "recalibrated_scenarios": {
+    "primary_scenario": "B",
+    "secondary_scenario": "C_down",
+    "verdict_cn": "综合缠论结构(-1.8) + 美盘/汇率(-3.8) + 事件催化(-2.7) = 净偏向 -8.3：主概率路径为 **场景B · 冲高高抛（51%）**，次概率路径为 **场景C下 · 破位防守（28%）**。",
+    "score_breakdown": {
+      "structure_score": -1.8,
+      "us_linkage_score": -3.77,
+      "event_score": -2.7,
+      "net_bias": -8.27,
+      "structure_reasons": [
+        "15m位于中枢下方(-2.2)",
+        "5m出现2买(+1.2)",
+        "日线向下笔(-0.8)"
+      ],
+      "us_reasons": [
+        "COMEX金-1.20%(-1.44)",
+        "GLD -0.66%(-0.33)",
+        "美元强势106.96(+0.14%)(-0.7)",
+        "美债10Y高位5.056%(-0.8bp)(-0.7)",
+        "人民币升值USD/CNY -0.60%压制内盘金(-0.6)"
+      ],
+      "event_reasons": [
+        "FOMC偏鹰纪要/加息预期(-1.8)",
+        "美债长端收益率高位/拍卖疲软(-0.9)"
+      ]
+    },
+    "regime_flags": {
+      "hawkish_fed": true,
+      "holiday_window": true,
+      "pmi_imminent": false,
+      "cn_state_support": true,
+      "chip_export_curb": false
+    },
+    "event_impact_matrix": [
+      {
+        "event": "US FOMC会议纪要（已落地 · 偏鹰）",
+        "direction": "偏空压制",
+        "affected_scenarios": "强化 B（反抽遇阻高抛）与 C下（破位下行），压缩 C上（强突破）",
+        "adjustment": "下修反抽预期：A低吸优先在第一目标落袋、不恋战缺口完全回补；严禁在无5m底分型前提前抄底。"
+      },
+      {
+        "event": "美债10Y收益率维持5%上方 / 标售承压",
+        "direction": "估值压制",
+        "affected_scenarios": "抬高 B（逢高遇阻）概率，限制单边向上空间",
+        "adjustment": "反抽遇阻区果断兑现，若美债盘中续涨则不加仓摊低。"
+      },
+      {
+        "event": "突发地缘军事/关税冲击（如古巴/中东动态）",
+        "direction": "高波双向（高利率下美元可能分流避险）",
+        "affected_scenarios": "放大 A/B 区间振幅与尾部破位风险",
+        "adjustment": "须观察美元是否同步走强分流资金，严守硬失效止损红线，不赌单边新闻。"
+      },
+      {
+        "event": "今日元旦前夜 · 今晚无夜盘且节后休市",
+        "direction": "流动性收缩 · 节间外盘跳空风险",
+        "affected_scenarios": "压缩 C上（单边突破）概率，强化区间收敛与节前兑现（B/防御）",
+        "adjustment": "机动仓位上限压缩至常规50%（≤10%–15%）；T+0标的14:30前了结日内机动仓、严禁重仓隔节；T+1标的不留追高浮亏新仓过节。"
+      }
+    ],
+    "scenarios": {
       "A": {
-        "name": "跳空修正A · 低开企稳试多",
-        "trigger_low": 7.164,
-        "trigger_high": 7.221,
-        "trigger_text": "早盘低开后前15m不破 [7.164 ~ 7.221] 且5m出现底分型/绿柱缩短",
-        "target1": 7.237,
-        "target2": 7.277,
-        "invalidation": 7.121,
-        "invalidation_text": "有效跌破 7.121 放弃抄底，防范下探日线前低 7.01"
+        "name": "场景A · 回踩低吸",
+        "trigger_low": 7.197,
+        "trigger_high": 7.21,
+        "trigger_text": "回踩 [7.197 ~ 7.21] 出现5m底分型/绿柱缩短",
+        "action_text": "低吸底仓的20%–30%机动仓",
+        "target1": 7.461,
+        "target2": 7.615,
+        "invalidation": 7.178,
+        "invalidation_text": "有效跌破 7.178 止损退出",
+        "prob_pct": 16,
+        "prob_rank_cn": "🥉 备选路径 (16%)",
+        "event_driver_cn": "15m底背驰提供超跌反抽基础，但受FOMC偏鹰纪要+美元/美债高位压制，属「弱反弹修复」而非趋势反转",
+        "event_adjustment_cn": "事件修正：目标收窄优先在第一目标 7.461 分批兑现、不恋战 7.615；元旦无夜盘14:30前了结T仓；跌破 7.178 立即止损。",
+        "conditional_shift_cn": "若亚欧盘美元回落至106.5下方且现货金重返$3,550 → 场景A概率上调+10%；若09:30中国PMI强推人民币大升 → 压制内盘反弹幅度。",
+        "position_cap_cn": "轻仓试探 ≤10%–15%（鹰派冲击+节前无夜盘减半，仅日内做T不隔节）"
       },
       "B": {
-        "name": "跳空修正B · 反抽缺口高抛",
-        "trigger_low": 7.237,
-        "trigger_high": 7.277,
-        "trigger_text": "低开反抽至原破位线/昨收缺口 [7.237 ~ 7.277] 遇阻且5m现顶分型",
-        "target1": 7.193,
-        "target2": 7.01,
-        "invalidation": 7.483,
-        "invalidation_text": "放量回补站稳 7.483 上方则解除弱势警报"
+        "name": "场景B · 冲高高抛",
+        "trigger_low": 7.483,
+        "trigger_high": 7.615,
+        "trigger_text": "冲高 [7.483 ~ 7.615] 出现5m顶分型/红柱缩短",
+        "action_text": "高抛兑现做T仓位/减持机动仓",
+        "target1": 7.461,
+        "target2": 7.434,
+        "invalidation": 7.625,
+        "invalidation_text": "放量站稳 7.625 上方取消防守/切换顺势",
+        "prob_pct": 51,
+        "prob_rank_cn": "🥇 主概率路径 (51%)",
+        "event_driver_cn": "FOMC鹰派纪要（含50bp讨论）+ 美债5%上方 + 美元高位 + 节前获利/避险兑现 → 反抽原破位线/缺口处极易遭空头二次压制",
+        "event_adjustment_cn": "事件修正：反抽进入压力区不必等深度顶背驰，5m红柱缩短即可先高抛减仓、回补目标看 7.461；节前保留充足现金不恋战。",
+        "conditional_shift_cn": "若早盘低开后10:30前反抽无量且受阻于昨低/缺口下沿 → 场景B成为主执行路径。",
+        "position_cap_cn": "逢反抽减持机动/老仓 20%–30%（锁定现金规避节间跳空）"
       },
       "C_up": {
-        "name": "跳空修正C上 · 回补转强",
-        "trigger": 7.277,
-        "target": 7.483,
-        "invalidation": 7.237,
-        "text": "放量回补昨收缺口 7.277 且回踩不破 7.237 → 切换偏多修复"
+        "name": "场景C上 · 突破三买",
+        "trigger": 7.615,
+        "target": 7.669,
+        "invalidation": 7.488,
+        "text": "放量突破 7.615 后回踩不破 7.488 → 顺势跟随，目标 7.669",
+        "prob_pct": 5,
+        "prob_rank_cn": "⚠️ 低概率尾部 (5%)",
+        "event_driver_cn": "需美元/美债突发跳水或地缘剧烈升级扭转鹰派定价，否则在节前缩量背景下强力回补缺口并站稳的概率最低",
+        "event_adjustment_cn": "事件修正：严禁提前博弈突破，仅当放量站稳 7.615 且外盘现货金同步翻红突破时才解除偏空防守。",
+        "conditional_shift_cn": "若今晚美国初请失业金爆冷大幅弱于预期 → 节后首个交易日 C上 概率将显著抬升。",
+        "position_cap_cn": "观察为主，仅放量站稳后轻仓 ≤10% 跟随"
       },
       "C_down": {
-        "name": "跳空修正C下 · 失守前低防守",
-        "trigger": 7.121,
-        "target": 7.01,
-        "invalidation": 7.221,
-        "text": "有效跌破 7.121 且反抽不过 7.221 → 严禁接飞刀，防守下看日线关键支撑 7.01"
+        "name": "场景C下 · 破位防守",
+        "trigger": 7.2,
+        "target": 7.146,
+        "invalidation": 7.22,
+        "text": "有效跌破 7.2 且反抽不过 7.22 → 放弃抄底，下看 7.146",
+        "prob_pct": 28,
+        "prob_rank_cn": "🥈 次概率路径 (28%)",
+        "event_driver_cn": "鹰派纪要持续发酵 + 人民币升值双重挤压 + 沪银领跌拖累贵金属情绪 → 若早盘前15m承接失败将触发二次杀跌",
+        "event_adjustment_cn": "事件修正：有效跌破 7.2 严禁任何左侧抄底，直接将下一防守锚下移至日线大结构支撑 7.146。",
+        "conditional_shift_cn": "若现货金盘中失守$3,520关口或美元突破107.1 → 场景C下概率跃升+15%成为主导。",
+        "position_cap_cn": "严格防守 0% 抄底；持仓跌破失效线减仓防守"
       }
     }
   }

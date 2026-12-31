@@ -3,11 +3,11 @@
   "display_name": "半导体设备ETF (159516)",
   "asset_type": "etf",
   "mode": "daily_15m",
-  "generated_at_cst": "2026-12-31 08:03:06",
+  "generated_at_cst": "2026-12-31 09:33:32",
   "fallback_used": false,
   "fallback_warning": "",
-  "latest_price": 0.512,
-  "latest_time": "2026-12-30 15:00",
+  "latest_price": 0.507,
+  "latest_time": "2026-12-31 09:35",
   "latest_level": "5m",
   "levels": {
     "1d": {
@@ -1796,17 +1796,17 @@
     "60m": {
       "level": "60m",
       "bar_count": 900,
-      "latest_time": "2026-12-30 15:00",
-      "latest_price": 0.512,
+      "latest_time": "2026-12-31 10:30",
+      "latest_price": 0.507,
       "latest_bar": {
-        "open": 0.511,
-        "high": 0.514,
-        "low": 0.509,
-        "close": 0.512,
+        "open": 0.508,
+        "high": 0.509,
+        "low": 0.502,
+        "close": 0.507,
         "macd": {
-          "dif": -0.0111,
-          "dea": -0.0133,
-          "hist": 0.0043
+          "dif": -0.0105,
+          "dea": -0.0127,
+          "hist": 0.0044
         }
       },
       "recent_bi": [
@@ -2139,17 +2139,6 @@
         "summary_cn": "底背驰警示（创新极值但MACD力度减弱）"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-11-16 14:00",
-          "o": 0.511,
-          "h": 0.515,
-          "l": 0.498,
-          "c": 0.499,
-          "v": 770384300.0,
-          "dif": 0.0012,
-          "dea": 0.0062,
-          "macd": -0.0101
-        },
         {
           "t": "2026-11-16 15:00",
           "o": 0.499,
@@ -3568,6 +3557,17 @@
           "dif": -0.0111,
           "dea": -0.0133,
           "macd": 0.0043
+        },
+        {
+          "t": "2026-12-31 10:30",
+          "o": 0.508,
+          "h": 0.509,
+          "l": 0.502,
+          "c": 0.507,
+          "v": 211002600.0,
+          "dif": -0.0105,
+          "dea": -0.0127,
+          "macd": 0.0044
         }
       ],
       "source": "sina.CN_MarketData(qfq)",
@@ -3577,17 +3577,17 @@
     "15m": {
       "level": "15m",
       "bar_count": 900,
-      "latest_time": "2026-12-30 15:00",
-      "latest_price": 0.512,
+      "latest_time": "2026-12-31 09:45",
+      "latest_price": 0.507,
       "latest_bar": {
-        "open": 0.512,
-        "high": 0.512,
-        "low": 0.51,
-        "close": 0.512,
+        "open": 0.508,
+        "high": 0.509,
+        "low": 0.502,
+        "close": 0.507,
         "macd": {
-          "dif": 0.0011,
-          "dea": -0.0,
-          "hist": 0.0023
+          "dif": 0.0009,
+          "dea": 0.0002,
+          "hist": 0.0015
         }
       },
       "recent_bi": [
@@ -3822,7 +3822,7 @@
           "dd": 0.506,
           "gg": 0.544,
           "is_sure": true,
-          "price_pos": "inside"
+          "price_pos": "below_ZD"
         },
         {
           "begin_time": "2026-11-06 10:45",
@@ -3833,7 +3833,7 @@
           "dd": 0.511,
           "gg": 0.54,
           "is_sure": true,
-          "price_pos": "inside"
+          "price_pos": "below_ZD"
         },
         {
           "begin_time": "2026-11-17 09:45",
@@ -3922,17 +3922,6 @@
         "summary_cn": "底背驰警示（创新极值但MACD力度减弱）"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-12-18 14:45",
-          "o": 0.574,
-          "h": 0.575,
-          "l": 0.572,
-          "c": 0.574,
-          "v": 172269800.0,
-          "dif": -0.0015,
-          "dea": -0.0013,
-          "macd": -0.0005
-        },
         {
           "t": "2026-12-18 15:00",
           "o": 0.573,
@@ -5351,6 +5340,17 @@
           "dif": 0.0011,
           "dea": -0.0,
           "macd": 0.0023
+        },
+        {
+          "t": "2026-12-31 09:45",
+          "o": 0.508,
+          "h": 0.509,
+          "l": 0.502,
+          "c": 0.507,
+          "v": 211002600.0,
+          "dif": 0.0009,
+          "dea": 0.0002,
+          "macd": 0.0015
         }
       ],
       "source": "sina.CN_MarketData(qfq)",
@@ -5360,32 +5360,20 @@
     "5m": {
       "level": "5m",
       "bar_count": 900,
-      "latest_time": "2026-12-30 15:00",
-      "latest_price": 0.512,
+      "latest_time": "2026-12-31 09:35",
+      "latest_price": 0.507,
       "latest_bar": {
-        "open": 0.511,
-        "high": 0.512,
-        "low": 0.51,
-        "close": 0.512,
+        "open": 0.508,
+        "high": 0.509,
+        "low": 0.502,
+        "close": 0.507,
         "macd": {
-          "dif": 0.0015,
-          "dea": 0.0017,
-          "hist": -0.0004
+          "dif": 0.0011,
+          "dea": 0.0016,
+          "hist": -0.001
         }
       },
       "recent_bi": [
-        {
-          "idx": 14,
-          "dir": "down",
-          "begin_time": "2026-12-18 09:50",
-          "begin_price": 0.588,
-          "end_time": "2026-12-21 10:00",
-          "end_price": 0.568,
-          "amp_pct": -3.4,
-          "macd_area": 0.0199,
-          "macd_peak": 0.0013,
-          "is_sure": true
-        },
         {
           "idx": 15,
           "dir": "up",
@@ -5541,6 +5529,18 @@
           "macd_area": 0.0091,
           "macd_peak": 0.0032,
           "is_sure": true
+        },
+        {
+          "idx": 28,
+          "dir": "down",
+          "begin_time": "2026-12-30 13:25",
+          "begin_price": 0.517,
+          "end_time": "2026-12-31 09:35",
+          "end_price": 0.502,
+          "amp_pct": -2.9,
+          "macd_area": 0.0026,
+          "macd_peak": 0.001,
+          "is_sure": false
         }
       ],
       "recent_seg": [
@@ -5640,26 +5640,24 @@
           "price": 0.496,
           "time": "2026-12-30 11:05",
           "is_sure": true
+        },
+        {
+          "types": [
+            "2"
+          ],
+          "side": "buy",
+          "price": 0.502,
+          "time": "2026-12-31 09:35",
+          "is_sure": false
         }
       ],
       "divergence_hint": {
-        "dir": "up",
-        "new_extreme": true,
-        "is_weakening": false,
-        "summary_cn": "顺向创新高，动能未明显衰减"
+        "dir": "down",
+        "new_extreme": false,
+        "is_weakening": true,
+        "summary_cn": "未破前低，关注内部结构转折"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-12-28 10:45",
-          "o": 0.506,
-          "h": 0.508,
-          "l": 0.505,
-          "c": 0.507,
-          "v": 58492600.0,
-          "dif": -0.0005,
-          "dea": -0.0013,
-          "macd": 0.0015
-        },
         {
           "t": "2026-12-28 10:50",
           "o": 0.507,
@@ -7078,6 +7076,17 @@
           "dif": 0.0015,
           "dea": 0.0017,
           "macd": -0.0004
+        },
+        {
+          "t": "2026-12-31 09:35",
+          "o": 0.508,
+          "h": 0.509,
+          "l": 0.502,
+          "c": 0.507,
+          "v": 211002600.0,
+          "dif": 0.0011,
+          "dea": 0.0016,
+          "macd": -0.001
         }
       ],
       "source": "sina.CN_MarketData(qfq)",
@@ -7097,7 +7106,7 @@
       "zg": 0.581,
       "mid": 0.572
     },
-    "summary_cn": "60m中枢[0.489~0.547]为日内边界，15m当前位于中枢下方[0.563~0.581]，底背驰警示（创新极值但MACD力度减弱）；5m最近出现1买(0.496)供区间套参考。"
+    "summary_cn": "60m中枢[0.489~0.547]为日内边界，15m当前位于中枢下方[0.563~0.581]，底背驰警示（创新极值但MACD力度减弱）；5m最近出现2买(0.502?)供区间套参考。"
   },
   "if_then_plan": {
     "focus_level": "15m",
@@ -7110,35 +7119,59 @@
         "trigger_high": 0.5,
         "trigger_text": "回踩 [0.496 ~ 0.5] 出现5m底分型/绿柱缩短",
         "action_text": "低吸底仓的20%–30%机动仓",
-        "target1": 0.536,
-        "target2": 0.547,
+        "target1": 0.515,
+        "target2": 0.536,
         "invalidation": 0.494,
-        "invalidation_text": "有效跌破 0.494 止损退出"
+        "invalidation_text": "有效跌破 0.494 止损退出",
+        "prob_pct": 34,
+        "prob_rank_cn": "🥈 次概率路径 (34%)",
+        "event_driver_cn": "15m底背驰 + 5m 1买/2买共振，叠加国内长期资金（国新/诚通增持科技央企）与国产替代逻辑对冲美股设备股下跌",
+        "event_adjustment_cn": "事件修正：09:30官方PMI落地后观察15m承接（09:45确认），不破 0.494 可利用底仓做正T，第一目标先看 0.515；节前不新增追高仓位。",
+        "conditional_shift_cn": "若09:30官方制造业PMI ≥ 50.0（重返扩张）→ 场景A概率上调+10%主导盘面；若PMI ≤ 49.2 → 削减A仓位改防C下。",
+        "position_cap_cn": "轻仓试探 ≤10%–15%（鹰派冲击+节前无夜盘减半，仅日内做T不隔节）｜T+1优先底仓正T"
       },
       "B": {
         "name": "场景B · 冲高高抛",
-        "trigger_low": 0.536,
-        "trigger_high": 0.538,
-        "trigger_text": "冲高 [0.536 ~ 0.538] 出现5m顶分型/红柱缩短",
+        "trigger_low": 0.515,
+        "trigger_high": 0.517,
+        "trigger_text": "冲高 [0.515 ~ 0.517] 出现5m顶分型/红柱缩短",
         "action_text": "高抛兑现做T仓位/减持机动仓",
-        "target1": 0.51,
+        "target1": 0.505,
         "target2": 0.496,
-        "invalidation": 0.54,
-        "invalidation_text": "放量站稳 0.54 上方取消防守/切换顺势"
+        "invalidation": 0.519,
+        "invalidation_text": "放量站稳 0.519 上方取消防守/切换顺势",
+        "prob_pct": 44,
+        "prob_rank_cn": "🥇 主概率路径 (44%)",
+        "event_driver_cn": "外盘美股半导体设备大跌（SOXX/LRCX/AMAT承压）+ 美债5%压制成长股估值 + 节前兑现意愿 → 脉冲反抽至前高/压力区易遇阻回落",
+        "event_adjustment_cn": "事件修正：若早盘借国产替代消息脉冲拉升，严禁T+1追高，优先用老底仓在压力区做反T，回补看 0.505。",
+        "conditional_shift_cn": "若PMI符合预期(49.5左右)且成交量萎缩 → 走势大概率收敛为 A低吸—B高抛 的窄幅箱体震荡。",
+        "position_cap_cn": "逢反抽减持机动/老仓 20%–30%（锁定现金规避节间跳空）｜T+1优先老底仓反T"
       },
       "C_up": {
         "name": "场景C上 · 突破三买",
-        "trigger": 0.538,
-        "target": 0.547,
-        "invalidation": 0.536,
-        "text": "放量突破 0.538 后回踩不破 0.536 → 顺势跟随，目标 0.547"
+        "trigger": 0.517,
+        "target": 0.536,
+        "invalidation": 0.515,
+        "text": "放量突破 0.517 后回踩不破 0.515 → 顺势跟随，目标 0.536",
+        "prob_pct": 9,
+        "prob_rank_cn": "⚠️ 低概率尾部 (9%)",
+        "event_driver_cn": "需PMI超预期回升至50上方 + 国产替代板块放量领涨，才能克服美股芯片股大跌与节前缩量的双重阻力",
+        "event_adjustment_cn": "事件修正：节前缩量环境突破假动作多，须放量站稳 0.517 后回踩确认再看波段延展。",
+        "conditional_shift_cn": "若PMI ≥ 50.2 且科创50/半导体设备成交显著放量 → C上 概率上调+10%。",
+        "position_cap_cn": "观察为主，仅放量站稳后轻仓 ≤10% 跟随"
       },
       "C_down": {
         "name": "场景C下 · 破位防守",
         "trigger": 0.496,
         "target": 0.489,
         "invalidation": 0.498,
-        "text": "有效跌破 0.496 且反抽不过 0.498 → 放弃抄底，下看 0.489"
+        "text": "有效跌破 0.496 且反抽不过 0.498 → 放弃抄底，下看 0.489",
+        "prob_pct": 13,
+        "prob_rank_cn": "🥉 备选路径 (13%)",
+        "event_driver_cn": "美股半导体设备连续杀跌（均值约-1.8%~-2.0%）+ FOMC鹰派利空全球科技股 → 若国内PMI偏弱将触发补跌破位",
+        "event_adjustment_cn": "事件修正：有效跌破 0.496 停止左侧加仓，等待考验60m中枢下沿 0.489 企稳再评估。",
+        "conditional_shift_cn": "若09:30官方PMI ≤ 49.2 且北向/科技权重走弱 → 场景C下概率跃升+12%直指0.489。",
+        "position_cap_cn": "严格防守 0% 抄底；持仓跌破失效线减仓防守"
       }
     },
     "discipline": [
@@ -7148,7 +7181,7 @@
     ]
   },
   "macro_events": {
-    "fetched_at_cst": "2026-12-31 08:03:06",
+    "fetched_at_cst": "2026-12-31 09:33:32",
     "window_days": 2,
     "calendar_status": "ok",
     "events": [
@@ -7158,13 +7191,16 @@
         "weekday_cn": "周四",
         "country": "USD",
         "impact": "High",
+        "status": "released",
+        "status_cn": "已落地",
+        "hours_from_now": -6.56,
         "title": "FOMC Meeting Minutes",
         "short_label": "US FOMC纪要",
         "forecast": "",
         "previous": "",
         "impact_tag": "高波 · 利率/鹰鸽风险",
         "gold_bias": "若偏鹰/推迟降息或加息预期升温则利空黄金，偏鸽则利多",
-        "risk_action": "公布前30–60m减仓，关注国内夜盘02:30收盘后的跳空风险",
+        "risk_action": "已落地：结合美盘与突发快讯核查鹰鸽/超预期方向，将其直接映射至今日跳空开盘与各场景概率权重",
         "source": "ForexFactory"
       },
       {
@@ -7173,13 +7209,16 @@
         "weekday_cn": "周四",
         "country": "CNY",
         "impact": "High",
+        "status": "released",
+        "status_cn": "已落地",
+        "hours_from_now": -0.06,
         "title": "Official Manufacturing PMI",
         "short_label": "CN 官方制造业PMI",
         "forecast": "",
         "previous": "",
         "impact_tag": "高波 · 国内宏观/A股景气",
         "gold_bias": "影响汇率(USD/CNH)与A股科技/制造板块情绪",
-        "risk_action": "公布恰逢A股开盘集合竞价窗口，前15m观察量价承接再执行If-Then",
+        "risk_action": "已落地：对照荣枯线50.0及预期差调整A股科技与汇率权重",
         "source": "NBS/Official"
       },
       {
@@ -7188,6 +7227,9 @@
         "weekday_cn": "周四",
         "country": "CNY",
         "impact": "High",
+        "status": "holiday_today",
+        "status_cn": "当日生效",
+        "hours_from_now": 0.0,
         "title": "元旦前夜 · 上期所无夜盘提醒",
         "short_label": "元旦前夜",
         "forecast": "",
@@ -7203,6 +7245,9 @@
         "weekday_cn": "周五",
         "country": "CNY",
         "impact": "High",
+        "status": "holiday_window",
+        "status_cn": "假期窗口",
+        "hours_from_now": 24.0,
         "title": "元旦休市 · 国内期货与A股休市",
         "short_label": "元旦休市",
         "forecast": "",
@@ -7218,6 +7263,9 @@
         "weekday_cn": "周六",
         "country": "CNY",
         "impact": "High",
+        "status": "holiday_window",
+        "status_cn": "假期窗口",
+        "hours_from_now": 48.0,
         "title": "元旦假期休市",
         "short_label": "元旦假期休市",
         "forecast": "",
@@ -7230,19 +7278,19 @@
     ]
   },
   "us_overnight": {
-    "fetched_at_cst": "2026-12-31 08:03:06",
+    "fetched_at_cst": "2026-12-31 09:33:32",
     "relevant_quotes": [
       {
         "symbol": "SOXX",
         "label_cn": "费城半导体ETF(SOXX)",
         "kind": "price",
         "ok": true,
-        "price": 137.55,
+        "price": 137.47,
         "prev_close": 139.97,
-        "change": -2.42,
-        "change_pct": -1.73,
+        "change": -2.5,
+        "change_pct": -1.79,
         "change_bp": null,
-        "latest_time_cst": "2026-12-31 07:45",
+        "latest_time_cst": "2026-12-31 08:45",
         "error": ""
       },
       {
@@ -7250,12 +7298,12 @@
         "label_cn": "VanEck半导体ETF(SMH)",
         "kind": "price",
         "ok": true,
-        "price": 436.64,
+        "price": 436.04,
         "prev_close": 444.03,
-        "change": -7.39,
-        "change_pct": -1.67,
+        "change": -7.99,
+        "change_pct": -1.8,
         "change_bp": null,
-        "latest_time_cst": "2026-12-31 07:30",
+        "latest_time_cst": "2026-12-31 08:45",
         "error": ""
       },
       {
@@ -7337,13 +7385,26 @@
         "error": ""
       }
     ],
-    "summary_cn": "SOXX -1.73% ｜ SMH -1.67% ｜ ASML -0.58% ｜ AMAT -2.27% ｜ LRCX -3.00% ｜ KLAC -1.53% ｜ 纳指 -0.84%",
+    "summary_cn": "SOXX -1.79% ｜ SMH -1.80% ｜ ASML -0.58% ｜ AMAT -2.27% ｜ LRCX -3.00% ｜ KLAC -1.53% ｜ 纳指 -0.84%",
     "breaking_news": [
+      {
+        "bucket": "cn_policy",
+        "bucket_cn": "国内政策/A股",
+        "tags": [
+          "芯片/半导体",
+          "国内政策/托底"
+        ],
+        "score": 4,
+        "time_cst": "2026-12-31 02:43",
+        "title": "晚报丨两大央企累计增持超1300亿元，将持续加码央企股票增持；机构预测明年Q1 NAND价格转跌；高盛：AI安全支出年增速或达50%；谷歌、OpenAI冲击英伟达AI芯片主导地位",
+        "source": "东方财富",
+        "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5QdVhRWXdnMWtRc09UWkV6UDZXTVpmczJIX0hrRHFvZGk1REtXMUVvTmpKM2oyVlJzS2x1T1FPSWd2Z1FPcXlUWkMzcGp3ZVJjbmRPYkxCQXd6WDFjRndwRXNkTQ?oc=5"
+      },
       {
         "bucket": "semiconductor",
         "bucket_cn": "半导体/管制",
         "tags": [
-          "芯片管制/半导体"
+          "芯片/半导体"
         ],
         "score": 4,
         "time_cst": "2026-12-31 01:31",
@@ -7352,16 +7413,40 @@
         "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPR0FMcUJ1Y2JlX2JXYlBHbkFpMGdFWHB5TmNxa1A4Z1JXdjJOaENRQzA5eWJlWkQ2eEtyMUxLMU0tMl8xd0tocGtjeGZwaE80cV8zcGtwMmZVRHljQ21RY1ByM2hieGJBVVFoUXBqTjdibkR6aHZWVVlMM3lKeERwa3pQQnFJTExuTFQwSFRsOWJkVEo5WWo0ZUZ5NlhxTHNHNExPdTliZFlGR2ZnWWFTXw?oc=5"
       },
       {
-        "bucket": "geopolitics",
-        "bucket_cn": "突发地缘",
+        "bucket": "cn_policy",
+        "bucket_cn": "国内政策/A股",
         "tags": [
-          "突发地缘"
+          "国内政策/托底"
         ],
         "score": 2,
-        "time_cst": "2026-12-31 02:00",
-        "title": "INSIDE TRUMP’S DECEPTIVE WAR ON IRAN",
-        "source": "The Washington Post",
-        "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPQkE2SUc2VDNoUmRNRUJKbDVuOUxSNV9fQmZVMXRmNWdWMU14TzhPazNDb09GdUhrZFBIXzFiZjJFT2Q0d2ZheFZfUDVRQnpCb3ExQ0VHVFFSbVg0TjJVY2R3dF91eDBDRWdFZFNlWWxoOGwxNVlaUkpQaGZfTmFTZERyNGZ5VXVicVFFTEdVajI4X3VkcFpCU3FYamozNjE1cE9OLVRBek0?oc=5"
+        "time_cst": "2026-12-31 09:00",
+        "title": "“国家队”发声！中国国新、中国诚通：继续增持中国股票资产",
+        "source": "上海有色金属网",
+        "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5KQ1ZnY1E4Z2VLd1o1OTA4V3hBQ3FqV1U2THZpdklNdlJZaGJOVWNGWEs5aFNRYm5ZZ0ctMzNldE00YUtRSXBWREg2S0xIeWNtRy1vbmpickhxMTlDOVpWcTVsTndMdXZvWTV3OG5FcUgwdw?oc=5"
+      },
+      {
+        "bucket": "cn_policy",
+        "bucket_cn": "国内政策/A股",
+        "tags": [
+          "国内政策/托底"
+        ],
+        "score": 2,
+        "time_cst": "2026-12-31 08:43",
+        "title": "诚通国新增持约1300亿，国资委补考核容错",
+        "source": "同花顺财经",
+        "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9TakQxRGM2Q052LTVZMkNFTU9qbGppRjVRUzhuendXTG1EY3FHclM3LVg3RUlPQkR1VnNTenowVi0yVldaLS0yM1dCcHZrQXNuYjBoVXJ5SHliQkxwWjIwUg?oc=5"
+      },
+      {
+        "bucket": "cn_policy",
+        "bucket_cn": "国内政策/A股",
+        "tags": [
+          "国内政策/托底"
+        ],
+        "score": 2,
+        "time_cst": "2026-12-31 08:43",
+        "title": "中国国新、中国诚通：加力支持央企科技上市公司；外卖补贴“十条”落地",
+        "source": "同花顺财经",
+        "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1GU3dMNXpfZWxqXy1KTF8wd0dxZ3F6LWN3ajBhaVFSenJKTWt3cTliUHhuUEh6ZVVPUzVsSmtiWVJzNmFBMGM2WmQxdjVNZ1RGNVFSSDUxcTZaUmYwdXdtZQ?oc=5"
       },
       {
         "bucket": "geopolitics",
@@ -7370,34 +7455,10 @@
           "突发地缘"
         ],
         "score": 2,
-        "time_cst": "2026-12-31 01:29",
-        "title": "Iran reasserts control over Strait of Hormuz",
-        "source": "Tehran Times",
-        "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNNnVJdFJWejZ2Mk9PdFIyQ2kwbFczazFCb2R1a21wNHhqSmRxQlU1SXJCLXhoMjNYdzBJbXBHSHdWc3NOc1UxcEI2TWx1ZHFxSmJnN1AzaktDT1owendKQmo3UlpSSFhVbkRpRVM5Y25RSEFIaUV5WDkzTC0xOEYxMXF6ZE12U1YzNGI2cA?oc=5"
-      },
-      {
-        "bucket": "semiconductor",
-        "bucket_cn": "半导体/管制",
-        "tags": [
-          "芯片管制/半导体"
-        ],
-        "score": 2,
-        "time_cst": "2026-12-31 00:27",
-        "title": "What Is Behind the Wild Swings in Lam Research (NASDAQ:LRCX) and Chip Tool Stocks?",
-        "source": "kalkine.ca",
-        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOYmJ2eVg3MFZfOG8tVnNwS3NrbmN1NnBFNzhXSDNUdmdiaEZTT0dDb1BHTng3SEl1dWlORm1YMlg1MGRTMHFoc2YzSXZlOWFSeXg5ZGMwMDhnSExTaXBsc1NUMHpjWEszSkN0RnZfT1U0VkNjLVhjU3A2X2xsUVJEalRkNkxOS1B5bHk5OW5QbDdzX25VeV9BSnNiOFlVcldiR1p5ejItVHNQY3ctNTV4MDlQUQ?oc=5"
-      },
-      {
-        "bucket": "semiconductor",
-        "bucket_cn": "半导体/管制",
-        "tags": [
-          "芯片管制/半导体"
-        ],
-        "score": 2,
-        "time_cst": "2026-12-31 00:21",
-        "title": "Which of the Top 3 Chip Stocks Faces the Most Pressure as the Export Law Starts: Nvidia (NASDAQ:NVDA), Lam Research (NASDAQ:LRCX) or Taiwan Semiconductor Manufacturing (NYSE:TSM)?",
-        "source": "kalkine.com",
-        "url": "https://news.google.com/rss/articles/CBMiqwJBVV95cUxNd1NQaEVfWmlrUmVaMnpqbEVlUnMtODJsUkU1QkFzanludy1POXEwSjhkbjEybmdfcXJmQ1luN19WV3I1RGtvNkpoeW9SYnFfNFZHcDIxZkY5OTNvaHNuQmtjdXZuYWdIQW5pQm5FaDd4bHRMUmx0OHRobzk1NXkwRDdWVS1GUXVRaVFzMnJ2VWhzSW5rRnI0ZjJjcEVORkFGcmJ1ZEdTVFQ5VmYtY3N4dTk0c0lwVzZpQUdESmpydFZLcDBqZk12ajJjVGt3UEJuTHRiR2xNWmFUM3VlQVFBTDBwTzJUTVNDMG5fbkNtTHJJV0o2S25meEZvRlRHZXBwM3RZV2tCM3EyNHh0ekJrcld5TFlyeUsyYlF2MzlRZ2J0SmhGZ25yV01maw?oc=5"
+        "time_cst": "2026-12-31 07:45",
+        "title": "“The Iran War Has Changed Gulf States’ Diplomatic Calculations”: China Makes Inroads into the US-Led Middle East Security Order",
+        "source": "economy.ac",
+        "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9BNkhyUmUwYTJXZjJIeHU5UDZKblk4bUVDN1FtRVpUT0d3VnlxR1hQQnNyak5EWmFrQ0tiamV6ZUdJSEtSdFVSV0R0aWV1QlFCbHNrQ0lIOA?oc=5"
       }
     ]
   },
@@ -7405,15 +7466,149 @@
     "triggered": true,
     "severity": "high",
     "direction": "us_selloff",
-    "semi_avg_pct": -1.8,
+    "semi_avg_pct": -1.83,
     "equip_avg_pct": -1.84,
-    "soxx_pct": -1.73,
-    "smh_pct": -1.67,
-    "headline_cn": "⚠️ 美盘半导体联动预警：美股设备股均值 -1.84% / SOXX -1.73% / SMH -1.67%，159516 早盘承压波动放大；但须留意芯片出口管制引发A股「国产替代」双向分化，切忌盲目杀跌或冲高追买（T+1新仓当日不可卖）。",
-    "us_drivers_cn": "SOXX -1.73% ｜ SMH -1.67% ｜ ASML -0.58% ｜ AMAT -2.27% ｜ LRCX -3.00% ｜ KLAC -1.53% ｜ 纳指 -0.84%",
+    "soxx_pct": -1.79,
+    "smh_pct": -1.8,
+    "headline_cn": "⚠️ 美盘半导体联动预警：美股设备股均值 -1.84% / SOXX -1.79% / SMH -1.80%，159516 早盘承压波动放大；警惕早盘情绪低开考验15m/60m支撑，严格等开盘前15m承接与5m底分型确认（T+1底仓做T）。",
+    "us_drivers_cn": "SOXX -1.79% ｜ SMH -1.80% ｜ ASML -0.58% ｜ AMAT -2.27% ｜ LRCX -3.00% ｜ KLAC -1.53% ｜ 纳指 -0.84%",
     "breaking_catalysts": [
-      "[芯片管制/半导体] Why Did Lam Research (NASDAQ:LRCX) Sink and Then Bounce With Its Chip Peers?",
-      "[突发地缘] INSIDE TRUMP’S DECEPTIVE WAR ON IRAN"
+      "[芯片/半导体,国内政策/托底] 晚报丨两大央企累计增持超1300亿元，将持续加码央企股票增持；机构预测明年Q1 NAND价格转跌；高盛：AI安全支出年增速或达50%；谷歌、OpenAI冲击英伟达AI芯片主导地位",
+      "[芯片/半导体] Why Did Lam Research (NASDAQ:LRCX) Sink and Then Bounce With Its Chip Peers?"
     ]
+  },
+  "scenario_evaluation": {
+    "using_recalibrated_base": false,
+    "probabilities": {
+      "A": 34,
+      "B": 44,
+      "C_up": 9,
+      "C_down": 13
+    },
+    "ranked_order": [
+      "B",
+      "A",
+      "C_down",
+      "C_up"
+    ],
+    "primary_scenario": "B",
+    "secondary_scenario": "A",
+    "verdict_cn": "综合缠论结构(-0.9) + 美盘/汇率(-2.5) + 事件催化(+0.9) = 净偏向 -2.5：主概率路径为 **场景B · 冲高高抛（44%）**，次概率路径为 **场景A · 回踩低吸（34%）**。",
+    "score_breakdown": {
+      "structure_score": -0.9,
+      "us_linkage_score": -2.54,
+      "event_score": 0.9,
+      "net_bias": -2.54,
+      "structure_reasons": [
+        "15m位于中枢下方(-2.2)",
+        "15m底背驰警示(+1.4)",
+        "5m出现2买(+0.7)",
+        "日线向下笔(-0.8)"
+      ],
+      "us_reasons": [
+        "美股半导体设备均值-1.84%(-2.12)",
+        "纳指-0.84%(-0.42)"
+      ],
+      "event_reasons": [
+        "FOMC鹰派纪要压制全球科技估值(-0.9)",
+        "国内长期资金/政策托底科技板块(+1.3)",
+        "全球存储大厂扩产设备订单催化(+0.5)"
+      ]
+    },
+    "regime_flags": {
+      "hawkish_fed": true,
+      "holiday_window": true,
+      "pmi_imminent": false,
+      "cn_state_support": true,
+      "chip_export_curb": false
+    },
+    "event_impact_matrix": [
+      {
+        "event": "US FOMC会议纪要偏鹰 / 美债10Y破5%（已落地）",
+        "direction": "外盘科技估值承压",
+        "affected_scenarios": "压制早盘开盘情绪，抬升 C下（回测支撑）与 B（反抽受阻）权重",
+        "adjustment": "T+1规则下严禁早盘盲目追高开新仓，仅在支撑带企稳时动用底仓滚动。"
+      },
+      {
+        "event": "国内政策/中长期资金支持科技板块（如国新/诚通增持、两新资金）",
+        "direction": "偏多托底",
+        "affected_scenarios": "显著抬升 A（底背驰+政策托底低吸）概率，缓冲 C下 杀跌空间",
+        "adjustment": "回踩 5m 1买/前低防守带 `[0.496~0.501]` 承接可信度提高，可依托底仓执行正T。"
+      },
+      {
+        "event": "头部存储厂巨额设备采购订单（如SK海力士采购光刻设备）",
+        "direction": "产业链景气利多",
+        "affected_scenarios": "支撑半导体设备景气预期，助力 A 低吸后向第一目标修复",
+        "adjustment": "若早盘随外盘低开不破前低，优先看设备板块内部修复弹性。"
+      },
+      {
+        "event": "今日元旦前夜 · 今晚无夜盘且节后休市",
+        "direction": "流动性收缩 · 节间外盘跳空风险",
+        "affected_scenarios": "压缩 C上（单边突破）概率，强化区间收敛与节前兑现（B/防御）",
+        "adjustment": "机动仓位上限压缩至常规50%（≤10%–15%）；T+0标的14:30前了结日内机动仓、严禁重仓隔节；T+1标的不留追高浮亏新仓过节。"
+      }
+    ],
+    "scenarios": {
+      "A": {
+        "name": "场景A · 回踩低吸",
+        "trigger_low": 0.496,
+        "trigger_high": 0.5,
+        "trigger_text": "回踩 [0.496 ~ 0.5] 出现5m底分型/绿柱缩短",
+        "action_text": "低吸底仓的20%–30%机动仓",
+        "target1": 0.515,
+        "target2": 0.536,
+        "invalidation": 0.494,
+        "invalidation_text": "有效跌破 0.494 止损退出",
+        "prob_pct": 34,
+        "prob_rank_cn": "🥈 次概率路径 (34%)",
+        "event_driver_cn": "15m底背驰 + 5m 1买/2买共振，叠加国内长期资金（国新/诚通增持科技央企）与国产替代逻辑对冲美股设备股下跌",
+        "event_adjustment_cn": "事件修正：09:30官方PMI落地后观察15m承接（09:45确认），不破 0.494 可利用底仓做正T，第一目标先看 0.515；节前不新增追高仓位。",
+        "conditional_shift_cn": "若09:30官方制造业PMI ≥ 50.0（重返扩张）→ 场景A概率上调+10%主导盘面；若PMI ≤ 49.2 → 削减A仓位改防C下。",
+        "position_cap_cn": "轻仓试探 ≤10%–15%（鹰派冲击+节前无夜盘减半，仅日内做T不隔节）｜T+1优先底仓正T"
+      },
+      "B": {
+        "name": "场景B · 冲高高抛",
+        "trigger_low": 0.515,
+        "trigger_high": 0.517,
+        "trigger_text": "冲高 [0.515 ~ 0.517] 出现5m顶分型/红柱缩短",
+        "action_text": "高抛兑现做T仓位/减持机动仓",
+        "target1": 0.505,
+        "target2": 0.496,
+        "invalidation": 0.519,
+        "invalidation_text": "放量站稳 0.519 上方取消防守/切换顺势",
+        "prob_pct": 44,
+        "prob_rank_cn": "🥇 主概率路径 (44%)",
+        "event_driver_cn": "外盘美股半导体设备大跌（SOXX/LRCX/AMAT承压）+ 美债5%压制成长股估值 + 节前兑现意愿 → 脉冲反抽至前高/压力区易遇阻回落",
+        "event_adjustment_cn": "事件修正：若早盘借国产替代消息脉冲拉升，严禁T+1追高，优先用老底仓在压力区做反T，回补看 0.505。",
+        "conditional_shift_cn": "若PMI符合预期(49.5左右)且成交量萎缩 → 走势大概率收敛为 A低吸—B高抛 的窄幅箱体震荡。",
+        "position_cap_cn": "逢反抽减持机动/老仓 20%–30%（锁定现金规避节间跳空）｜T+1优先老底仓反T"
+      },
+      "C_up": {
+        "name": "场景C上 · 突破三买",
+        "trigger": 0.517,
+        "target": 0.536,
+        "invalidation": 0.515,
+        "text": "放量突破 0.517 后回踩不破 0.515 → 顺势跟随，目标 0.536",
+        "prob_pct": 9,
+        "prob_rank_cn": "⚠️ 低概率尾部 (9%)",
+        "event_driver_cn": "需PMI超预期回升至50上方 + 国产替代板块放量领涨，才能克服美股芯片股大跌与节前缩量的双重阻力",
+        "event_adjustment_cn": "事件修正：节前缩量环境突破假动作多，须放量站稳 0.517 后回踩确认再看波段延展。",
+        "conditional_shift_cn": "若PMI ≥ 50.2 且科创50/半导体设备成交显著放量 → C上 概率上调+10%。",
+        "position_cap_cn": "观察为主，仅放量站稳后轻仓 ≤10% 跟随"
+      },
+      "C_down": {
+        "name": "场景C下 · 破位防守",
+        "trigger": 0.496,
+        "target": 0.489,
+        "invalidation": 0.498,
+        "text": "有效跌破 0.496 且反抽不过 0.498 → 放弃抄底，下看 0.489",
+        "prob_pct": 13,
+        "prob_rank_cn": "🥉 备选路径 (13%)",
+        "event_driver_cn": "美股半导体设备连续杀跌（均值约-1.8%~-2.0%）+ FOMC鹰派利空全球科技股 → 若国内PMI偏弱将触发补跌破位",
+        "event_adjustment_cn": "事件修正：有效跌破 0.496 停止左侧加仓，等待考验60m中枢下沿 0.489 企稳再评估。",
+        "conditional_shift_cn": "若09:30官方PMI ≤ 49.2 且北向/科技权重走弱 → 场景C下概率跃升+12%直指0.489。",
+        "position_cap_cn": "严格防守 0% 抄底；持仓跌破失效线减仓防守"
+      }
+    }
   }
 }
