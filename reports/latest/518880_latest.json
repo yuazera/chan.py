@@ -3,27 +3,27 @@
   "display_name": "黄金ETF (518880)",
   "asset_type": "etf",
   "mode": "daily_15m",
-  "generated_at_cst": "2026-12-30 11:54:59",
+  "generated_at_cst": "2026-12-31 08:03:06",
   "fallback_used": false,
   "fallback_warning": "",
-  "latest_price": 7.246,
-  "latest_time": "2026-12-30 11:30",
+  "latest_price": 7.277,
+  "latest_time": "2026-12-30 15:00",
   "latest_level": "5m",
   "levels": {
     "1d": {
       "level": "1d",
       "bar_count": 600,
-      "latest_time": "2026-12-29",
-      "latest_price": 7.386,
+      "latest_time": "2026-12-30",
+      "latest_price": 7.277,
       "latest_bar": {
-        "open": 7.377,
-        "high": 7.394,
-        "low": 7.343,
-        "close": 7.386,
+        "open": 7.222,
+        "high": 7.289,
+        "low": 7.221,
+        "close": 7.277,
         "macd": {
-          "dif": -0.0969,
-          "dea": -0.1034,
-          "hist": 0.0131
+          "dif": -0.1037,
+          "dea": -0.1035,
+          "hist": -0.0005
         }
       },
       "recent_bi": [
@@ -188,11 +188,11 @@
           "dir": "down",
           "begin_time": "2026-12-10",
           "begin_price": 7.754,
-          "end_time": "2026-12-29",
-          "end_price": 7.343,
-          "amp_pct": -5.3,
-          "macd_area": 0.0,
-          "macd_peak": 0.0,
+          "end_time": "2026-12-30",
+          "end_price": 7.221,
+          "amp_pct": -6.87,
+          "macd_area": 0.0005,
+          "macd_peak": 0.0005,
           "is_sure": false
         }
       ],
@@ -335,8 +335,8 @@
             "2"
           ],
           "side": "buy",
-          "price": 7.343,
-          "time": "2026-12-29",
+          "price": 7.221,
+          "time": "2026-12-30",
           "is_sure": false
         }
       ],
@@ -347,17 +347,6 @@
         "summary_cn": "未破前低，关注内部结构转折"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-06-23",
-          "o": 8.668,
-          "h": 8.674,
-          "l": 8.525,
-          "c": 8.537,
-          "v": 425630533.0,
-          "dif": -0.2312,
-          "dea": -0.2179,
-          "macd": -0.0266
-        },
         {
           "t": "2026-06-24",
           "o": 8.485,
@@ -1776,6 +1765,17 @@
           "dif": -0.0969,
           "dea": -0.1034,
           "macd": 0.0131
+        },
+        {
+          "t": "2026-12-30",
+          "o": 7.222,
+          "h": 7.289,
+          "l": 7.221,
+          "c": 7.277,
+          "v": 389617401.0,
+          "dif": -0.1037,
+          "dea": -0.1035,
+          "macd": -0.0005
         }
       ],
       "source": "akshare.fund_etf_hist_sina",
@@ -1785,17 +1785,17 @@
     "60m": {
       "level": "60m",
       "bar_count": 900,
-      "latest_time": "2026-12-30 11:30",
-      "latest_price": 7.246,
+      "latest_time": "2026-12-30 15:00",
+      "latest_price": 7.277,
       "latest_bar": {
-        "open": 7.251,
-        "high": 7.255,
-        "low": 7.241,
-        "close": 7.246,
+        "open": 7.276,
+        "high": 7.289,
+        "low": 7.272,
+        "close": 7.277,
         "macd": {
-          "dif": -0.044,
-          "dea": -0.0345,
-          "hist": -0.019
+          "dif": -0.0478,
+          "dea": -0.0391,
+          "hist": -0.0175
         }
       },
       "recent_bi": [
@@ -1965,7 +1965,7 @@
           "amp_pct": -3.57,
           "macd_area": 0.0223,
           "macd_peak": 0.019,
-          "is_sure": false
+          "is_sure": true
         }
       ],
       "recent_seg": [
@@ -2017,7 +2017,7 @@
           "end_time": "2026-12-10 14:00",
           "end_price": 7.754,
           "bi_count": 3,
-          "is_sure": false
+          "is_sure": true
         },
         {
           "idx": 6,
@@ -2139,28 +2139,6 @@
         "summary_cn": "底背驰警示（创新极值但MACD力度减弱）"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-11-16 10:30",
-          "o": 7.901,
-          "h": 7.942,
-          "l": 7.894,
-          "c": 7.934,
-          "v": 158810900.0,
-          "dif": -0.0828,
-          "dea": -0.0438,
-          "macd": -0.078
-        },
-        {
-          "t": "2026-11-16 11:30",
-          "o": 7.934,
-          "h": 7.939,
-          "l": 7.897,
-          "c": 7.907,
-          "v": 88087829.0,
-          "dif": -0.0899,
-          "dea": -0.053,
-          "macd": -0.0738
-        },
         {
           "t": "2026-11-16 14:00",
           "o": 7.907,
@@ -3568,6 +3546,28 @@
           "dif": -0.044,
           "dea": -0.0345,
           "macd": -0.019
+        },
+        {
+          "t": "2026-12-30 14:00",
+          "o": 7.245,
+          "h": 7.281,
+          "l": 7.245,
+          "c": 7.275,
+          "v": 94632901.0,
+          "dif": -0.0465,
+          "dea": -0.0369,
+          "macd": -0.0193
+        },
+        {
+          "t": "2026-12-30 15:00",
+          "o": 7.276,
+          "h": 7.289,
+          "l": 7.272,
+          "c": 7.277,
+          "v": 72315100.0,
+          "dif": -0.0478,
+          "dea": -0.0391,
+          "macd": -0.0175
         }
       ],
       "source": "sina.CN_MarketData",
@@ -3577,17 +3577,17 @@
     "15m": {
       "level": "15m",
       "bar_count": 900,
-      "latest_time": "2026-12-30 11:30",
-      "latest_price": 7.246,
+      "latest_time": "2026-12-30 15:00",
+      "latest_price": 7.277,
       "latest_bar": {
-        "open": 7.247,
-        "high": 7.251,
-        "low": 7.244,
-        "close": 7.246,
+        "open": 7.278,
+        "high": 7.281,
+        "low": 7.273,
+        "close": 7.277,
         "macd": {
-          "dif": -0.0363,
-          "dea": -0.0268,
-          "hist": -0.019
+          "dif": -0.0204,
+          "dea": -0.0253,
+          "hist": 0.0097
         }
       },
       "recent_bi": [
@@ -3764,8 +3764,8 @@
         {
           "idx": 0,
           "dir": "down",
-          "begin_time": "2026-10-13 13:30",
-          "begin_price": 8.621,
+          "begin_time": "2026-10-13 15:00",
+          "begin_price": 8.602,
           "end_time": "2026-11-25 15:00",
           "end_price": 7.169,
           "bi_count": 13,
@@ -3922,94 +3922,6 @@
         "summary_cn": "底背驰警示（创新极值但MACD力度减弱）"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-12-18 11:15",
-          "o": 7.548,
-          "h": 7.553,
-          "l": 7.54,
-          "c": 7.544,
-          "v": 20641400.0,
-          "dif": 0.0025,
-          "dea": 0.0042,
-          "macd": -0.0035
-        },
-        {
-          "t": "2026-12-18 11:30",
-          "o": 7.544,
-          "h": 7.546,
-          "l": 7.54,
-          "c": 7.542,
-          "v": 16036200.0,
-          "dif": 0.0007,
-          "dea": 0.0035,
-          "macd": -0.0056
-        },
-        {
-          "t": "2026-12-18 13:15",
-          "o": 7.542,
-          "h": 7.542,
-          "l": 7.531,
-          "c": 7.54,
-          "v": 18542174.0,
-          "dif": -0.0009,
-          "dea": 0.0026,
-          "macd": -0.007
-        },
-        {
-          "t": "2026-12-18 13:30",
-          "o": 7.541,
-          "h": 7.544,
-          "l": 7.535,
-          "c": 7.535,
-          "v": 14969500.0,
-          "dif": -0.0025,
-          "dea": 0.0016,
-          "macd": -0.0082
-        },
-        {
-          "t": "2026-12-18 13:45",
-          "o": 7.536,
-          "h": 7.539,
-          "l": 7.529,
-          "c": 7.535,
-          "v": 21236400.0,
-          "dif": -0.0037,
-          "dea": 0.0006,
-          "macd": -0.0085
-        },
-        {
-          "t": "2026-12-18 14:00",
-          "o": 7.535,
-          "h": 7.537,
-          "l": 7.527,
-          "c": 7.529,
-          "v": 12571400.0,
-          "dif": -0.0051,
-          "dea": -0.0006,
-          "macd": -0.009
-        },
-        {
-          "t": "2026-12-18 14:15",
-          "o": 7.529,
-          "h": 7.533,
-          "l": 7.526,
-          "c": 7.53,
-          "v": 13294703.0,
-          "dif": -0.0061,
-          "dea": -0.0017,
-          "macd": -0.0088
-        },
-        {
-          "t": "2026-12-18 14:30",
-          "o": 7.531,
-          "h": 7.535,
-          "l": 7.523,
-          "c": 7.525,
-          "v": 16529400.0,
-          "dif": -0.0071,
-          "dea": -0.0028,
-          "macd": -0.0087
-        },
         {
           "t": "2026-12-18 14:45",
           "o": 7.525,
@@ -5351,6 +5263,94 @@
           "dif": -0.0363,
           "dea": -0.0268,
           "macd": -0.019
+        },
+        {
+          "t": "2026-12-30 13:15",
+          "o": 7.245,
+          "h": 7.275,
+          "l": 7.245,
+          "c": 7.275,
+          "v": 30822300.0,
+          "dif": -0.0342,
+          "dea": -0.0283,
+          "macd": -0.0117
+        },
+        {
+          "t": "2026-12-30 13:30",
+          "o": 7.275,
+          "h": 7.277,
+          "l": 7.263,
+          "c": 7.268,
+          "v": 22096400.0,
+          "dif": -0.0326,
+          "dea": -0.0292,
+          "macd": -0.0069
+        },
+        {
+          "t": "2026-12-30 13:45",
+          "o": 7.269,
+          "h": 7.281,
+          "l": 7.268,
+          "c": 7.273,
+          "v": 25490501.0,
+          "dif": -0.0307,
+          "dea": -0.0295,
+          "macd": -0.0024
+        },
+        {
+          "t": "2026-12-30 14:00",
+          "o": 7.273,
+          "h": 7.276,
+          "l": 7.266,
+          "c": 7.275,
+          "v": 16223700.0,
+          "dif": -0.0286,
+          "dea": -0.0293,
+          "macd": 0.0014
+        },
+        {
+          "t": "2026-12-30 14:15",
+          "o": 7.276,
+          "h": 7.284,
+          "l": 7.272,
+          "c": 7.282,
+          "v": 18743600.0,
+          "dif": -0.0261,
+          "dea": -0.0287,
+          "macd": 0.0051
+        },
+        {
+          "t": "2026-12-30 14:30",
+          "o": 7.282,
+          "h": 7.289,
+          "l": 7.28,
+          "c": 7.286,
+          "v": 17715600.0,
+          "dif": -0.0235,
+          "dea": -0.0276,
+          "macd": 0.0082
+        },
+        {
+          "t": "2026-12-30 14:45",
+          "o": 7.287,
+          "h": 7.287,
+          "l": 7.275,
+          "c": 7.278,
+          "v": 18328500.0,
+          "dif": -0.0219,
+          "dea": -0.0265,
+          "macd": 0.0092
+        },
+        {
+          "t": "2026-12-30 15:00",
+          "o": 7.278,
+          "h": 7.281,
+          "l": 7.273,
+          "c": 7.277,
+          "v": 17527400.0,
+          "dif": -0.0204,
+          "dea": -0.0253,
+          "macd": 0.0097
         }
       ],
       "source": "sina.CN_MarketData",
@@ -5360,17 +5360,17 @@
     "5m": {
       "level": "5m",
       "bar_count": 900,
-      "latest_time": "2026-12-30 11:30",
-      "latest_price": 7.246,
+      "latest_time": "2026-12-30 15:00",
+      "latest_price": 7.277,
       "latest_bar": {
-        "open": 7.25,
-        "high": 7.25,
-        "low": 7.244,
-        "close": 7.246,
+        "open": 7.275,
+        "high": 7.278,
+        "low": 7.274,
+        "close": 7.277,
         "macd": {
-          "dif": -0.0181,
-          "dea": -0.0228,
-          "hist": 0.0094
+          "dif": 0.0019,
+          "dea": 0.0018,
+          "hist": 0.0002
         }
       },
       "recent_bi": [
@@ -5547,8 +5547,8 @@
         {
           "idx": 0,
           "dir": "down",
-          "begin_time": "2026-12-04 10:05",
-          "begin_price": 7.605,
+          "begin_time": "2026-12-04 11:10",
+          "begin_price": 7.54,
           "end_time": "2026-12-04 14:00",
           "end_price": 7.419,
           "bi_count": 1,
@@ -5655,270 +5655,6 @@
         "summary_cn": "顺向创新低，动能未明显衰减"
       },
       "bars_for_chart": [
-        {
-          "t": "2026-12-25 14:15",
-          "o": 7.396,
-          "h": 7.398,
-          "l": 7.391,
-          "c": 7.397,
-          "v": 5051900.0,
-          "dif": -0.008,
-          "dea": -0.0073,
-          "macd": -0.0015
-        },
-        {
-          "t": "2026-12-25 14:20",
-          "o": 7.397,
-          "h": 7.399,
-          "l": 7.393,
-          "c": 7.399,
-          "v": 3981800.0,
-          "dif": -0.0079,
-          "dea": -0.0074,
-          "macd": -0.001
-        },
-        {
-          "t": "2026-12-25 14:25",
-          "o": 7.399,
-          "h": 7.402,
-          "l": 7.398,
-          "c": 7.402,
-          "v": 2798500.0,
-          "dif": -0.0075,
-          "dea": -0.0074,
-          "macd": -0.0001
-        },
-        {
-          "t": "2026-12-25 14:30",
-          "o": 7.402,
-          "h": 7.407,
-          "l": 7.4,
-          "c": 7.407,
-          "v": 4590700.0,
-          "dif": -0.0067,
-          "dea": -0.0073,
-          "macd": 0.0012
-        },
-        {
-          "t": "2026-12-25 14:35",
-          "o": 7.407,
-          "h": 7.414,
-          "l": 7.406,
-          "c": 7.412,
-          "v": 3539300.0,
-          "dif": -0.0056,
-          "dea": -0.0069,
-          "macd": 0.0028
-        },
-        {
-          "t": "2026-12-25 14:40",
-          "o": 7.412,
-          "h": 7.414,
-          "l": 7.408,
-          "c": 7.409,
-          "v": 4625100.0,
-          "dif": -0.0049,
-          "dea": -0.0065,
-          "macd": 0.0033
-        },
-        {
-          "t": "2026-12-25 14:45",
-          "o": 7.409,
-          "h": 7.413,
-          "l": 7.408,
-          "c": 7.413,
-          "v": 3166300.0,
-          "dif": -0.0039,
-          "dea": -0.006,
-          "macd": 0.0041
-        },
-        {
-          "t": "2026-12-25 14:50",
-          "o": 7.413,
-          "h": 7.413,
-          "l": 7.41,
-          "c": 7.411,
-          "v": 3331600.0,
-          "dif": -0.0033,
-          "dea": -0.0055,
-          "macd": 0.0043
-        },
-        {
-          "t": "2026-12-25 14:55",
-          "o": 7.412,
-          "h": 7.412,
-          "l": 7.403,
-          "c": 7.406,
-          "v": 4365500.0,
-          "dif": -0.0032,
-          "dea": -0.005,
-          "macd": 0.0036
-        },
-        {
-          "t": "2026-12-25 15:00",
-          "o": 7.406,
-          "h": 7.407,
-          "l": 7.404,
-          "c": 7.407,
-          "v": 3899800.0,
-          "dif": -0.003,
-          "dea": -0.0046,
-          "macd": 0.0032
-        },
-        {
-          "t": "2026-12-28 09:35",
-          "o": 7.416,
-          "h": 7.419,
-          "l": 7.406,
-          "c": 7.409,
-          "v": 11066400.0,
-          "dif": -0.0026,
-          "dea": -0.0042,
-          "macd": 0.0031
-        },
-        {
-          "t": "2026-12-28 09:40",
-          "o": 7.41,
-          "h": 7.41,
-          "l": 7.402,
-          "c": 7.406,
-          "v": 8255000.0,
-          "dif": -0.0026,
-          "dea": -0.0039,
-          "macd": 0.0026
-        },
-        {
-          "t": "2026-12-28 09:45",
-          "o": 7.406,
-          "h": 7.407,
-          "l": 7.397,
-          "c": 7.398,
-          "v": 5988500.0,
-          "dif": -0.0031,
-          "dea": -0.0037,
-          "macd": 0.0012
-        },
-        {
-          "t": "2026-12-28 09:50",
-          "o": 7.398,
-          "h": 7.4,
-          "l": 7.384,
-          "c": 7.385,
-          "v": 8755600.0,
-          "dif": -0.0046,
-          "dea": -0.0039,
-          "macd": -0.0013
-        },
-        {
-          "t": "2026-12-28 09:55",
-          "o": 7.386,
-          "h": 7.388,
-          "l": 7.377,
-          "c": 7.385,
-          "v": 9652400.0,
-          "dif": -0.0056,
-          "dea": -0.0043,
-          "macd": -0.0028
-        },
-        {
-          "t": "2026-12-28 10:00",
-          "o": 7.386,
-          "h": 7.4,
-          "l": 7.383,
-          "c": 7.396,
-          "v": 11780600.0,
-          "dif": -0.0055,
-          "dea": -0.0045,
-          "macd": -0.0021
-        },
-        {
-          "t": "2026-12-28 10:05",
-          "o": 7.397,
-          "h": 7.401,
-          "l": 7.386,
-          "c": 7.39,
-          "v": 11373900.0,
-          "dif": -0.0059,
-          "dea": -0.0048,
-          "macd": -0.0022
-        },
-        {
-          "t": "2026-12-28 10:10",
-          "o": 7.39,
-          "h": 7.39,
-          "l": 7.385,
-          "c": 7.388,
-          "v": 7258400.0,
-          "dif": -0.0062,
-          "dea": -0.0051,
-          "macd": -0.0023
-        },
-        {
-          "t": "2026-12-28 10:15",
-          "o": 7.387,
-          "h": 7.387,
-          "l": 7.381,
-          "c": 7.385,
-          "v": 6027400.0,
-          "dif": -0.0067,
-          "dea": -0.0054,
-          "macd": -0.0026
-        },
-        {
-          "t": "2026-12-28 10:20",
-          "o": 7.385,
-          "h": 7.385,
-          "l": 7.379,
-          "c": 7.38,
-          "v": 7041000.0,
-          "dif": -0.0073,
-          "dea": -0.0058,
-          "macd": -0.0031
-        },
-        {
-          "t": "2026-12-28 10:25",
-          "o": 7.38,
-          "h": 7.381,
-          "l": 7.377,
-          "c": 7.38,
-          "v": 7816900.0,
-          "dif": -0.0078,
-          "dea": -0.0062,
-          "macd": -0.0032
-        },
-        {
-          "t": "2026-12-28 10:30",
-          "o": 7.38,
-          "h": 7.386,
-          "l": 7.378,
-          "c": 7.382,
-          "v": 7120900.0,
-          "dif": -0.0079,
-          "dea": -0.0065,
-          "macd": -0.0027
-        },
-        {
-          "t": "2026-12-28 10:35",
-          "o": 7.382,
-          "h": 7.383,
-          "l": 7.365,
-          "c": 7.368,
-          "v": 12979500.0,
-          "dif": -0.009,
-          "dea": -0.007,
-          "macd": -0.004
-        },
-        {
-          "t": "2026-12-28 10:40",
-          "o": 7.368,
-          "h": 7.372,
-          "l": 7.362,
-          "c": 7.368,
-          "v": 6142200.0,
-          "dif": -0.0098,
-          "dea": -0.0076,
-          "macd": -0.0044
-        },
         {
           "t": "2026-12-28 10:45",
           "o": 7.369,
@@ -7084,6 +6820,270 @@
           "dif": -0.0181,
           "dea": -0.0228,
           "macd": 0.0094
+        },
+        {
+          "t": "2026-12-30 13:05",
+          "o": 7.245,
+          "h": 7.259,
+          "l": 7.245,
+          "c": 7.257,
+          "v": 13010600.0,
+          "dif": -0.0162,
+          "dea": -0.0215,
+          "macd": 0.0105
+        },
+        {
+          "t": "2026-12-30 13:10",
+          "o": 7.256,
+          "h": 7.268,
+          "l": 7.255,
+          "c": 7.266,
+          "v": 8918000.0,
+          "dif": -0.0139,
+          "dea": -0.02,
+          "macd": 0.0122
+        },
+        {
+          "t": "2026-12-30 13:15",
+          "o": 7.266,
+          "h": 7.275,
+          "l": 7.265,
+          "c": 7.275,
+          "v": 8893700.0,
+          "dif": -0.0112,
+          "dea": -0.0182,
+          "macd": 0.0141
+        },
+        {
+          "t": "2026-12-30 13:20",
+          "o": 7.275,
+          "h": 7.277,
+          "l": 7.269,
+          "c": 7.272,
+          "v": 10746800.0,
+          "dif": -0.0091,
+          "dea": -0.0164,
+          "macd": 0.0145
+        },
+        {
+          "t": "2026-12-30 13:25",
+          "o": 7.273,
+          "h": 7.276,
+          "l": 7.264,
+          "c": 7.265,
+          "v": 5598900.0,
+          "dif": -0.008,
+          "dea": -0.0147,
+          "macd": 0.0134
+        },
+        {
+          "t": "2026-12-30 13:30",
+          "o": 7.265,
+          "h": 7.27,
+          "l": 7.263,
+          "c": 7.268,
+          "v": 5750700.0,
+          "dif": -0.0068,
+          "dea": -0.0131,
+          "macd": 0.0127
+        },
+        {
+          "t": "2026-12-30 13:35",
+          "o": 7.269,
+          "h": 7.279,
+          "l": 7.268,
+          "c": 7.274,
+          "v": 11111101.0,
+          "dif": -0.0053,
+          "dea": -0.0116,
+          "macd": 0.0126
+        },
+        {
+          "t": "2026-12-30 13:40",
+          "o": 7.275,
+          "h": 7.281,
+          "l": 7.274,
+          "c": 7.276,
+          "v": 7737800.0,
+          "dif": -0.0039,
+          "dea": -0.01,
+          "macd": 0.0123
+        },
+        {
+          "t": "2026-12-30 13:45",
+          "o": 7.276,
+          "h": 7.278,
+          "l": 7.27,
+          "c": 7.273,
+          "v": 6641600.0,
+          "dif": -0.003,
+          "dea": -0.0086,
+          "macd": 0.0113
+        },
+        {
+          "t": "2026-12-30 13:50",
+          "o": 7.273,
+          "h": 7.276,
+          "l": 7.272,
+          "c": 7.274,
+          "v": 4337100.0,
+          "dif": -0.0021,
+          "dea": -0.0073,
+          "macd": 0.0103
+        },
+        {
+          "t": "2026-12-30 13:55",
+          "o": 7.274,
+          "h": 7.274,
+          "l": 7.266,
+          "c": 7.272,
+          "v": 6752200.0,
+          "dif": -0.0016,
+          "dea": -0.0062,
+          "macd": 0.0091
+        },
+        {
+          "t": "2026-12-30 14:00",
+          "o": 7.272,
+          "h": 7.276,
+          "l": 7.271,
+          "c": 7.275,
+          "v": 5134400.0,
+          "dif": -0.001,
+          "dea": -0.0051,
+          "macd": 0.0083
+        },
+        {
+          "t": "2026-12-30 14:05",
+          "o": 7.276,
+          "h": 7.28,
+          "l": 7.272,
+          "c": 7.278,
+          "v": 6506900.0,
+          "dif": -0.0002,
+          "dea": -0.0042,
+          "macd": 0.0079
+        },
+        {
+          "t": "2026-12-30 14:10",
+          "o": 7.278,
+          "h": 7.279,
+          "l": 7.276,
+          "c": 7.278,
+          "v": 3879900.0,
+          "dif": 0.0004,
+          "dea": -0.0032,
+          "macd": 0.0073
+        },
+        {
+          "t": "2026-12-30 14:15",
+          "o": 7.278,
+          "h": 7.284,
+          "l": 7.276,
+          "c": 7.282,
+          "v": 8356800.0,
+          "dif": 0.0012,
+          "dea": -0.0024,
+          "macd": 0.0071
+        },
+        {
+          "t": "2026-12-30 14:20",
+          "o": 7.282,
+          "h": 7.284,
+          "l": 7.28,
+          "c": 7.282,
+          "v": 4111200.0,
+          "dif": 0.0018,
+          "dea": -0.0015,
+          "macd": 0.0066
+        },
+        {
+          "t": "2026-12-30 14:25",
+          "o": 7.281,
+          "h": 7.288,
+          "l": 7.281,
+          "c": 7.288,
+          "v": 6442200.0,
+          "dif": 0.0027,
+          "dea": -0.0007,
+          "macd": 0.0068
+        },
+        {
+          "t": "2026-12-30 14:30",
+          "o": 7.287,
+          "h": 7.289,
+          "l": 7.284,
+          "c": 7.286,
+          "v": 7162200.0,
+          "dif": 0.0032,
+          "dea": 0.0001,
+          "macd": 0.0063
+        },
+        {
+          "t": "2026-12-30 14:35",
+          "o": 7.287,
+          "h": 7.287,
+          "l": 7.278,
+          "c": 7.278,
+          "v": 5836000.0,
+          "dif": 0.003,
+          "dea": 0.0007,
+          "macd": 0.0046
+        },
+        {
+          "t": "2026-12-30 14:40",
+          "o": 7.278,
+          "h": 7.279,
+          "l": 7.275,
+          "c": 7.279,
+          "v": 6186600.0,
+          "dif": 0.0028,
+          "dea": 0.0011,
+          "macd": 0.0035
+        },
+        {
+          "t": "2026-12-30 14:45",
+          "o": 7.279,
+          "h": 7.28,
+          "l": 7.276,
+          "c": 7.278,
+          "v": 6305900.0,
+          "dif": 0.0026,
+          "dea": 0.0014,
+          "macd": 0.0024
+        },
+        {
+          "t": "2026-12-30 14:50",
+          "o": 7.278,
+          "h": 7.281,
+          "l": 7.276,
+          "c": 7.28,
+          "v": 5139700.0,
+          "dif": 0.0026,
+          "dea": 0.0016,
+          "macd": 0.0018
+        },
+        {
+          "t": "2026-12-30 14:55",
+          "o": 7.28,
+          "h": 7.28,
+          "l": 7.273,
+          "c": 7.275,
+          "v": 6837500.0,
+          "dif": 0.0021,
+          "dea": 0.0017,
+          "macd": 0.0007
+        },
+        {
+          "t": "2026-12-30 15:00",
+          "o": 7.275,
+          "h": 7.278,
+          "l": 7.274,
+          "c": 7.277,
+          "v": 5550200.0,
+          "dif": 0.0019,
+          "dea": 0.0018,
+          "macd": 0.0002
         }
       ],
       "source": "sina.CN_MarketData",
@@ -7112,14 +7112,14 @@
     "scenarios": {
       "A": {
         "name": "场景A · 回踩低吸",
-        "trigger_low": 7.233,
-        "trigger_high": 7.246,
-        "trigger_text": "回踩 [7.233 ~ 7.246] 出现5m底分型/绿柱缩短",
+        "trigger_low": 7.264,
+        "trigger_high": 7.277,
+        "trigger_text": "回踩 [7.264 ~ 7.277] 出现5m底分型/绿柱缩短",
         "action_text": "低吸底仓的20%–30%机动仓",
         "target1": 7.461,
         "target2": 7.615,
-        "invalidation": 7.213,
-        "invalidation_text": "有效跌破 7.213 止损退出"
+        "invalidation": 7.221,
+        "invalidation_text": "有效跌破 7.221 止损退出"
       },
       "B": {
         "name": "场景B · 冲高高抛",
@@ -7154,7 +7154,7 @@
     ]
   },
   "macro_events": {
-    "fetched_at_cst": "2026-12-30 11:54:59",
+    "fetched_at_cst": "2026-12-31 08:03:06",
     "window_days": 2,
     "calendar_status": "ok",
     "events": [
@@ -7217,23 +7217,38 @@
         "gold_bias": "假期流动性变化或无夜盘跳空风险",
         "risk_action": "关注国际金(GC=F)与海外科技股波动对节后开盘的跳空影响",
         "source": "SHFE/Holiday"
+      },
+      {
+        "time_cst": "2027-01-02 全天",
+        "date_cst": "2027-01-02",
+        "weekday_cn": "周六",
+        "country": "CNY",
+        "impact": "High",
+        "title": "元旦假期休市",
+        "short_label": "元旦假期休市",
+        "forecast": "",
+        "previous": "",
+        "impact_tag": "休市窗口",
+        "gold_bias": "假期流动性变化或无夜盘跳空风险",
+        "risk_action": "节后首日关注开盘缺口与点差收敛",
+        "source": "SHFE/Holiday"
       }
     ]
   },
   "us_overnight": {
-    "fetched_at_cst": "2026-12-30 11:54:59",
+    "fetched_at_cst": "2026-12-31 08:03:06",
     "relevant_quotes": [
       {
         "symbol": "GC=F",
         "label_cn": "COMEX黄金期货",
         "kind": "price",
         "ok": true,
-        "price": 3560.2,
-        "prev_close": 3603.1,
-        "change": -42.9,
-        "change_pct": -1.19,
+        "price": 3534.5,
+        "prev_close": 3564.2,
+        "change": -29.7,
+        "change_pct": -0.83,
         "change_bp": null,
-        "latest_time_cst": "2026-12-30 11:30",
+        "latest_time_cst": "2026-12-30 13:00",
         "error": ""
       },
       {
@@ -7241,12 +7256,12 @@
         "label_cn": "SPDR黄金ETF",
         "kind": "price",
         "ok": true,
-        "price": 324.74,
-        "prev_close": 329.02,
-        "change": -4.28,
-        "change_pct": -1.3,
+        "price": 322.02,
+        "prev_close": 324.24,
+        "change": -2.22,
+        "change_pct": -0.69,
         "change_bp": null,
-        "latest_time_cst": "2026-12-30 08:45",
+        "latest_time_cst": "2026-12-31 08:01",
         "error": ""
       },
       {
@@ -7254,12 +7269,12 @@
         "label_cn": "COMEX白银期货",
         "kind": "price",
         "ok": true,
-        "price": 41.24,
-        "prev_close": 41.55,
-        "change": -0.31,
-        "change_pct": -0.74,
+        "price": 40.65,
+        "prev_close": 41.13,
+        "change": -0.48,
+        "change_pct": -1.17,
         "change_bp": null,
-        "latest_time_cst": "2026-12-30 11:30",
+        "latest_time_cst": "2026-12-30 13:00",
         "error": ""
       },
       {
@@ -7267,12 +7282,12 @@
         "label_cn": "美元指数(DXY)",
         "kind": "index",
         "ok": true,
-        "price": 106.83,
-        "prev_close": 106.4,
-        "change": 0.43,
-        "change_pct": 0.41,
+        "price": 106.98,
+        "prev_close": 106.81,
+        "change": 0.17,
+        "change_pct": 0.16,
         "change_bp": null,
-        "latest_time_cst": "2026-12-30 11:30",
+        "latest_time_cst": "2026-12-31 07:00",
         "error": ""
       },
       {
@@ -7280,12 +7295,12 @@
         "label_cn": "美债10Y收益率(%)",
         "kind": "yield",
         "ok": true,
-        "price": 5.064,
-        "prev_close": 5.036,
-        "change": 0.028,
-        "change_pct": 0.56,
-        "change_bp": 2.8,
-        "latest_time_cst": "2026-12-30 03:50",
+        "price": 5.056,
+        "prev_close": 5.064,
+        "change": -0.008,
+        "change_pct": -0.16,
+        "change_bp": -0.8,
+        "latest_time_cst": "2026-12-31 03:50",
         "error": ""
       },
       {
@@ -7293,17 +7308,72 @@
         "label_cn": "美元/人民币",
         "kind": "fx",
         "ok": true,
-        "price": 6.6636,
+        "price": 6.6532,
         "prev_close": 6.7052,
-        "change": -0.0416,
-        "change_pct": -0.62,
+        "change": -0.052,
+        "change_pct": -0.78,
         "change_bp": null,
-        "latest_time_cst": "2026-12-30 11:45",
+        "latest_time_cst": "2026-12-31 07:30",
         "error": ""
       }
     ],
-    "summary_cn": "COMEX金(GC=F) 3560.2 (-1.19%) ｜ GLD 324.74 (-1.30%) ｜ DXY 106.83 (+0.41%) ｜ US10Y 5.064% (+2.8bp)",
+    "summary_cn": "COMEX金(GC=F) 3534.5 (-0.83%) ｜ GLD 322.02 (-0.69%) ｜ DXY 106.98 (+0.16%) ｜ US10Y 5.056% (-0.8bp)",
     "breaking_news": [
+      {
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
+        "tags": [
+          "美联储/通胀",
+          "突发地缘",
+          "贵金属异动"
+        ],
+        "score": 6,
+        "time_cst": "2026-12-31 07:25",
+        "title": "NY Gold Futures Fall for Third Straight Session to $3,532; Cuba Airstrike Concerns Fuel Prolonged Inflation Expectations, Annual Drop of 18% Projected",
+        "source": "BigGo Finance",
+        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE96WWRhbjgxZll2MTJQTURUTnBxMUNZVTJubE01OXRZRXI4aERYbF9od0RjVm0xVUtLZzNHZU93Z0lkalBJQzAtbF9VZlg2ZkpZU2VaVjJTOGFRTUczMGVxdldzSGVOXzlDSWZ6c005dmpBRTBxMUE?oc=5"
+      },
+      {
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
+        "tags": [
+          "美联储/通胀",
+          "美元异动",
+          "贵金属异动"
+        ],
+        "score": 6,
+        "time_cst": "2026-12-31 07:19",
+        "title": "Gold News: Gold Price Struggles with Firm Yields and Dollar as Traders Await Fed Minutes",
+        "source": "FXEmpire",
+        "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNcFlrS0FXaDJFUkw0ay1MQ3VvMWN3cVQtVzRzRmZvWVppc3hIdHhPSDNYaXZhMTRJWmNMOE5VQVFVRVI1RWZVdGQ5cFE5RkViZXFCNTV4dHFaa0wybFItd3BrYXJ3NktzSDZ0a3FEWHJpQmxJeXFaNWUtN2U2aV9TZ0VkM0lrR183TnNLU1RZcE1SWmE4Y2UxVERzcjhuMDRGYTlvMnZLeHFWNUd3ODZHdnZ0RTgyYjJEenNVYkhCSVYzUHBrTHdpY1BycjA0eDVsR3VEaQ?oc=5"
+      },
+      {
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
+        "tags": [
+          "美联储/通胀",
+          "贵金属异动"
+        ],
+        "score": 6,
+        "time_cst": "2026-12-31 05:43",
+        "title": "Gold and silver extend losses as hawkish Fed minutes sink Wall Street, crude oil tumbles – Kitco PM Report",
+        "source": "Kitco",
+        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPSC1XNFFvZ29FZE15a3FsUWpQeTI0VTBGTDZuaXRjUWpEOEx4NTV2S0QteXpNMGt3UzlGUmE2T1Blcms5ZWhGSjVrdzJWS25FbU5mY0dxMWR0REZlRF9TWmlrQ3BIaEJrN080U0Q5c2VVZTJ4UkpGQkFYZFlsRmRucmlZd1N5T3BYYVNrNkJYeG1wMEp0OEhLcmNudmZ3YThhc09OYmN5WUhCUUE2VTREbmJTZjFod24xTFE?oc=5"
+      },
+      {
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
+        "tags": [
+          "美债/利率",
+          "美元异动",
+          "贵金属异动"
+        ],
+        "score": 6,
+        "time_cst": "2026-12-30 09:35",
+        "title": "Global Gold Hits More Than One-Month Low as US Dollar and Treasury Yields Rise Together",
+        "source": "BigGo Finance",
+        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFB5Q19lR0FJbF9xREVoLU9DejBSVERvdHBTT3A5bE04WWJzaHRyUjNTXzBvX2dWa3NjTFNIdGdHSUtVR2tETGlwTl8tZS1ZdllYekRLcTc3ckcwbnp1NXhrN2ZybnlFa2tmeXB3d0hXNzkwUUhmVFE?oc=5"
+      },
       {
         "bucket": "gold_macro",
         "bucket_cn": "黄金/宏观",
@@ -7322,99 +7392,34 @@
         "bucket": "gold_macro",
         "bucket_cn": "黄金/宏观",
         "tags": [
-          "美联储/通胀",
-          "贵金属异动"
-        ],
-        "score": 6,
-        "time_cst": "2026-12-30 07:03",
-        "title": "Gold slides below $3,550 ahead of Fed Minutes: Weakest year since 2013 in sight?",
-        "source": "www.tmgm.com",
-        "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQUEhtazhvdkFYRHhyZHJvVHBJUFRLM0FrY1NIa2hPMzR0NnpOaW9iQ3dxbkxvMlFCeXAyNFNnRVA0V0I3RDJiRDZLdGh0VWQ1RjNwOFJMWnQtNU1OZXRTVkhBdTVEX1RtY1hlM2F0TGZjTGlfRFpYc3dHNVh1VTZhdkU2Y0FUTUsyN1lpTDJPYVFpQk5kWmVrSmN1QW81YkItYktXU2V0QXlYQlhxOE40MUtXNVFneFJVMTM0TC1Qd3ZKanFKbExaUWphbEpKTVU1VjJ3NUF1MlRUR0lMTHc?oc=5"
-      },
-      {
-        "bucket": "gold_macro",
-        "bucket_cn": "黄金/宏观",
-        "tags": [
-          "美联储/通胀",
-          "贵金属异动"
-        ],
-        "score": 6,
-        "time_cst": "2026-12-30 06:58",
-        "title": "Gold slumps below $3,550, set for weakest year since 2013 ahead of Fed Minutes",
-        "source": "FXStreet",
-        "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOVE9ZQjQ5cmpfTU8wYkVGVUNPVnczQnR1bDBmdElJbFhEYkpqdGtEY3lya2I4ZjV1QVJUVWVZR3R5OVBNS0Q0X3d2MEZ2ZXl1Rlc4bDMzQV9JQ1lKWG5lSlZ1YjUzZEpwRmk3N3Q1eFF5SnhnVkpnNXp0cEFmVjFwaU1yRGhSZEVtU0syWG1TcWdkZWg3TkE5SGY1cWZKY2ZIenhjUVBkZjRBTlJhNGpJSkw4OVFWVEVmSDFV?oc=5"
-      },
-      {
-        "bucket": "gold_macro",
-        "bucket_cn": "黄金/宏观",
-        "tags": [
           "美债/利率",
-          "美元异动",
-          "贵金属异动"
+          "美联储/通胀"
         ],
-        "score": 6,
-        "time_cst": "2026-12-30 06:37",
-        "title": "Gold falls toward $3,540, silver surrenders gains as U.S. dollar strengthens, Treasury yields climb – Kitco PM Report",
-        "source": "Kitco",
-        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPYWhmWUtWYmE0NEZuV01HUW9CTmNBQ0ZzQUJOZ1JXWXc2cGRfTk83ZlZvT3ItZFVUd28yc2J2TFFyVDR3a2hXaHB5SngzcFRVUmVHYjhDRU1LbU9VMXZELWh5SFVjcTdfNE43ZmJjQzlUcFZ5SW5oV3Q4NEdtcVhySVAwOEhJXzgwTTQxeGs3aVhUZlY0cFJvaUE2eXMxQU9CeTNWRXYxTW5JbGNyQU15X0dJM1E?oc=5"
-      },
-      {
-        "bucket": "gold_macro",
-        "bucket_cn": "黄金/宏观",
-        "tags": [
-          "美债/利率",
-          "美联储/通胀",
-          "贵金属异动"
-        ],
-        "score": 6,
-        "time_cst": "2026-12-30 05:35",
-        "title": "Silver Stuck Near $42 as 5% Treasury Yields, Fed Minutes Loom Over Metals",
-        "source": "BigGo Finance",
-        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1jSXZKYXNoVmUwTXVBeXltYXFhOUlPcFk4VlBpeWtBaV9VdXRtTmp5WXFyS21zalJ4dS02bFM4ZFlwRXhEQ0RPLVByU3B5dVRLanhpZWw1MUc5VDhhZDZHNV9kMHIzSkUxU1BOcVRTczRuQ0FMSmc?oc=5"
-      },
-      {
-        "bucket": "gold_macro",
-        "bucket_cn": "黄金/宏观",
-        "tags": [
-          "美联储/通胀",
-          "美元异动",
-          "贵金属异动"
-        ],
-        "score": 6,
-        "time_cst": "2026-12-30 03:42",
-        "title": "Gold falls as dollar firms, traders eye Fed minutes",
-        "source": "Reuters",
-        "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOMzlOR0lBbU9PZ1ppODd2R3BRalNsU0VkRUtUNDNPYzNFSWhRREVuVlA4YklzZ3l5UEtDQzRCREcta0dmTUhoR21WMlBPSUpKSFo1UHJsTGlQNlJkRW5TRENJT2pKbWljSjltSzBTVnRZcXc5Q3B6Z0tabXdjQlJ6SnY0cVpncjNlQ1d5LVVuVkpleV8xOVhjaDFNTWZXVjBxT3A2cW8wSVU?oc=5"
+        "score": 4,
+        "time_cst": "2026-12-31 05:48",
+        "title": "US Bonds down: 10-year Treasury note, 2-year yield fall, 30-year rises after Fed minutes",
+        "source": "The Economic Times",
+        "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxOdUdQOVRvTlMzNktQWFZNMTJtaU5abnpNaGF5UU0yUFBwaE9oQzJjWEhpWWZ5c3dtdDA5UFVrMEV0X0JBRTEwbG5iYXJ3STBZZGtESlJCQXRyVENWanhIRzZTdktVLTJTOFI2bEpjdHU5aHVaLU5HWkZqNFFnLU5Id3NSMThscENZWUVJdURSMXJRVkFLTXN1bzd2Q0VsRjhSbXkxS0lfMjJWMUNhUUVlSEJxYlhHTF82ckJsM3FpNEhoUmp2STVsU0pvMlc1SnhQSnJKUlBlWUJaVjduVlZTaGdfQ1BYZ18zY2fSAe8BQVVfeXFMTjJNM1E0TFBSVVc5Mk1mSjBTc3VYNEQzSVdNeVpBWWFybEZaTEQ4Z0RFYmVDWmlTaTRaYzlRUzZCMktlTEJTMnJnZFhNZ29Edy1jY3BEUGFhVjZReDBURDBVaER6dFRqdVRyZFhsd3pWU2lRT2hVTWpCd29IZ2tUeEd1Skd2N1RlT1c1TWdmaTZwaW5YQldwWGpqRzBsQ281ckhSYW5wc1lvaE9GYnJIUC1vUHBEZ0p4Y21zZC1TV0pIWGIxSXB2bXgxY1cxQlQ0TmYyY3lISzBKZ0V1WkNlV25uT1V4aU5mVzhiQkxFbTg?oc=5"
       }
     ]
   },
   "futures_reference": {
     "ref_symbol": "AU0",
-    "ref_latest_price": 763.98,
-    "ref_latest_time": "2026-12-30 11:30",
+    "ref_latest_price": 758.68,
+    "ref_latest_time": "2026-12-31 02:30",
     "ref_fallback_used": false,
-    "ref_close_at_etf_time": 763.98,
-    "ref_bar_tag": "15m:2026-12-30 11:30",
-    "has_night_lead": false,
-    "au0_post_etf_pct": 0.0,
-    "implied_etf_open_from_au0": 7.246,
+    "ref_close_at_etf_time": 767.62,
+    "ref_bar_tag": "15m:2026-12-30 15:00",
+    "has_night_lead": true,
+    "au0_post_etf_pct": -1.16,
+    "implied_etf_open_from_au0": 7.193,
     "gc_post_au0_pct": 0.0,
-    "gc_window_drifts": {
-      "gc_latest_price": 3560.2,
-      "gc_latest_time_cst": "2026-12-30 11:30",
-      "gc_at_etf_close": 3560.2,
-      "gc_at_etf_close_time": "2026-12-30 11:30",
-      "gc_pct_since_etf_close": 0.0,
-      "gc_at_au0_close": 3560.2,
-      "gc_at_au0_close_time": "2026-12-30 11:30",
-      "has_post_au0_drift": false,
-      "gc_pct_since_au0_close": 0.0
-    },
-    "total_implied_pct": 0.0,
-    "implied_etf_open": 7.246,
+    "gc_window_drifts": {},
+    "total_implied_pct": -1.16,
+    "implied_etf_open": 7.193,
     "au0_focus_level": "15m",
     "au0_bias_label": "偏弱防守 / 警惕反抽三卖压制",
-    "au0_latest_5m_bsp": "2/3b卖@766.48（确定）",
+    "au0_latest_5m_bsp": "3a卖@758.78（待确认）",
     "etf_short_term_zs": {
       "15m": {
         "begin_time": "2026-12-11 11:15",
@@ -7439,13 +7444,58 @@
         "price_pos": "below_ZD"
       }
     },
-    "guidance_cn": "AU0 与 518880 同步交易中（AU0 最新 763.98 @ 2026-12-30 11:30，偏弱防守 / 警惕反抽三卖压制，5m：2/3b卖@766.48（确定）），重点关注 518880 近端中枢 15m[7.434~7.488] / 5m[7.382~7.411] 边界得失。"
+    "guidance_cn": "AU0 盘后较 518880 收盘下跌 -1.16%（合计 -1.16%，隐含开盘参考约 7.193），⚠️ 隔夜跌幅显著，将大幅低开并可能直接击穿前收盘静态防守位，严禁开盘盲目抄底，先看前15m承接与5m底分型；关注 518880 近端中枢 15m[7.434~7.488] / 5m[7.382~7.411]。"
   },
   "overnight_gap_alert": {
-    "triggered": false,
-    "direction": "flat",
-    "implied_open": 7.246,
-    "implied_gap_pct": 0.0,
-    "headline_cn": ""
+    "triggered": true,
+    "severity": "high",
+    "direction": "gap_down",
+    "prev_close": 7.277,
+    "implied_open": 7.193,
+    "implied_gap_pct": -1.16,
+    "breaches_static_invalidation": true,
+    "static_invalidation_breached": 7.221,
+    "headline_cn": "🚨 隔夜重大低开预警：518880 隐含开盘约 7.193（-1.16%）（已直接击穿原静态硬失效位 7.221，原前收盘低吸区间失效！）",
+    "us_drivers_cn": "COMEX金(GC=F) 3534.5 (-0.83%) ｜ GLD 322.02 (-0.69%) ｜ DXY 106.98 (+0.16%) ｜ US10Y 5.056% (-0.8bp)",
+    "breaking_catalysts": [
+      "[美联储/通胀,突发地缘,贵金属异动] NY Gold Futures Fall for Third Straight Session to $3,532; Cuba Airstrike Concerns Fuel Prolonged Inflation Expectations, Annual Drop of 18% Projected",
+      "[美联储/通胀,美元异动,贵金属异动] Gold News: Gold Price Struggles with Firm Yields and Dollar as Traders Await Fed Minutes"
+    ],
+    "recalibrated_scenarios": {
+      "A": {
+        "name": "跳空修正A · 低开企稳试多",
+        "trigger_low": 7.164,
+        "trigger_high": 7.221,
+        "trigger_text": "早盘低开后前15m不破 [7.164 ~ 7.221] 且5m出现底分型/绿柱缩短",
+        "target1": 7.237,
+        "target2": 7.277,
+        "invalidation": 7.121,
+        "invalidation_text": "有效跌破 7.121 放弃抄底，防范下探日线前低 7.01"
+      },
+      "B": {
+        "name": "跳空修正B · 反抽缺口高抛",
+        "trigger_low": 7.237,
+        "trigger_high": 7.277,
+        "trigger_text": "低开反抽至原破位线/昨收缺口 [7.237 ~ 7.277] 遇阻且5m现顶分型",
+        "target1": 7.193,
+        "target2": 7.01,
+        "invalidation": 7.483,
+        "invalidation_text": "放量回补站稳 7.483 上方则解除弱势警报"
+      },
+      "C_up": {
+        "name": "跳空修正C上 · 回补转强",
+        "trigger": 7.277,
+        "target": 7.483,
+        "invalidation": 7.237,
+        "text": "放量回补昨收缺口 7.277 且回踩不破 7.237 → 切换偏多修复"
+      },
+      "C_down": {
+        "name": "跳空修正C下 · 失守前低防守",
+        "trigger": 7.121,
+        "target": 7.01,
+        "invalidation": 7.221,
+        "text": "有效跌破 7.121 且反抽不过 7.221 → 严禁接飞刀，防守下看日线关键支撑 7.01"
+      }
+    }
   }
 }
