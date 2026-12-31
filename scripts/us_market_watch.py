@@ -42,31 +42,41 @@ SEMI_US_TICKERS: List[Tuple[str, str, str]] = [
     ("^GSPC", "标普500指数", "index"),
 ]
 
-RSS_QUERIES: List[Tuple[str, str, str]] = [
+RSS_QUERIES: List[Tuple[str, str, str, str]] = [
     (
         "gold_macro",
         "黄金/宏观",
         "(gold price OR COMEX gold OR XAU OR Treasury auction OR 10-year yield OR US dollar OR Fed minutes) when:1d",
+        "hl=en-US&gl=US&ceid=US:en",
     ),
     (
         "geopolitics",
         "突发地缘",
-        "(airstrike OR military strike OR sanctions OR Iran OR tariff OR Strait of Hormuz) (gold OR oil OR markets OR dollar) when:1d",
+        "(airstrike OR military strike OR ceasefire OR sanctions OR Iran OR tariff OR Strait of Hormuz) (gold OR oil OR markets OR dollar) when:1d",
+        "hl=en-US&gl=US&ceid=US:en",
     ),
     (
         "semiconductor",
         "半导体/管制",
         "(semiconductor OR chip export controls OR ASML OR Applied Materials OR Lam Research OR SOXX) when:1d",
+        "hl=en-US&gl=US&ceid=US:en",
+    ),
+    (
+        "cn_policy",
+        "国内政策/A股",
+        "(国新 OR 诚通 OR 增持 OR 两新 OR 制造业PMI OR 半导体设备 OR 芯片管制 OR 沪金 OR 美联储纪要) when:1d",
+        "hl=zh-CN&gl=CN&ceid=CN:zh-Hans",
     ),
 ]
 
 HIGH_SIGNAL_PATTERNS = [
-    (r"\b(treasury|auction|yield|10-year|7-year|bond)\b", "美债/利率"),
-    (r"\b(fed|fomc|powell|warsh|rate hike|rate cut|inflation|pce|cpi)\b", "美联储/通胀"),
-    (r"\b(dollar|dxy|greenback)\b", "美元异动"),
-    (r"\b(strike|airstrike|war|attack|hormuz|iran|cuba|tariff|sanction|retaliat)\b", "突发地缘"),
-    (r"\b(export control|chip bill|chip curb|asml|amat|lrcx|klac|soxx|smh|semiconductor|china chip)\b", "芯片管制/半导体"),
-    (r"\b(gold|silver|bullion|comex|xau|gld|spdr)\b", "贵金属异动"),
+    (r"(\b(treasury|auction|yield|10-year|7-year|bond)\b|美债|国债收益率|标售)", "美债/利率"),
+    (r"(\b(fed|fomc|powell|warsh|rate hike|rate cut|inflation|pce|cpi|50 bps|50 basis)\b|美联储|加息|降息|纪要|通胀)", "美联储/通胀"),
+    (r"(\b(dollar|dxy|greenback)\b|美元指数|人民币)", "美元/汇率"),
+    (r"(\b(strike|airstrike|war|attack|ceasefire|hormuz|iran|cuba|tariff|sanction|retaliat)\b|停火|空袭|关税|制裁|地缘)", "突发地缘"),
+    (r"(\b(export control|chip bill|chip curb|asml|amat|lrcx|klac|soxx|smh|semiconductor|china chip)\b|芯片|半导体|光刻机|出口管制|国产替代)", "芯片/半导体"),
+    (r"(\b(gold|silver|bullion|comex|xau|gld|spdr)\b|黄金|沪金|沪银|贵金属)", "贵金属异动"),
+    (r"(国新|诚通|汇金|国家队|增持|两新|大基金|降准|LPR|官方制造业PMI|制造业PMI)", "国内政策/托底"),
 ]
 
 NOISE_PATTERNS = [
@@ -78,6 +88,7 @@ NOISE_PATTERNS = [
     r"ira\b",
     r"crypto|bitcoin|ethereum",
     r"city-wise|mumbai|delhi|chennai|bengaluru",
+    r"保壳|新股申购",
 ]
 
 
@@ -289,8 +300,8 @@ def fetch_breaking_news(now_cst: Optional[datetime] = None, max_age_hours: int =
     errors: List[str] = []
     seen_titles = set()
 
-    for bucket, bucket_cn, query in RSS_QUERIES:
-        url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
+    for bucket, bucket_cn, query, locale_params in RSS_QUERIES:
+        url = f"https://news.google.com/rss/search?q={quote_plus(query)}&{locale_params}"
         try:
             resp = requests.get(url, headers=headers, timeout=10)
             if resp.status_code != 200:
@@ -350,9 +361,25 @@ def fetch_breaking_news(now_cst: Optional[datetime] = None, max_age_hours: int =
     # Sort by score desc, then time_cst desc
     items.sort(key=lambda x: (x["score"], x["time_cst"]), reverse=True)
 
-    gold_news = [x for x in items if x["bucket"] in ("gold_macro", "geopolitics")][:6]
-    semi_news = [x for x in items if x["bucket"] in ("semiconductor", "geopolitics")][:5]
-    top_news = items[:8]
+    gold_news = [
+        x for x in items
+        if x["bucket"] in ("gold_macro", "geopolitics")
+        or (x["bucket"] == "cn_policy" and any(t in ("贵金属异动", "美联储/通胀", "美元/汇率", "美债/利率", "突发地缘") for t in x["tags"]))
+    ][:6]
+    semi_news = [
+        x for x in items
+        if x["bucket"] in ("semiconductor", "geopolitics")
+        or (x["bucket"] == "cn_policy" and any(t in ("芯片/半导体", "国内政策/托底", "美联储/通胀") for t in x["tags"]))
+    ][:6]
+    # Keep balanced top_headlines across buckets (not 100% dominated by gold)
+    top_news: List[Dict[str, Any]] = []
+    seen_top = set()
+    for grp in (gold_news[:4], semi_news[:3], items[:8]):
+        for x in grp:
+            k = x["title"]
+            if k not in seen_top and len(top_news) < 8:
+                seen_top.add(k)
+                top_news.append(x)
 
     status = "ok" if items else (f"degraded ({'; '.join(errors)})" if errors else "empty")
     return {

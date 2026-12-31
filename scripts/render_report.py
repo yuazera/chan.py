@@ -503,16 +503,23 @@ const DATA = __REPORT_JSON__;
       yMin = Math.min(yMin, z.zd);
       yMax = Math.max(yMax, z.zg);
     }
-    if (opts.showIfThen && DATA.if_then_plan && DATA.if_then_plan.scenarios) {
-      const sc = DATA.if_then_plan.scenarios;
+    const gapAlert = DATA.overnight_gap_alert || {};
+    const evalPlan = DATA.scenario_evaluation || null;
+    const activeScMap = (evalPlan && evalPlan.scenarios)
+      || (gapAlert.triggered && gapAlert.recalibrated_scenarios)
+      || (DATA.if_then_plan && DATA.if_then_plan.scenarios)
+      || null;
+    if (opts.showIfThen && activeScMap) {
+      const sc = activeScMap;
       const vals = [
+        gapAlert.triggered ? gapAlert.implied_open : null,
         sc.A?.trigger_low, sc.A?.target2, sc.A?.invalidation,
         sc.B?.trigger_high, sc.B?.target2, sc.B?.invalidation,
         sc.C_up?.target, sc.C_down?.target,
       ].filter(v => typeof v === 'number' && Number.isFinite(v));
       const spanOrig = Math.max(yMax - yMin, 1e-6);
       for (const v of vals) {
-        if (Math.abs(v - bars[bars.length - 1].c) <= spanOrig * 0.9) {
+        if (Math.abs(v - bars[bars.length - 1].c) <= spanOrig * 1.1) {
           yMin = Math.min(yMin, v);
           yMax = Math.max(yMax, v);
         }
@@ -699,28 +706,45 @@ const DATA = __REPORT_JSON__;
       }
     }
 
-    // Future If-Then path arrows on primary level chart
-    if (opts.showIfThen && DATA.if_then_plan && DATA.if_then_plan.scenarios) {
-      const sc = DATA.if_then_plan.scenarios;
+    // Future If-Then path arrows on primary level chart (with probability weights & overnight gap anchor)
+    if (opts.showIfThen && activeScMap) {
+      const sc = activeScMap;
       const lastBar = bars[bars.length - 1];
-      const x0 = xOf(bars.length - 1);
-      const y0 = yOf(lastBar.c);
+      const hasGapOpen = Boolean(gapAlert.triggered && typeof gapAlert.implied_open === 'number');
+      const x0 = hasGapOpen ? (futureX + 6) : xOf(bars.length - 1);
+      const y0 = hasGapOpen ? yOf(gapAlert.implied_open) : yOf(lastBar.c);
       const fw = (width - pad.r) - futureX;
-      const xMid1 = futureX + fw * 0.28;
-      const xMid2 = futureX + fw * 0.62;
+      const xMid1 = futureX + fw * 0.30;
+      const xMid2 = futureX + fw * 0.63;
       const xEnd = futureX + fw * 0.92;
+      const topKey = evalPlan?.primary_scenario || '';
+      const pTag = (k) => (sc[k]?.prob_pct !== undefined ? ` ${sc[k].prob_pct}%` : '');
+      const wOf = (k) => (k === topKey ? 3.1 : ((sc[k]?.prob_pct || 0) >= 22 ? 2.2 : 1.5));
 
-      drawPill(ctx, isDaily15m ? '当日15m推演 →' : 'If-Then 推演 →', futureX + 6, pad.t + 2, css('--panel'), css('--muted'), 'left');
+      drawPill(ctx, hasGapOpen ? '跳空修正推演(含概率) →' : (isDaily15m ? '当日15m推演(含概率) →' : 'If-Then 推演(含概率) →'), futureX + 6, pad.t + 2, css('--panel'), css('--muted'), 'left');
+
+      if (hasGapOpen) {
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = css('--inv-red');
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(xOf(bars.length - 1), yOf(lastBar.c));
+        ctx.lineTo(x0, y0);
+        ctx.stroke();
+        ctx.restore();
+        drawPill(ctx, `隐含开盘 ${fmtPrice(gapAlert.implied_open)}`, x0, Math.min(pad.t + mainH - 18, y0 - 18), css('--inv-red'), '#fff', 'left');
+      }
 
       // Scenario A: pullback buy
       if ((activeScen === 'all' || activeScen === 'A') && sc.A) {
         const colA = css('--scen-a');
         const yTrig = yOf((sc.A.trigger_low + sc.A.trigger_high) / 2);
         const yTgt = yOf(sc.A.target1);
-        drawArrow(ctx, x0, y0, xMid1, yTrig, colA, true, 2);
-        drawArrow(ctx, xMid1, yTrig, xEnd, yTgt, colA, false, 2.3);
-        drawPill(ctx, `A低吸 ${fmtPrice(sc.A.trigger_high)}`, xMid1, Math.min(pad.t + mainH - 18, yTrig + 4), colA, '#fff', 'center');
-        // Hard invalidation red dashed line
+        const wa = wOf('A');
+        drawArrow(ctx, x0, y0, xMid1, yTrig, colA, true, Math.max(1.6, wa - 0.4));
+        drawArrow(ctx, xMid1, yTrig, xEnd, yTgt, colA, false, wa);
+        drawPill(ctx, `A低吸 ${fmtPrice(sc.A.trigger_high)}${pTag('A')}`, xMid1, Math.min(pad.t + mainH - 18, yTrig + 4), colA, '#fff', 'center');
         const yInv = yOf(sc.A.invalidation);
         ctx.save();
         ctx.setLineDash([4, 3]);
@@ -739,9 +763,10 @@ const DATA = __REPORT_JSON__;
         const colB = css('--scen-b');
         const yTrig = yOf((sc.B.trigger_low + sc.B.trigger_high) / 2);
         const yTgt = yOf(sc.B.target1);
-        drawArrow(ctx, x0, y0, xMid1, yTrig, colB, true, 2);
-        drawArrow(ctx, xMid1, yTrig, xEnd, yTgt, colB, false, 2.3);
-        drawPill(ctx, `B高抛 ${fmtPrice(sc.B.trigger_low)}`, xMid1, Math.max(pad.t + 20, yTrig - 21), colB, '#fff', 'center');
+        const wb = wOf('B');
+        drawArrow(ctx, x0, y0, xMid1, yTrig, colB, true, Math.max(1.6, wb - 0.4));
+        drawArrow(ctx, xMid1, yTrig, xEnd, yTgt, colB, false, wb);
+        drawPill(ctx, `B高抛 ${fmtPrice(sc.B.trigger_low)}${pTag('B')}`, xMid1, Math.max(pad.t + 20, yTrig - 21), colB, '#fff', 'center');
         const yInv = yOf(sc.B.invalidation);
         ctx.save();
         ctx.setLineDash([4, 3]);
@@ -759,17 +784,19 @@ const DATA = __REPORT_JSON__;
       if ((activeScen === 'all' || activeScen === 'C') && sc.C_up && sc.C_down) {
         const colCu = css('--scen-c-up');
         const colCd = css('--scen-c-dn');
+        const wcu = wOf('C_up');
+        const wcd = wOf('C_down');
         const yUpTrig = yOf(sc.C_up.trigger);
         const yUpTgt = yOf(sc.C_up.target);
-        drawArrow(ctx, x0, y0, xMid2, yUpTrig, colCu, true, 1.8);
-        drawArrow(ctx, xMid2, yUpTrig, xEnd, yUpTgt, colCu, false, 2.0);
-        drawPill(ctx, `C↑三买 ${fmtPrice(sc.C_up.trigger)}`, xMid2, Math.max(pad.t + 20, yUpTrig - 20), colCu, '#fff', 'center');
+        drawArrow(ctx, x0, y0, xMid2, yUpTrig, colCu, true, Math.max(1.4, wcu - 0.3));
+        drawArrow(ctx, xMid2, yUpTrig, xEnd, yUpTgt, colCu, false, wcu);
+        drawPill(ctx, `C↑突破 ${fmtPrice(sc.C_up.trigger)}${pTag('C_up')}`, xMid2, Math.max(pad.t + 20, yUpTrig - 20), colCu, '#fff', 'center');
 
         const yDnTrig = yOf(sc.C_down.trigger);
         const yDnTgt = yOf(sc.C_down.target);
-        drawArrow(ctx, x0, y0, xMid2, yDnTrig, colCd, true, 1.8);
-        drawArrow(ctx, xMid2, yDnTrig, xEnd, yDnTgt, colCd, false, 2.0);
-        drawPill(ctx, `C↓破位 ${fmtPrice(sc.C_down.trigger)}`, xMid2, Math.min(pad.t + mainH - 18, yDnTrig + 4), colCd, '#fff', 'center');
+        drawArrow(ctx, x0, y0, xMid2, yDnTrig, colCd, true, Math.max(1.4, wcd - 0.3));
+        drawArrow(ctx, xMid2, yDnTrig, xEnd, yDnTgt, colCd, false, wcd);
+        drawPill(ctx, `C↓破位 ${fmtPrice(sc.C_down.trigger)}${pTag('C_down')}`, xMid2, Math.min(pad.t + mainH - 18, yDnTrig + 4), colCd, '#fff', 'center');
       }
     }
 
@@ -882,15 +909,47 @@ const DATA = __REPORT_JSON__;
   function renderInfoCards() {
     const strip = document.getElementById('infoStrip');
     const gap = DATA.overnight_gap_alert || {};
+    const evPlan = DATA.scenario_evaluation || null;
     const useRecal = Boolean(gap.triggered && gap.recalibrated_scenarios);
-    const sc = useRecal ? gap.recalibrated_scenarios : ((DATA.if_then_plan && DATA.if_then_plan.scenarios) || {});
+    const sc = (evPlan && evPlan.scenarios)
+      || (useRecal ? gap.recalibrated_scenarios : ((DATA.if_then_plan && DATA.if_then_plan.scenarios) || {}));
     const evs = (DATA.macro_events && DATA.macro_events.events) || [];
     const disc = (DATA.if_then_plan && DATA.if_then_plan.discipline) || [];
     const us = DATA.us_overnight || null;
 
-    const evHtml = evs.length
-      ? evs.slice(0, 5).map(e => `<div class="scen-line">• <b>${e.time_cst}</b> ${e.short_label}（${e.impact_tag}）</div>`).join('')
-      : `<div class="scen-line">未来窗口内暂无高影响 USD/CNY 事件（状态：${DATA.macro_events?.calendar_status || 'unknown'}）</div>`;
+    const order = (evPlan && evPlan.ranked_order) || ['A', 'B', 'C_up', 'C_down'];
+    const colorMap = { A: 'var(--scen-a)', B: 'var(--scen-b)', C_up: 'var(--scen-c-up)', C_down: 'var(--scen-c-dn)' };
+    const scenHtml = order.map(k => {
+      const item = sc[k];
+      if (!item) return '';
+      const pct = item.prob_pct !== undefined ? `${item.prob_pct}%` : '';
+      const badge = item.prob_rank_cn ? `<span class="badge" style="margin-left:4px;border-color:${colorMap[k]};color:${colorMap[k]};">${item.prob_rank_cn}</span>` : '';
+      let body = '';
+      if (k === 'A') {
+        body = `${item.trigger_text || ''} → 目标 ${fmtPrice(item.target1)} / ${fmtPrice(item.target2)} ｜ 失效 ${fmtPrice(item.invalidation)}`;
+      } else if (k === 'B') {
+        body = `${item.trigger_text || ''} → 回补 ${fmtPrice(item.target1)} ｜ 失效 ${fmtPrice(item.invalidation)}`;
+      } else {
+        body = item.text || '';
+      }
+      const bar = pct ? `<div style="height:4px;background:var(--panel);border-radius:3px;margin:3px 0 4px;overflow:hidden;"><div style="height:100%;width:${item.prob_pct}%;background:${colorMap[k]};"></div></div>` : '';
+      const adj = item.event_adjustment_cn ? `<div style="color:var(--muted);font-size:11px;margin-left:14px;">↳ ${item.event_adjustment_cn}</div>` : '';
+      const cap = item.position_cap_cn ? `<div style="color:var(--muted);font-size:11px;margin-left:14px;">↳ 仓位：${item.position_cap_cn}</div>` : '';
+      return `<div class="scen-line"><span class="dot" style="background:${colorMap[k]}"></span><b>${item.name || k}</b>${badge}：${body}${bar}${adj}${cap}</div>`;
+    }).join('');
+
+    const scoreHtml = evPlan && evPlan.score_breakdown
+      ? `<div class="scen-line" style="font-size:11px;color:var(--muted);margin-bottom:6px;">三因子评分：缠论结构 <b>${evPlan.score_breakdown.structure_score >= 0 ? '+' : ''}${evPlan.score_breakdown.structure_score}</b> ｜ 美盘/汇率 <b>${evPlan.score_breakdown.us_linkage_score >= 0 ? '+' : ''}${evPlan.score_breakdown.us_linkage_score}</b> ｜ 事件催化 <b>${evPlan.score_breakdown.event_score >= 0 ? '+' : ''}${evPlan.score_breakdown.event_score}</b></div>`
+      : '';
+
+    const matrix = (evPlan && evPlan.event_impact_matrix) || [];
+    const matrixHtml = matrix.length
+      ? matrix.slice(0, 5).map(m =>
+          `<div class="scen-line">• <b>${m.event}</b>（${m.direction}）<div style="color:var(--muted);font-size:11px;margin-left:10px;">→ 对应走势：${m.affected_scenarios}<br>→ 策略调整：${m.adjustment}</div></div>`
+        ).join('')
+      : (evs.length
+          ? evs.slice(0, 5).map(e => `<div class="scen-line">• <b>${e.time_cst}</b> [${e.status_cn || '窗口'}] ${e.short_label}（${e.impact_tag}）</div>`).join('')
+          : `<div class="scen-line">未来窗口内暂无高影响 USD/CNY 事件</div>`);
 
     let usCardHtml = '';
     if (us) {
@@ -915,22 +974,20 @@ const DATA = __REPORT_JSON__;
     }
 
     const planTitle = useRecal
-      ? `🔥 跳空修正 If-Then（优先执行）`
-      : `If-Then 核心分支（${DATA.if_then_plan.focus_level}）`;
+      ? `🔥 跳空修正 If-Then · 概率排序（总和100%）`
+      : `If-Then 走势概率排序（${DATA.if_then_plan.focus_level} · 总和100%）`;
 
     strip.innerHTML = `
-      <div class="mini-card">
+      <div class="mini-card" style="grid-column: span 2;">
         <h3>${planTitle}</h3>
-        <div class="scen-line"><span class="dot" style="background:var(--scen-a)"></span><b>${sc.A?.name || 'A'}</b>：${sc.A?.trigger_text || ''} → 目标 ${fmtPrice(sc.A?.target1)} / ${fmtPrice(sc.A?.target2)} ｜ 失效 ${fmtPrice(sc.A?.invalidation)}</div>
-        <div class="scen-line"><span class="dot" style="background:var(--scen-b)"></span><b>${sc.B?.name || 'B'}</b>：${sc.B?.trigger_text || ''} → 回补 ${fmtPrice(sc.B?.target1)} ｜ 失效 ${fmtPrice(sc.B?.invalidation)}</div>
-        <div class="scen-line"><span class="dot" style="background:var(--scen-c-up)"></span><b>突破</b>：${sc.C_up?.text || ''}</div>
-        <div class="scen-line"><span class="dot" style="background:var(--scen-c-dn)"></span><b>破位</b>：${sc.C_down?.text || ''}</div>
+        ${scoreHtml}
+        ${scenHtml}
+      </div>
+      <div class="mini-card">
+        <h3>事件 → 走势映射与策略调整</h3>
+        ${matrixHtml}
       </div>
       ${usCardHtml}
-      <div class="mini-card">
-        <h3>高影响事件窗口（UTC+8）</h3>
-        ${evHtml}
-      </div>
       <div class="mini-card">
         <h3>风控纪律</h3>
         ${disc.map(d => `<div class="scen-line">• ${d}</div>`).join('')}
@@ -946,10 +1003,10 @@ const DATA = __REPORT_JSON__;
       cardMain.classList.remove('hidden');
       if (isDaily15m) {
         renderChart('canvasTop', 'readoutTop', 'titleTop', '60m', { height: 270, showEvents: false, showIfThen: false, title: '③ 60m 背景中枢与压力/支撑边界' });
-        renderChart('canvasMain', 'readoutMain', 'titleMain', '15m', { height: 420, showEvents: false, showIfThen: true, title: '① 15m 当日走势预测 + If-Then 路径矩阵' });
+        renderChart('canvasMain', 'readoutMain', 'titleMain', '15m', { height: 420, showEvents: false, showIfThen: true, title: '① 15m 当日走势预测 + 概率加权 If-Then 路径' });
       } else {
         renderChart('canvasTop', 'readoutTop', 'titleTop', '1d', { height: 290, showEvents: true, showIfThen: false, title: '① 日线 · 大势与未来5日高影响事件' });
-        renderChart('canvasMain', 'readoutMain', 'titleMain', '60m', { height: 430, showEvents: false, showIfThen: true, title: '② 60m · 核心中枢与 If-Then 决策路径' });
+        renderChart('canvasMain', 'readoutMain', 'titleMain', '60m', { height: 430, showEvents: false, showIfThen: true, title: '② 60m · 核心中枢与概率加权 If-Then 路径' });
       }
     } else {
       cardTop.classList.add('hidden');
@@ -991,8 +1048,9 @@ def render_html(report: Dict[str, Any], out_path: Path) -> None:
 def render_markdown_brief(report: Dict[str, Any]) -> str:
     mode_cn = "当日 15m 走势预测" if report["mode"] == "daily_15m" else "周度完整多级别分析"
     plan = report["if_then_plan"]
-    sc = plan["scenarios"]
+    sc_static = plan["scenarios"]
     gap = report.get("overnight_gap_alert", {})
+    ev_plan = report.get("scenario_evaluation", {})
     us = report.get("us_overnight", {})
     evs = report.get("macro_events", {}).get("events", [])
     sources = [f"{lv}: {info['source']}({info['actual_symbol']})" for lv, info in report["levels"].items()]
@@ -1025,37 +1083,61 @@ def render_markdown_brief(report: Dict[str, Any]) -> str:
         lines.append("")
 
     lines += [
-        "## 3. 自上而下结构导读",
+        "## 3. 自上而下结构与概率综合判定",
         f"- {report['resonance_summary']['summary_cn']}",
         f"- **当前偏向（{plan['focus_level']}）**：{plan['bias_label']}",
-        "",
-        "## 4. If-Then 核心执行路径",
     ]
-    if gap.get("triggered") and gap.get("recalibrated_scenarios"):
-        rc = gap["recalibrated_scenarios"]
+    if ev_plan:
+        sb = ev_plan.get("score_breakdown", {})
         lines += [
-            "- **🔥 跳空修正版方案（优先执行）**：",
-            f"  - **{rc['A']['name']}**：{rc['A']['trigger_text']} → 目标 `{_fmt(rc['A']['target1'])}` / `{_fmt(rc['A']['target2'])}` ｜ **硬失效**：`{_fmt(rc['A']['invalidation'])}`",
-            f"  - **{rc['B']['name']}**：{rc['B']['trigger_text']} → 回补 `{_fmt(rc['B']['target1'])}` ｜ **硬失效**：`{_fmt(rc['B']['invalidation'])}`",
-            f"  - **{rc['C_up']['name']}**：{rc['C_up']['text']}",
-            f"  - **{rc['C_down']['name']}**：{rc['C_down']['text']}",
-            f"- *前收盘静态参考（已偏离）*：A低吸 `[{_fmt(sc['A']['trigger_low'])}~{_fmt(sc['A']['trigger_high'])}]`（失效 `{_fmt(sc['A']['invalidation'])}`）｜ B高抛 `[{_fmt(sc['B']['trigger_low'])}~{_fmt(sc['B']['trigger_high'])}]`",
+            f"- **综合结论**：{ev_plan.get('verdict_cn', '')}",
+            f"- **三因子依据**：缠论结构 `{sb.get('structure_score', 0):+.1f}`（{'、'.join(sb.get('structure_reasons', []))}）｜ 美盘/汇率 `{sb.get('us_linkage_score', 0):+.1f}`（{'、'.join(sb.get('us_reasons', [])) or '中性'}）｜ 事件催化 `{sb.get('event_score', 0):+.1f}`（{'、'.join(sb.get('event_reasons', [])) or '中性'}）",
         ]
-    else:
-        lines += [
-            f"- **{sc['A']['name']}**：{sc['A']['trigger_text']} → 目标 `{_fmt(sc['A']['target1'])}` / `{_fmt(sc['A']['target2'])}` ｜ **硬失效**：`{_fmt(sc['A']['invalidation'])}`",
-            f"- **{sc['B']['name']}**：{sc['B']['trigger_text']} → 回补 `{_fmt(sc['B']['target1'])}` ｜ **硬失效**：`{_fmt(sc['B']['invalidation'])}`",
-            f"- **{sc['C_up']['name']}**：{sc['C_up']['text']}",
-            f"- **{sc['C_down']['name']}**：{sc['C_down']['text']}",
-        ]
-
     lines += [
         "",
-        "## 5. 高影响事件窗口（UTC+8）",
+        "## 4. 按概率排序的 If-Then 执行路径（总和 100%，已结合事件修正）",
     ]
-    if evs:
+
+    active_sc = ev_plan.get("scenarios") or (gap.get("recalibrated_scenarios") if gap.get("triggered") else sc_static)
+    ranked = ev_plan.get("ranked_order") or ["A", "B", "C_up", "C_down"]
+    for k in ranked:
+        item = active_sc.get(k)
+        if not item:
+            continue
+        rank_lbl = item.get("prob_rank_cn") or item.get("name", k)
+        if k == "A":
+            core = f"{item['trigger_text']} → 目标 `{_fmt(item['target1'])}` / `{_fmt(item['target2'])}` ｜ **硬失效**：`{_fmt(item['invalidation'])}`"
+        elif k == "B":
+            core = f"{item['trigger_text']} → 回补 `{_fmt(item['target1'])}` ｜ **硬失效**：`{_fmt(item['invalidation'])}`"
+        else:
+            core = item.get("text", "")
+        lines.append(f"- **{rank_lbl} · {item['name']}**：{core}")
+        if item.get("event_driver_cn"):
+            lines.append(f"  - *事件对应*：{item['event_driver_cn']}")
+        if item.get("event_adjustment_cn"):
+            lines.append(f"  - *事件调整*：{item['event_adjustment_cn']}")
+        if item.get("position_cap_cn"):
+            lines.append(f"  - *建议仓位*：{item['position_cap_cn']}")
+        if item.get("conditional_shift_cn"):
+            lines.append(f"  - *概率切换*：{item['conditional_shift_cn']}")
+
+    if gap.get("triggered") and gap.get("recalibrated_scenarios"):
+        lines.append(
+            f"- *前收盘静态参考（已因跳空偏离）*：A低吸 `[{_fmt(sc_static['A']['trigger_low'])}~{_fmt(sc_static['A']['trigger_high'])}]`（失效 `{_fmt(sc_static['A']['invalidation'])}`）｜ B高抛 `[{_fmt(sc_static['B']['trigger_low'])}~{_fmt(sc_static['B']['trigger_high'])}]`"
+        )
+
+    lines += ["", "## 5. 事件 → 走势映射与参数调整矩阵"]
+    matrix = ev_plan.get("event_impact_matrix", [])
+    if matrix:
+        lines += [
+            "| 事件/催化 | 影响定性 | 对应受影响走势 | 具体策略调整 |",
+            "| --- | --- | --- | --- |",
+        ]
+        for m in matrix:
+            lines.append(f"| {m['event']} | {m['direction']} | {m['affected_scenarios']} | {m['adjustment']} |")
+    elif evs:
         for e in evs[:6]:
-            lines.append(f"- **{e['time_cst']}** {e['short_label']}（{e['impact_tag']}）—— {e['risk_action']}")
+            lines.append(f"- **{e['time_cst']}** [{e.get('status_cn', '窗口')}] {e['short_label']}（{e['impact_tag']}）—— {e['risk_action']}")
     else:
         lines.append(f"- 窗口内无高影响 USD/CNY 事件（日历状态：{report.get('macro_events', {}).get('calendar_status', 'unknown')}）")
 

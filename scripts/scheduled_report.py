@@ -24,6 +24,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from chan_tool import analyze_symbol  # noqa: E402
+from event_scenario_engine import evaluate_event_driven_plan  # noqa: E402
 from macro_calendar import fetch_high_impact_events  # noqa: E402
 from render_report import render_html, render_markdown_brief, render_summary_markdown  # noqa: E402
 from us_market_watch import (  # noqa: E402
@@ -443,6 +444,67 @@ def _build_us_table_lines(quotes: List[Dict[str, Any]]) -> List[str]:
     return rows if len(rows) > 2 else ["- 暂无可用美盘联动报价"]
 
 
+def _render_prob_scenarios_block(rep: Dict[str, Any]) -> List[str]:
+    """Render probability-ranked scenarios + event-driven adjustment matrix for a symbol."""
+    ev_plan = rep.get("scenario_evaluation") or {}
+    gap_alert = rep.get("overnight_gap_alert") or {}
+    sc_static = rep["if_then_plan"]["scenarios"]
+    active_sc = ev_plan.get("scenarios") or (gap_alert.get("recalibrated_scenarios") if gap_alert.get("triggered") else sc_static)
+    ranked = ev_plan.get("ranked_order") or ["A", "B", "C_up", "C_down"]
+
+    out: List[str] = []
+    if ev_plan:
+        sb = ev_plan.get("score_breakdown", {})
+        out += [
+            f"- **🎯 走势概率评估（总和100%）**：{ev_plan.get('verdict_cn', '')}",
+            f"- **三因子拆解**：缠论结构 `{sb.get('structure_score', 0):+.1f}`（{'、'.join(sb.get('structure_reasons', []))}）｜ 美盘/汇率 `{sb.get('us_linkage_score', 0):+.1f}`（{'、'.join(sb.get('us_reasons', [])) or '中性'}）｜ 事件催化 `{sb.get('event_score', 0):+.1f}`（{'、'.join(sb.get('event_reasons', [])) or '中性'}）",
+        ]
+
+    header = (
+        "- **🔥 按概率排序的跳空修正 If-Then（优先执行，原静态点位已偏离）**："
+        if (gap_alert.get("triggered") and gap_alert.get("recalibrated_scenarios"))
+        else "- **📊 按概率排序的事件修正 If-Then（总和 100%）**："
+    )
+    out.append(header)
+
+    for k in ranked:
+        item = active_sc.get(k)
+        if not item:
+            continue
+        rank_lbl = item.get("prob_rank_cn") or item.get("name", k)
+        if k == "A":
+            core = f"{item['trigger_text']} → 目标 `{item['target1']}` / `{item['target2']}` ｜ **硬失效**：`{item['invalidation']}`"
+        elif k == "B":
+            core = f"{item['trigger_text']} → 回补 `{item['target1']}` ｜ **硬失效**：`{item['invalidation']}`"
+        else:
+            core = item.get("text", "")
+        out.append(f"  - **{rank_lbl} · {item['name']}**：{core}")
+        if item.get("event_driver_cn"):
+            out.append(f"    - *事件对应*：{item['event_driver_cn']}")
+        if item.get("event_adjustment_cn"):
+            out.append(f"    - *策略调整*：{item['event_adjustment_cn']} ｜ **仓位**：{item.get('position_cap_cn', '')}")
+        if item.get("conditional_shift_cn"):
+            out.append(f"    - *条件切换*：{item['conditional_shift_cn']}")
+
+    if gap_alert.get("triggered") and gap_alert.get("recalibrated_scenarios"):
+        out.append(
+            f"- *前收盘静态中枢参考（仅作缺口回补后参考）*：A低吸 `[{sc_static['A']['trigger_low']}~{sc_static['A']['trigger_high']}]`（失效 `{sc_static['A']['invalidation']}`）｜ B高抛 `[{sc_static['B']['trigger_low']}~{sc_static['B']['trigger_high']}]`"
+        )
+
+    matrix = ev_plan.get("event_impact_matrix", [])
+    if matrix:
+        out += [
+            "",
+            "| 关键事件/突发催化 | 影响定性 | 对应走势与概率偏移 | 具体策略调整 |",
+            "| --- | --- | --- | --- |",
+        ]
+        for m in matrix:
+            out.append(f"| {m['event']} | {m['direction']} | {m['affected_scenarios']} | {m['adjustment']} |")
+        out.append("")
+
+    return out
+
+
 def render_enhanced_summary(
     reports: List[Dict[str, Any]],
     mode: str,
@@ -463,7 +525,6 @@ def render_enhanced_summary(
 
     fut = etf.get("futures_reference", {})
     gap_alert = etf.get("overnight_gap_alert", {})
-    sc_etf = etf["if_then_plan"]["scenarios"]
     sc_au0 = au0["if_then_plan"]["scenarios"]
     z15 = fut.get("etf_short_term_zs", {}).get("15m", {})
     z5 = fut.get("etf_short_term_zs", {}).get("5m", {})
@@ -504,7 +565,7 @@ def render_enhanced_summary(
         lines.append("")
         bn = us_watch.get("breaking_news", {})
         top_hl = bn.get("top_headlines", [])
-        lines.append("### 隔夜突发事件/新闻扫描（近36h高信号RSS）")
+        lines.append("### 隔夜突发事件/新闻扫描（近36h高信号RSS，已映射至下方走势概率）")
         if top_hl:
             for h in top_hl[:6]:
                 tag_s = "/".join(h.get("tags", [])) or h.get("bucket_cn", "")
@@ -524,23 +585,7 @@ def render_enhanced_summary(
         f"- **近端中枢边界**：`15m` [{z15.get('zd')} ~ {z15.get('zg')}] ({z15.get('price_pos')}) ｜ `5m` [{z5.get('zd')} ~ {z5.get('zg')}] ({z5.get('price_pos')})",
         f"- **结构导读**：{etf['resonance_summary']['summary_cn']}",
     ]
-
-    if gap_alert.get("triggered") and gap_alert.get("recalibrated_scenarios"):
-        rc = gap_alert["recalibrated_scenarios"]
-        lines += [
-            f"- **🔥 跳空修正版 If-Then（优先执行，原静态点位已因大幅跳空偏离）**：",
-            f"  - **{rc['A']['name']}**：{rc['A']['trigger_text']} → 目标 `{rc['A']['target1']}` / `{rc['A']['target2']}` ｜ **硬失效**：`{rc['A']['invalidation']}`",
-            f"  - **{rc['B']['name']}**：{rc['B']['trigger_text']} → 回补 `{rc['B']['target1']}` ｜ **硬失效**：`{rc['B']['invalidation']}`",
-            f"  - **突破/破位**：{rc['C_up']['text']} ｜ {rc['C_down']['text']}",
-            f"- **前收盘静态中枢参考（仅作缺口回补后参考）**：A低吸 `[{sc_etf['A']['trigger_low']}~{sc_etf['A']['trigger_high']}]`（失效 `{sc_etf['A']['invalidation']}`）｜ B高抛 `[{sc_etf['B']['trigger_low']}~{sc_etf['B']['trigger_high']}]`",
-        ]
-    else:
-        lines += [
-            f"- **A 低吸**：{sc_etf['A']['trigger_text']} → 目标 `{sc_etf['A']['target1']}` / `{sc_etf['A']['target2']}` ｜ **硬失效**：`{sc_etf['A']['invalidation']}`",
-            f"- **B 高抛**：{sc_etf['B']['trigger_text']} → 回补 `{sc_etf['B']['target1']}` ｜ **硬失效**：`{sc_etf['B']['invalidation']}`",
-            f"- **C 突破/破位**：向上 `{sc_etf['C_up']['trigger']}` → `{sc_etf['C_up']['target']}` ｜ 向下 `{sc_etf['C_down']['trigger']}` → `{sc_etf['C_down']['target']}`",
-        ]
-
+    lines += _render_prob_scenarios_block(etf)
     lines += [
         "- **交易纪律**：T+0 灵活滚动，严守硬失效止损红线，大幅跳空日开盘前15m严禁盲目接飞刀/追高。",
         f"- **配套文件**：`{primary_sym}_latest.html`（交互式大图）、`{primary_sym}_latest.json`、`{primary_sym}_latest.md`",
@@ -552,7 +597,6 @@ def render_enhanced_summary(
 
     for ex in extra_reps:
         ex_sym = ex["symbol"]
-        sc_ex = ex["if_then_plan"]["scenarios"]
         t_rule = ex["if_then_plan"].get("t_rule", "T+1（需底仓正T/反T）")
         sec_lbl = cn_nums[sec_num - 1] if sec_num <= len(cn_nums) else str(sec_num)
         sec_num += 1
@@ -569,9 +613,9 @@ def render_enhanced_summary(
         lines += [
             f"- **近端中枢边界**：{_short_term_zs_line(ex)} ｜ **5m信号**：{_latest_5m_bsp_str(ex)}",
             f"- **结构导读**：{ex['resonance_summary']['summary_cn']}",
-            f"- **A 低吸**：{sc_ex['A']['trigger_text']} → 目标 `{sc_ex['A']['target1']}` / `{sc_ex['A']['target2']}` ｜ **硬失效**：`{sc_ex['A']['invalidation']}`",
-            f"- **B 高抛**：{sc_ex['B']['trigger_text']} → 回补 `{sc_ex['B']['target1']}` ｜ **硬失效**：`{sc_ex['B']['invalidation']}`",
-            f"- **C 突破/破位**：向上 `{sc_ex['C_up']['trigger']}` → `{sc_ex['C_up']['target']}` ｜ 向下 `{sc_ex['C_down']['trigger']}` → `{sc_ex['C_down']['target']}`",
+        ]
+        lines += _render_prob_scenarios_block(ex)
+        lines += [
             f"- **交易纪律**：{t_rule}，严守硬失效止损红线，仅在关键边界+5m确认后执行波段/底仓做T。",
             f"- **配套文件**：`{ex_sym}_latest.html`（交互式大图）、`{ex_sym}_latest.json`、`{ex_sym}_latest.md`",
             "",
@@ -588,10 +632,11 @@ def render_enhanced_summary(
     ]
 
     evs = reports[-1].get("macro_events", {}).get("events", []) or reports[0].get("macro_events", {}).get("events", [])
-    lines.append("## 近期高影响预设事件窗口（UTC+8）")
+    lines.append("## 近期高影响预设事件日历状态（UTC+8，已融入上方概率与参数调整）")
     if evs:
         for e in evs[:8]:
-            lines.append(f"- **{e['time_cst']}** {e['short_label']}（{e['impact_tag']}）— {e['risk_action']}")
+            st_lbl = f"[{e.get('status_cn', '窗口')}] " if e.get("status_cn") else ""
+            lines.append(f"- **{e['time_cst']}** {st_lbl}{e['short_label']}（{e['impact_tag']}）— {e['risk_action']}")
     else:
         lines.append("- 窗口内暂无高影响 USD/CNY 预设事件。")
     lines += [
@@ -734,7 +779,16 @@ def main() -> int:
         if semi_rep["overnight_gap_alert"].get("triggered"):
             print(f"[scheduled_report] ALERT 159516: {semi_rep['overnight_gap_alert']['headline_cn']}")
 
-    # Render all fresh reports now that overnight alerts & US linkage are populated
+    # Evaluate event-driven scenario probabilities & active adjustments BEFORE rendering
+    for report in reports:
+        report["scenario_evaluation"] = evaluate_event_driven_plan(report, us_watch=us_watch_clean)
+        ev_p = report["scenario_evaluation"]
+        print(
+            f"[scheduled_report] PROBS {report['symbol']}: "
+            f"{ev_p['probabilities']} (top={ev_p['primary_scenario']}, bias={ev_p['score_breakdown']['net_bias']:+.1f})"
+        )
+
+    # Render all fresh reports now that overnight alerts, US linkage & event probabilities are populated
     for report in reports:
         clean_sym = report["symbol"]
         if clean_sym not in fresh_syms and clean_sym != primary_sym:
@@ -769,6 +823,11 @@ def main() -> int:
             r["symbol"]: r["overnight_gap_alert"]["headline_cn"]
             for r in reports
             if r.get("overnight_gap_alert", {}).get("triggered")
+        },
+        "scenario_probabilities": {
+            r["symbol"]: r["scenario_evaluation"]["probabilities"]
+            for r in reports
+            if r.get("scenario_evaluation")
         },
         "files": sorted([p.name for p in latest_dir.iterdir() if p.is_file() and p.name != "manifest.json"] + ["manifest.json"]),
     }

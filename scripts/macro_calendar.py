@@ -159,7 +159,20 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
                     continue
                 if dt_cst < now_cst - timedelta(hours=12) or dt_cst > end_cst:
                     continue
+                delta_h = (dt_cst - now_cst).total_seconds() / 3600.0
+                if delta_h < 0:
+                    ev_status = "released"
+                    ev_status_cn = "已落地"
+                elif delta_h <= 6.0:
+                    ev_status = "imminent"
+                    ev_status_cn = "即将公布(≤6h)"
+                else:
+                    ev_status = "upcoming"
+                    ev_status_cn = "未来窗口"
                 risk = classify_event_risk(title, country)
+                risk_action = risk["risk_action"]
+                if ev_status == "released":
+                    risk_action = "已落地：结合美盘与突发快讯核查鹰鸽/超预期方向，将其直接映射至今日跳空开盘与各场景概率权重"
                 events.append(
                     {
                         "time_cst": dt_cst.strftime("%Y-%m-%d %H:%M"),
@@ -167,13 +180,16 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
                         "weekday_cn": ["周一", "周二", "周三", "周四", "周五", "周六", "周日"][dt_cst.weekday()],
                         "country": country,
                         "impact": "High" if impact == "High" else "Medium-Catalyst",
+                        "status": ev_status,
+                        "status_cn": ev_status_cn,
+                        "hours_from_now": round(delta_h, 2),
                         "title": title,
                         "short_label": _short_label(title, country),
                         "forecast": str(item.get("forecast", "") or ""),
                         "previous": str(item.get("previous", "") or ""),
                         "impact_tag": risk["impact_tag"],
                         "gold_bias": risk["gold_bias"],
-                        "risk_action": risk["risk_action"],
+                        "risk_action": risk_action,
                         "source": "ForexFactory",
                     }
                 )
@@ -187,6 +203,9 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
         except ValueError:
             continue
         if now_cst - timedelta(hours=6) <= dt_cst <= end_cst:
+            delta_h = (dt_cst - now_cst).total_seconds() / 3600.0
+            ev_status = "released" if delta_h < 0 else ("imminent" if delta_h <= 6.0 else "upcoming")
+            ev_status_cn = "已落地" if ev_status == "released" else ("即将公布(≤6h)" if ev_status == "imminent" else "未来窗口")
             events.append(
                 {
                     "time_cst": time_str,
@@ -194,13 +213,16 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
                     "weekday_cn": ["周一", "周二", "周三", "周四", "周五", "周六", "周日"][dt_cst.weekday()],
                     "country": "CNY",
                     "impact": "High",
+                    "status": ev_status,
+                    "status_cn": ev_status_cn,
+                    "hours_from_now": round(delta_h, 2),
                     "title": title,
                     "short_label": short_label,
                     "forecast": "",
                     "previous": "",
                     "impact_tag": impact_tag,
                     "gold_bias": bias_desc,
-                    "risk_action": action,
+                    "risk_action": "已落地：对照荣枯线50.0及预期差调整A股科技与汇率权重" if ev_status == "released" else action,
                     "source": "NBS/Official",
                 }
             )
@@ -212,6 +234,7 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
         except ValueError:
             continue
         if now_cst.date() <= d_cst.date() <= end_cst.date():
+            is_today = d_cst.date() == now_cst.date()
             events.append(
                 {
                     "time_cst": f"{date_str} 全天",
@@ -219,6 +242,9 @@ def fetch_high_impact_events(days_ahead: int = 5, now_cst: datetime | None = Non
                     "weekday_cn": ["周一", "周二", "周三", "周四", "周五", "周六", "周日"][d_cst.weekday()],
                     "country": "CNY",
                     "impact": "High",
+                    "status": "holiday_today" if is_today else "holiday_window",
+                    "status_cn": "当日生效" if is_today else "假期窗口",
+                    "hours_from_now": round((d_cst.date() - now_cst.date()).days * 24.0, 1),
                     "title": label,
                     "short_label": label.split("·")[0].strip(),
                     "forecast": "",
