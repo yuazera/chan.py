@@ -614,18 +614,30 @@ def calibrate_scenarios_with_volatility(
                     if cands:
                         new_b_lo, src_lbl = cands[0]
                         upper_cands = [p for p, _ in cands if p > new_b_lo + mt]
-                        new_b_hi = upper_cands[0] if upper_cands else _round_p(new_b_lo + min_noise_stop, sym, anchor)
+                        max_band_w = max(min_noise_stop * 1.25, core_half_abs * 0.42)
+                        raw_b_hi = upper_cands[0] if upper_cands else (new_b_lo + min_noise_stop)
+                        new_b_hi = _round_p(min(raw_b_hi, new_b_lo + max_band_w), sym, anchor)
+                        if new_b_hi < new_b_lo + mt:
+                            new_b_hi = _round_p(new_b_lo + min_noise_stop * 0.7, sym, anchor)
                     else:
                         new_b_lo = _round_p(anchor + core_half_abs * 0.95, sym, anchor)
                         new_b_hi = _round_p(anchor + full_half_abs * 1.02, sym, anchor)
                         src_lbl = "1×日内波动上沿"
 
                 new_b_inv = _round_p(new_b_hi + min_noise_stop, sym, anchor)
-                # Ensure pullback target for B sits below new_b_lo (near anchor / 5m support)
-                new_b_t1 = _round_p(min(anchor, new_b_lo - core_half_abs * 0.55), sym, anchor)
+                # Ensure pullback target for B sits strictly below new_b_lo (near anchor / A support)
+                max_valid_b_t1 = _round_p(new_b_lo - max(min_noise_stop, core_half_abs * 0.45), sym, anchor)
                 orig_b_t1 = float(b_item.get("target1") or anchor)
-                if orig_b_t1 < new_b_lo - min_noise_stop:
+                if orig_b_t1 <= max_valid_b_t1:
                     new_b_t1 = _round_p(orig_b_t1, sym, anchor)
+                else:
+                    a_ref_hi = float((sc.get("A") or {}).get("trigger_high") or 0)
+                    cand_bt1 = min(anchor, max_valid_b_t1)
+                    if a_ref_hi > 0 and a_ref_hi <= max_valid_b_t1:
+                        cand_bt1 = max(a_ref_hi, min(anchor, new_b_lo - full_half_abs * 0.85))
+                        if cand_bt1 > max_valid_b_t1:
+                            cand_bt1 = a_ref_hi
+                    new_b_t1 = _round_p(cand_bt1, sym, anchor)
 
                 b_item["structural_ref_zone"] = [orig_b_lo, orig_b_hi]
                 b_item["trigger_low"] = new_b_lo
@@ -642,9 +654,13 @@ def calibrate_scenarios_with_volatility(
                 )
                 cal_notes.append(f"B压力带由[{orig_b_lo}~{orig_b_hi}]({b_ratio:.1f}×日波幅)校准至{src_lbl}[{new_b_lo}~{new_b_hi}]")
 
-                # Also bring A's target1 inside the 1-day volatility envelope if it was above new_b_lo
+                # Also bring A's target1 inside the 1-day volatility envelope if it was above new_b_lo (and stays safely above A trigger_high)
                 a_item = sc.get("A")
-                if a_item and float(a_item.get("target1") or 0) > new_b_lo + mt:
+                if (
+                    a_item
+                    and float(a_item.get("target1") or 0) > new_b_lo + mt
+                    and new_b_lo >= float(a_item.get("trigger_high") or 0) + max(min_noise_stop, mt * 2)
+                ):
                     old_t1 = float(a_item["target1"])
                     a_item["target1"] = new_b_lo
                     a_item["target2"] = old_t1
@@ -690,23 +706,74 @@ def calibrate_scenarios_with_volatility(
                     if cands:
                         new_a_hi, src_lbl = cands[0]
                         lower_cands = [p for p, _ in cands if p < new_a_hi - mt]
-                        new_a_lo = lower_cands[0] if lower_cands else _round_p(new_a_hi - min_noise_stop, sym, anchor)
+                        max_band_w = max(min_noise_stop * 1.25, core_half_abs * 0.42)
+                        raw_a_lo = lower_cands[0] if lower_cands else (new_a_hi - min_noise_stop)
+                        new_a_lo = _round_p(max(raw_a_lo, new_a_hi - max_band_w), sym, anchor)
+                        if new_a_lo > new_a_hi - mt:
+                            new_a_lo = _round_p(new_a_hi - min_noise_stop * 0.7, sym, anchor)
                     else:
                         new_a_hi = _round_p(anchor - core_half_abs * 0.95, sym, anchor)
                         new_a_lo = _round_p(anchor - full_half_abs * 1.05, sym, anchor)
                         src_lbl = "1×日内波动下沿"
 
                 new_a_inv = _round_p(new_a_lo - min_noise_stop, sym, anchor)
+                # Ensure rebound target for A sits strictly above new_a_hi (fixes inverted target1 when A moves above old 15m ZG)
+                min_valid_a_t1 = _round_p(new_a_hi + max(min_noise_stop, core_half_abs * 0.45), sym, anchor)
+                orig_a_t1 = float(a_item.get("target1") or anchor)
+                b_ref_lo = float((sc.get("B") or {}).get("trigger_low") or 0)
+                if orig_a_t1 >= min_valid_a_t1:
+                    new_a_t1 = _round_p(orig_a_t1, sym, anchor)
+                else:
+                    cand_at1 = max(anchor, min_valid_a_t1)
+                    if b_ref_lo >= min_valid_a_t1:
+                        cand_at1 = min(b_ref_lo, max(anchor, new_a_hi + full_half_abs * 0.85))
+                        if cand_at1 < min_valid_a_t1:
+                            cand_at1 = b_ref_lo
+                    new_a_t1 = _round_p(cand_at1, sym, anchor)
+
                 a_item["structural_ref_zone"] = [orig_a_lo, orig_a_hi]
                 a_item["trigger_low"] = new_a_lo
                 a_item["trigger_high"] = new_a_hi
-                a_item["trigger_text"] = f"回踩 [{new_a_lo} ~ {new_a_hi}]（{src_lbl}）出现5m底分型/绿柱缩短"
+                a_item["trigger_text"] = (
+                    f"回踩 [{new_a_lo} ~ {new_a_hi}]（{src_lbl}）出现5m底分型/绿柱缩短"
+                    f"（若15m放量阴线实体>{micro['atr_15m_14']}则放弃逆势接飞刀）"
+                )
+                a_item["target1"] = new_a_t1
                 a_item["invalidation"] = new_a_inv
                 a_item["invalidation_text"] = f"有效跌破 {new_a_inv} 止损退出（远端15m结构支撑参考 [{orig_a_lo}~{orig_a_hi}]）"
                 a_item["vol_calibration_cn"] = (
                     f"波动率日内校准：原15m结构支撑 [{orig_a_lo}~{orig_a_hi}] 距锚点 {a_ratio:.1f}×日波幅，已上移锚定至{src_lbl} [{new_a_lo}~{new_a_hi}]"
                 )
-                cal_notes.append(f"A支撑带由[{orig_a_lo}~{orig_a_hi}]校准至{src_lbl}[{new_a_lo}~{new_a_hi}]")
+                cal_notes.append(f"A支撑带由[{orig_a_lo}~{orig_a_hi}]({a_ratio:.1f}×日波幅)校准至{src_lbl}[{new_a_lo}~{new_a_hi}]")
+
+                # Symmetrically bring B's target1 inside the 1-day volatility envelope if it was far below new_a_hi
+                b_item2 = sc.get("B")
+                if (
+                    b_item2
+                    and float(b_item2.get("target1") or 0) < new_a_hi - mt
+                    and float(b_item2.get("trigger_low") or 0) >= new_a_hi + max(min_noise_stop, mt * 2)
+                ):
+                    old_bt1 = float(b_item2["target1"])
+                    b_item2["target1"] = new_a_hi
+                    b_item2["target2"] = old_bt1
+                    prev_bn = b_item2.get("vol_calibration_cn", "")
+                    bn = f"原第一目标 {old_bt1} 超出单日下行波幅，上移日内第一目标至 {new_a_hi}（{src_lbl}），{old_bt1} 保留为扩波/跨日第二目标"
+                    b_item2["vol_calibration_cn"] = f"{prev_bn}；{bn}" if prev_bn else f"波动率日内校准：{bn}"
+
+                # Symmetrically bring C_down breakdown trigger closer if it was > 1.5x daily reach below anchor
+                cdown = sc.get("C_down")
+                if cdown and (anchor - float(cdown["trigger"])) / full_half_abs > 1.50:
+                    old_cd = float(cdown["trigger"])
+                    new_cd_trig = new_a_lo
+                    new_cd_inv = new_a_hi
+                    new_cd_tgt = _round_p(max(old_cd, min(new_cd_trig - core_half_abs, orig_a_hi)), sym, anchor)
+                    cdown["structural_ref_trigger"] = old_cd
+                    cdown["trigger"] = new_cd_trig
+                    cdown["target"] = new_cd_tgt
+                    cdown["invalidation"] = new_cd_inv
+                    far_note = f"（远端结构 {old_cd}）" if abs(old_cd - new_cd_tgt) > mt else ""
+                    cdown["text"] = f"放量跌破 {new_cd_trig}（{src_lbl}下沿）后反抽不过 {new_cd_inv} → 顺势扩波下看 {new_cd_tgt}{far_note}"
+                    cdown["vol_calibration_cn"] = f"波动率日内校准：原破位线 {old_cd} 超出单日波幅，上移日内破位触发线至 {new_cd_trig}"
 
     # --- 2. Noise-Aware Stop-Loss Buffer Enforcement (prevents 5m noise wick-outs on high-vol symbols) ---
     a_item = sc.get("A")
@@ -736,6 +803,35 @@ def calibrate_scenarios_with_volatility(
             note = f"高抛失效位按 5m/15m ATR({min_noise_stop}) 由 {old_inv} 放宽至 {new_inv} 防毛刺"
             b_item["vol_calibration_cn"] = f"{prev_note}；{note}" if prev_note else note
             cal_notes.append(f"B失效 {old_inv}→{new_inv}(防5m毛刺)")
+
+    # --- 2.5 Universal Geometric Sanity Guard (prevents inverted target/entry levels in any regime) ---
+    min_tgt_gap = max(min_noise_stop, mt * 2)
+    a_chk = sc.get("A")
+    b_chk = sc.get("B")
+    if a_chk and a_chk.get("trigger_high") is not None:
+        a_hi = float(a_chk["trigger_high"])
+        a_t1 = float(a_chk.get("target1") or 0)
+        if a_t1 < a_hi + min_tgt_gap - 1e-9:
+            b_lo_ref = float(b_chk["trigger_low"]) if (b_chk and b_chk.get("trigger_low") is not None) else 0.0
+            safe_a_t1 = max(a_hi + max(min_tgt_gap, core_half_abs * 0.45), anchor)
+            if b_lo_ref >= a_hi + min_tgt_gap:
+                safe_a_t1 = min(b_lo_ref, safe_a_t1)
+            a_chk["target1"] = _round_p(safe_a_t1, sym, anchor)
+    if b_chk and b_chk.get("trigger_low") is not None:
+        b_lo = float(b_chk["trigger_low"])
+        b_t1 = float(b_chk.get("target1") or 0)
+        if b_t1 > b_lo - min_tgt_gap + 1e-9 or b_t1 <= 0:
+            a_hi_ref = float(a_chk["trigger_high"]) if (a_chk and a_chk.get("trigger_high") is not None) else 0.0
+            safe_b_t1 = min(b_lo - max(min_tgt_gap, core_half_abs * 0.45), anchor)
+            if 0 < a_hi_ref <= b_lo - min_tgt_gap:
+                safe_b_t1 = max(a_hi_ref, safe_b_t1)
+            b_chk["target1"] = _round_p(safe_b_t1, sym, anchor)
+    cup_chk = sc.get("C_up")
+    if cup_chk and float(cup_chk.get("target") or 0) <= float(cup_chk.get("trigger") or 0) + mt:
+        cup_chk["target"] = _round_p(float(cup_chk["trigger"]) + max(core_half_abs, min_tgt_gap), sym, anchor)
+    cdn_chk = sc.get("C_down")
+    if cdn_chk and float(cdn_chk.get("target") or 0) >= float(cdn_chk.get("trigger") or 0) - mt:
+        cdn_chk["target"] = _round_p(float(cdn_chk["trigger"]) - max(core_half_abs, min_tgt_gap), sym, anchor)
 
     # --- 3. Compute Analytical Reachability Audit for Every Scenario ---
     # Directional drift proxy from net_bias in [-15, +15] -> [-0.35*sigma, +0.35*sigma]
