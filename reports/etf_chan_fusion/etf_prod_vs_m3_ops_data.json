@@ -1,0 +1,1005 @@
+{
+  "generated_at_cst": "2027-01-02 01:35:24",
+  "end_date": "2026-12-31",
+  "trading_days": 1211,
+  "m3_w_chan": 0.06,
+  "refresh_audit": {
+    "refreshed_count": 75,
+    "total_count": 75,
+    "failed_codes": [],
+    "sources": {
+      "sina(sina_qfq_fund_mult)": 18,
+      "sina(sina_qfq_identity)": 57
+    },
+    "new_max_date": "2026-12-31",
+    "overlap_med_diff_pct": 0.0,
+    "overlap_max_diff_pct": 0.0,
+    "appended_rows_total": 3150,
+    "illiquid_lt_2000w": [
+      {
+        "code": "515920",
+        "name": "智能消费ETF博时",
+        "industry": "消费",
+        "avg_wan": 163.7
+      },
+      {
+        "code": "159778",
+        "name": "工业互联网ETF鹏华",
+        "industry": "传媒",
+        "avg_wan": 207.0
+      },
+      {
+        "code": "159872",
+        "name": "智能网联汽车ETF鹏华",
+        "industry": "能源",
+        "avg_wan": 249.2
+      },
+      {
+        "code": "159550",
+        "name": "互联网ETF东财",
+        "industry": "传媒",
+        "avg_wan": 270.8
+      },
+      {
+        "code": "516260",
+        "name": "物联网ETF华夏",
+        "industry": "传媒",
+        "avg_wan": 271.9
+      },
+      {
+        "code": "159886",
+        "name": "机械ETF富国",
+        "industry": "机械",
+        "avg_wan": 307.2
+      },
+      {
+        "code": "516800",
+        "name": "智能制造ETF华宝",
+        "industry": "机械",
+        "avg_wan": 592.2
+      },
+      {
+        "code": "512950",
+        "name": "央企改革ETF华夏",
+        "industry": "其他",
+        "avg_wan": 599.6
+      },
+      {
+        "code": "516750",
+        "name": "建材ETF富国",
+        "industry": "化工",
+        "avg_wan": 630.9
+      },
+      {
+        "code": "515110",
+        "name": "一带一路ETF易方达",
+        "industry": "其他",
+        "avg_wan": 683.6
+      },
+      {
+        "code": "159389",
+        "name": "数字经济ETF嘉实",
+        "industry": "传媒",
+        "avg_wan": 989.6
+      },
+      {
+        "code": "562910",
+        "name": "高端制造ETF易方达",
+        "industry": "机械",
+        "avg_wan": 1023.3
+      },
+      {
+        "code": "562600",
+        "name": "医疗器械ETF华夏",
+        "industry": "医药",
+        "avg_wan": 1507.7
+      },
+      {
+        "code": "159790",
+        "name": "碳中和ETF华夏",
+        "industry": "光伏",
+        "avg_wan": 1528.0
+      },
+      {
+        "code": "159635",
+        "name": "基建ETF华夏",
+        "industry": "基建",
+        "avg_wan": 1558.1
+      },
+      {
+        "code": "159666",
+        "name": "交通运输ETF华夏",
+        "industry": "交通",
+        "avg_wan": 1914.5
+      },
+      {
+        "code": "517180",
+        "name": "中国国企ETF南方",
+        "industry": "其他",
+        "avg_wan": 1963.2
+      }
+    ],
+    "illiquid_lt_1000w": [
+      {
+        "code": "515920",
+        "name": "智能消费ETF博时",
+        "industry": "消费",
+        "avg_wan": 163.7
+      },
+      {
+        "code": "159778",
+        "name": "工业互联网ETF鹏华",
+        "industry": "传媒",
+        "avg_wan": 207.0
+      },
+      {
+        "code": "159872",
+        "name": "智能网联汽车ETF鹏华",
+        "industry": "能源",
+        "avg_wan": 249.2
+      },
+      {
+        "code": "159550",
+        "name": "互联网ETF东财",
+        "industry": "传媒",
+        "avg_wan": 270.8
+      },
+      {
+        "code": "516260",
+        "name": "物联网ETF华夏",
+        "industry": "传媒",
+        "avg_wan": 271.9
+      },
+      {
+        "code": "159886",
+        "name": "机械ETF富国",
+        "industry": "机械",
+        "avg_wan": 307.2
+      },
+      {
+        "code": "516800",
+        "name": "智能制造ETF华宝",
+        "industry": "机械",
+        "avg_wan": 592.2
+      },
+      {
+        "code": "512950",
+        "name": "央企改革ETF华夏",
+        "industry": "其他",
+        "avg_wan": 599.6
+      },
+      {
+        "code": "516750",
+        "name": "建材ETF富国",
+        "industry": "化工",
+        "avg_wan": 630.9
+      },
+      {
+        "code": "515110",
+        "name": "一带一路ETF易方达",
+        "industry": "其他",
+        "avg_wan": 683.6
+      },
+      {
+        "code": "159389",
+        "name": "数字经济ETF嘉实",
+        "industry": "传媒",
+        "avg_wan": 989.6
+      }
+    ]
+  },
+  "gate0": {
+    "b1_close_oct29": 335.34,
+    "diff_pp": 0.0
+  },
+  "metrics_full": {
+    "B1_Close": {
+      "total_return_pct": 325.35,
+      "cagr_pct": 35.16,
+      "max_drawdown_pct": -18.11,
+      "ann_vol_pct": 20.92,
+      "sharpe": 1.544,
+      "calmar": 17.96,
+      "total_cost_pct": 30.06,
+      "ann_turnover_x": 26.8,
+      "yearly_returns_pct": {
+        "2022": 16.48,
+        "2023": 10.51,
+        "2024": 12.3,
+        "2025": 60.64,
+        "2026": 83.17
+      }
+    },
+    "M3_Close": {
+      "total_return_pct": 327.34,
+      "cagr_pct": 35.29,
+      "max_drawdown_pct": -15.46,
+      "ann_vol_pct": 21.24,
+      "sharpe": 1.529,
+      "calmar": 21.17,
+      "total_cost_pct": 30.78,
+      "ann_turnover_x": 27.0,
+      "yearly_returns_pct": {
+        "2022": 11.18,
+        "2023": 7.3,
+        "2024": 20.05,
+        "2025": 73.86,
+        "2026": 71.63
+      }
+    },
+    "B1_Open": {
+      "total_return_pct": 269.71,
+      "cagr_pct": 31.27,
+      "max_drawdown_pct": -20.46,
+      "ann_vol_pct": 20.93,
+      "sharpe": 1.405,
+      "calmar": 13.19,
+      "total_cost_pct": 28.35,
+      "ann_turnover_x": 26.9,
+      "yearly_returns_pct": {
+        "2022": 12.31,
+        "2023": 7.98,
+        "2024": 16.38,
+        "2025": 38.39,
+        "2026": 89.27
+      }
+    },
+    "M3_Open": {
+      "total_return_pct": 334.0,
+      "cagr_pct": 35.72,
+      "max_drawdown_pct": -13.81,
+      "ann_vol_pct": 20.85,
+      "sharpe": 1.569,
+      "calmar": 24.18,
+      "total_cost_pct": 31.86,
+      "ann_turnover_x": 27.1,
+      "yearly_returns_pct": {
+        "2022": 12.4,
+        "2023": 6.05,
+        "2024": 24.05,
+        "2025": 57.09,
+        "2026": 86.84
+      }
+    }
+  },
+  "metrics_blind_oos": {
+    "B1_Close": {
+      "total_return_pct": -0.93,
+      "cagr_pct": -5.48,
+      "max_drawdown_pct": -2.74,
+      "ann_vol_pct": 12.74,
+      "sharpe": -0.38,
+      "calmar": -0.34,
+      "total_cost_pct": 0.0,
+      "ann_turnover_x": 0.0,
+      "yearly_returns_pct": {
+        "2026": -0.93
+      }
+    },
+    "M3_Close": {
+      "total_return_pct": -2.86,
+      "cagr_pct": -15.97,
+      "max_drawdown_pct": -2.91,
+      "ann_vol_pct": 12.83,
+      "sharpe": -1.294,
+      "calmar": -0.98,
+      "total_cost_pct": 0.0,
+      "ann_turnover_x": 0.0,
+      "yearly_returns_pct": {
+        "2026": -2.86
+      }
+    },
+    "B1_Open": {
+      "total_return_pct": -1.82,
+      "cagr_pct": -10.46,
+      "max_drawdown_pct": -3.28,
+      "ann_vol_pct": 12.35,
+      "sharpe": -0.835,
+      "calmar": -0.56,
+      "total_cost_pct": 0.0,
+      "ann_turnover_x": 0.0,
+      "yearly_returns_pct": {
+        "2026": -1.82
+      }
+    },
+    "M3_Open": {
+      "total_return_pct": -4.92,
+      "cagr_pct": -26.13,
+      "max_drawdown_pct": -4.74,
+      "ann_vol_pct": 13.56,
+      "sharpe": -2.165,
+      "calmar": -1.04,
+      "total_cost_pct": 0.0,
+      "ann_turnover_x": 0.0,
+      "yearly_returns_pct": {
+        "2026": -4.92
+      }
+    }
+  },
+  "metrics_since_june": {
+    "B1_Close": {
+      "total_return_pct": 9.72,
+      "cagr_pct": 17.23,
+      "max_drawdown_pct": -8.12,
+      "ann_vol_pct": 19.81,
+      "sharpe": 0.901,
+      "calmar": 1.2,
+      "total_cost_pct": 0.0,
+      "ann_turnover_x": 0.0,
+      "yearly_returns_pct": {
+        "2026": 9.72
+      }
+    },
+    "M3_Close": {
+      "total_return_pct": 7.63,
+      "cagr_pct": 13.44,
+      "max_drawdown_pct": -7.68,
+      "ann_vol_pct": 19.98,
+      "sharpe": 0.73,
+      "calmar": 0.99,
+      "total_cost_pct": 0.0,
+      "ann_turnover_x": 0.0,
+      "yearly_returns_pct": {
+        "2026": 7.63
+      }
+    },
+    "B1_Open": {
+      "total_return_pct": 14.31,
+      "cagr_pct": 25.77,
+      "max_drawdown_pct": -9.47,
+      "ann_vol_pct": 19.65,
+      "sharpe": 1.264,
+      "calmar": 1.51,
+      "total_cost_pct": 0.0,
+      "ann_turnover_x": 0.0,
+      "yearly_returns_pct": {
+        "2026": 14.31
+      }
+    },
+    "M3_Open": {
+      "total_return_pct": 13.96,
+      "cagr_pct": 25.1,
+      "max_drawdown_pct": -7.56,
+      "ann_vol_pct": 19.92,
+      "sharpe": 1.223,
+      "calmar": 1.85,
+      "total_cost_pct": 0.0,
+      "ann_turnover_x": 0.0,
+      "yearly_returns_pct": {
+        "2026": 13.96
+      }
+    }
+  },
+  "metrics_mid": {
+    "B1_Mid": {
+      "total_return_pct": 188.05,
+      "cagr_pct": 24.63,
+      "max_drawdown_pct": -22.7,
+      "ann_vol_pct": 20.06,
+      "sharpe": 1.198,
+      "calmar": 8.28,
+      "total_cost_pct": 24.66,
+      "ann_turnover_x": 26.9,
+      "yearly_returns_pct": {
+        "2022": 10.85,
+        "2023": 4.2,
+        "2024": 4.98,
+        "2025": 36.19,
+        "2026": 74.41
+      }
+    },
+    "M3_Mid": {
+      "total_return_pct": 258.46,
+      "cagr_pct": 30.43,
+      "max_drawdown_pct": -14.07,
+      "ann_vol_pct": 19.95,
+      "sharpe": 1.432,
+      "calmar": 18.37,
+      "total_cost_pct": 28.56,
+      "ann_turnover_x": 27.1,
+      "yearly_returns_pct": {
+        "2022": 10.45,
+        "2023": 4.06,
+        "2024": 13.11,
+        "2025": 58.37,
+        "2026": 74.1
+      }
+    }
+  },
+  "purified_pool": {
+    "excluded_count": 17,
+    "excluded_codes": [
+      "159389",
+      "159550",
+      "159635",
+      "159666",
+      "159778",
+      "159790",
+      "159872",
+      "159886",
+      "512950",
+      "515110",
+      "515920",
+      "516260",
+      "516750",
+      "516800",
+      "517180",
+      "562600",
+      "562910"
+    ],
+    "close": {
+      "B1": {
+        "total_return_pct": 294.64,
+        "cagr_pct": 33.07,
+        "max_drawdown_pct": -14.93,
+        "ann_vol_pct": 20.53,
+        "sharpe": 1.494,
+        "calmar": 19.73,
+        "total_cost_pct": 0.0,
+        "ann_turnover_x": 0.0,
+        "yearly_returns_pct": {
+          "2022": 7.72,
+          "2023": 10.06,
+          "2024": 9.59,
+          "2025": 70.12,
+          "2026": 78.54
+        }
+      },
+      "M3": {
+        "total_return_pct": 267.97,
+        "cagr_pct": 31.14,
+        "max_drawdown_pct": -19.54,
+        "ann_vol_pct": 20.6,
+        "sharpe": 1.419,
+        "calmar": 13.71,
+        "total_cost_pct": 0.0,
+        "ann_turnover_x": 0.0,
+        "yearly_returns_pct": {
+          "2022": 5.34,
+          "2023": 2.44,
+          "2024": 5.99,
+          "2025": 82.31,
+          "2026": 76.46
+        }
+      }
+    },
+    "next_open": {
+      "B1": {
+        "total_return_pct": 212.51,
+        "cagr_pct": 26.76,
+        "max_drawdown_pct": -16.9,
+        "ann_vol_pct": 20.08,
+        "sharpe": 1.281,
+        "calmar": 12.58,
+        "total_cost_pct": 0.0,
+        "ann_turnover_x": 0.0,
+        "yearly_returns_pct": {
+          "2022": 7.66,
+          "2023": 7.78,
+          "2024": 8.64,
+          "2025": 42.5,
+          "2026": 73.97
+        }
+      },
+      "M3": {
+        "total_return_pct": 230.87,
+        "cagr_pct": 28.27,
+        "max_drawdown_pct": -20.56,
+        "ann_vol_pct": 20.07,
+        "sharpe": 1.341,
+        "calmar": 11.23,
+        "total_cost_pct": 0.0,
+        "ann_turnover_x": 0.0,
+        "yearly_returns_pct": {
+          "2022": 7.72,
+          "2023": 0.26,
+          "2024": 7.42,
+          "2025": 60.13,
+          "2026": 78.12
+        }
+      }
+    }
+  },
+  "ops_stats": {
+    "B1": {
+      "trading_days": 1211,
+      "active_trade_days": 324,
+      "active_days_per_year": 67.4,
+      "active_days_per_month": 5.62,
+      "regular_weekly_trade_days": 202,
+      "total_weekly_days": 255,
+      "cash_recover_days": 7,
+      "midweek_stop_days": 105,
+      "other_non_due_days": 9,
+      "total_stop_exits": 159,
+      "buy_orders": 395,
+      "sell_orders": 395,
+      "orders_per_week": 3.26,
+      "weekly_churn_hist": {
+        "0": 26,
+        "1": 72,
+        "2": 72,
+        "3": 56
+      },
+      "hold_days_mean": 6.8,
+      "hold_days_median": 5.0,
+      "hold_days_p25": 4.0,
+      "hold_days_p75": 9.0,
+      "pct_hold_le5": 64.3,
+      "pct_hold_6_15": 28.1,
+      "pct_hold_gt15": 7.6,
+      "ann_turnover_x": 26.9,
+      "total_cost_pct": 30.06,
+      "final_ret_pct": 325.35
+    },
+    "M3": {
+      "trading_days": 1211,
+      "active_trade_days": 338,
+      "active_days_per_year": 70.3,
+      "active_days_per_month": 5.86,
+      "regular_weekly_trade_days": 209,
+      "total_weekly_days": 255,
+      "cash_recover_days": 7,
+      "midweek_stop_days": 112,
+      "other_non_due_days": 9,
+      "total_stop_exits": 169,
+      "buy_orders": 398,
+      "sell_orders": 398,
+      "orders_per_week": 3.29,
+      "weekly_churn_hist": {
+        "0": 21,
+        "1": 77,
+        "2": 74,
+        "3": 54
+      },
+      "hold_days_mean": 6.7,
+      "hold_days_median": 5.0,
+      "hold_days_p25": 4.0,
+      "hold_days_p75": 9.0,
+      "pct_hold_le5": 65.8,
+      "pct_hold_6_15": 26.6,
+      "pct_hold_gt15": 7.5,
+      "ann_turnover_x": 27.1,
+      "total_cost_pct": 30.78,
+      "final_ret_pct": 327.34
+    }
+  },
+  "since_june_diff": {
+    "june_total_rebs": 31,
+    "june_diff_rebs": 16,
+    "june_b1_active_days": 44,
+    "june_m3_active_days": 47,
+    "diff_rows": [
+      {
+        "date": "2026-08-14",
+        "state_mode": "transition/prod",
+        "event": "周调仓",
+        "b1_holdings": "159859(生物医药天), 159928(消费汇添富), 515170(食品饮料华)",
+        "m3_holdings": "159859(生物医药天), 159929(医药汇添富), 515170(食品饮料华)",
+        "b1_only": "159928(消费汇添富)[cs=-0.35,below_ZD,5d=-2.1%]",
+        "m3_only": "159929(医药汇添富)[cs=+0.85,above_ZG,5d=-1.4%]",
+        "swapped_in_codes": [
+          "159929"
+        ],
+        "swapped_out_codes": [
+          "159928"
+        ]
+      },
+      {
+        "date": "2026-08-21",
+        "state_mode": "bull/prod",
+        "event": "周调仓",
+        "b1_holdings": "159562(黄金股华夏), 159934(黄金易方达), 512400(有色金属南)",
+        "m3_holdings": "159934(黄金易方达), 512400(有色金属南), 561360(石油国泰)",
+        "b1_only": "159562(黄金股华夏)[cs=-0.05,below_ZD,5d=+0.7%]",
+        "m3_only": "561360(石油国泰)[cs=+0.85,above_ZG,5d=+0.4%]",
+        "swapped_in_codes": [
+          "561360"
+        ],
+        "swapped_out_codes": [
+          "159562"
+        ]
+      },
+      {
+        "date": "2026-08-28",
+        "state_mode": "bull/prod",
+        "event": "周调仓",
+        "b1_holdings": "159562(黄金股华夏), 159934(黄金易方达), 588850(科创机械嘉)",
+        "m3_holdings": "159562(黄金股华夏), 159934(黄金易方达), 512400(有色金属南)",
+        "b1_only": "588850(科创机械嘉)[cs=-0.10,none,5d=-5.2%]",
+        "m3_only": "512400(有色金属南)[cs=+0.85,above_ZG,5d=-4.9%]",
+        "swapped_in_codes": [
+          "512400"
+        ],
+        "swapped_out_codes": [
+          "588850"
+        ]
+      },
+      {
+        "date": "2026-08-31",
+        "state_mode": "bull/prod",
+        "event": "盘中止损(B1:3/M3:2)",
+        "b1_holdings": "空仓",
+        "m3_holdings": "512400(有色金属南)",
+        "b1_only": "—",
+        "m3_only": "512400(有色金属南)[cs=+0.85,above_ZG,5d=-4.1%]",
+        "swapped_in_codes": [
+          "512400"
+        ],
+        "swapped_out_codes": []
+      },
+      {
+        "date": "2026-09-02",
+        "state_mode": "bull/prod",
+        "event": "盘中止损(B1:0/M3:1)",
+        "b1_holdings": "空仓",
+        "m3_holdings": "空仓",
+        "b1_only": "—",
+        "m3_only": "—",
+        "swapped_in_codes": [],
+        "swapped_out_codes": []
+      },
+      {
+        "date": "2026-09-11",
+        "state_mode": "transition/prod",
+        "event": "周调仓",
+        "b1_holdings": "159985(豆粕华夏), 516310(银行易方达), 516810(农业华夏)",
+        "m3_holdings": "159985(豆粕华夏), 516310(银行易方达), 561360(石油国泰)",
+        "b1_only": "516810(农业华夏)[cs=-0.05,below_ZD,5d=-2.3%]",
+        "m3_only": "561360(石油国泰)[cs=+0.85,above_ZG,5d=-0.6%]",
+        "swapped_in_codes": [
+          "561360"
+        ],
+        "swapped_out_codes": [
+          "516810"
+        ]
+      },
+      {
+        "date": "2026-09-18",
+        "state_mode": "transition/prod",
+        "event": "周调仓",
+        "b1_holdings": "159985(豆粕华夏), 516310(银行易方达), 516810(农业华夏)",
+        "m3_holdings": "159985(豆粕华夏), 516310(银行易方达), 561360(石油国泰)",
+        "b1_only": "516810(农业华夏)[cs=-0.35,below_ZD,5d=-2.8%]",
+        "m3_only": "561360(石油国泰)[cs=+0.55,above_ZG,5d=-1.0%]",
+        "swapped_in_codes": [
+          "561360"
+        ],
+        "swapped_out_codes": [
+          "516810"
+        ]
+      },
+      {
+        "date": "2026-09-24",
+        "state_mode": "bull/prod",
+        "event": "周调仓",
+        "b1_holdings": "159981(能源化工建), 515880(通信国泰), 560710(船舶富国)",
+        "m3_holdings": "159981(能源化工建), 159985(豆粕华夏), 560710(船舶富国)",
+        "b1_only": "515880(通信国泰)[cs=+0.35,above_ZG,5d=-12.8%]",
+        "m3_only": "159985(豆粕华夏)[cs=+0.85,above_ZG,5d=-0.7%]",
+        "swapped_in_codes": [
+          "159985"
+        ],
+        "swapped_out_codes": [
+          "515880"
+        ]
+      },
+      {
+        "date": "2026-09-29",
+        "state_mode": "bull/prod",
+        "event": "盘中止损(B1:1/M3:1)",
+        "b1_holdings": "159981(能源化工建), 560710(船舶富国)",
+        "m3_holdings": "159981(能源化工建), 560710(船舶富国)",
+        "b1_only": "—",
+        "m3_only": "—",
+        "swapped_in_codes": [],
+        "swapped_out_codes": []
+      },
+      {
+        "date": "2026-09-30",
+        "state_mode": "bull/prod",
+        "event": "周调仓",
+        "b1_holdings": "159981(能源化工建), 515060(房地产华夏), 560710(船舶富国)",
+        "m3_holdings": "159981(能源化工建), 516310(银行易方达), 560710(船舶富国)",
+        "b1_only": "515060(房地产华夏)[cs=-0.25,below_ZD,5d=-6.2%]",
+        "m3_only": "516310(银行易方达)[cs=+0.35,above_ZG,5d=+2.0%]",
+        "swapped_in_codes": [
+          "516310"
+        ],
+        "swapped_out_codes": [
+          "515060"
+        ]
+      },
+      {
+        "date": "2026-10-08",
+        "state_mode": "bull/prod",
+        "event": "盘中止损(B1:1/M3:1)",
+        "b1_holdings": "515060(房地产华夏), 560710(船舶富国)",
+        "m3_holdings": "516310(银行易方达), 560710(船舶富国)",
+        "b1_only": "515060(房地产华夏)[cs=-0.25,below_ZD,5d=-8.5%]",
+        "m3_only": "516310(银行易方达)[cs=+0.65,above_ZG,5d=+0.2%]",
+        "swapped_in_codes": [
+          "516310"
+        ],
+        "swapped_out_codes": [
+          "515060"
+        ]
+      },
+      {
+        "date": "2026-10-09",
+        "state_mode": "bull/prod",
+        "event": "周调仓",
+        "b1_holdings": "515060(房地产华夏), 560710(船舶富国)",
+        "m3_holdings": "516310(银行易方达), 560710(船舶富国)",
+        "b1_only": "515060(房地产华夏)[cs=-0.25,below_ZD,5d=-6.1%]",
+        "m3_only": "516310(银行易方达)[cs=+0.65,above_ZG,5d=+1.5%]",
+        "swapped_in_codes": [
+          "516310"
+        ],
+        "swapped_out_codes": [
+          "515060"
+        ]
+      },
+      {
+        "date": "2026-10-13",
+        "state_mode": "bull/prod",
+        "event": "盘中止损(B1:2/M3:1)",
+        "b1_holdings": "空仓",
+        "m3_holdings": "516310(银行易方达)",
+        "b1_only": "—",
+        "m3_only": "516310(银行易方达)[cs=+0.65,above_ZG,5d=+0.3%]",
+        "swapped_in_codes": [
+          "516310"
+        ],
+        "swapped_out_codes": []
+      },
+      {
+        "date": "2026-10-16",
+        "state_mode": "bull/prod",
+        "event": "周调仓",
+        "b1_holdings": "517180(中国国企南), 560080(中药汇添富)",
+        "m3_holdings": "516310(银行易方达), 517180(中国国企南)",
+        "b1_only": "560080(中药汇添富)[cs=-0.05,below_ZD,5d=-0.6%]",
+        "m3_only": "516310(银行易方达)[cs=+0.65,above_ZG,5d=-1.7%]",
+        "swapped_in_codes": [
+          "516310"
+        ],
+        "swapped_out_codes": [
+          "560080"
+        ]
+      },
+      {
+        "date": "2026-10-23",
+        "state_mode": "transition/prod",
+        "event": "周调仓",
+        "b1_holdings": "159981(能源化工建), 516310(银行易方达), 517180(中国国企南)",
+        "m3_holdings": "516310(银行易方达), 517180(中国国企南), 562600(医疗器械华)",
+        "b1_only": "159981(能源化工建)[cs=+0.05,above_ZG,5d=+4.9%]",
+        "m3_only": "562600(医疗器械华)[cs=+0.35,above_ZG,5d=-1.3%]",
+        "swapped_in_codes": [
+          "562600"
+        ],
+        "swapped_out_codes": [
+          "159981"
+        ]
+      },
+      {
+        "date": "2026-10-30",
+        "state_mode": "bear/prod",
+        "event": "周调仓",
+        "b1_holdings": "159980(有色大成), 516310(银行易方达), 517180(中国国企南)",
+        "m3_holdings": "159981(能源化工建), 516310(银行易方达), 517180(中国国企南)",
+        "b1_only": "159980(有色大成)[cs=-0.40,inside,5d=-2.9%]",
+        "m3_only": "159981(能源化工建)[cs=+0.65,above_ZG,5d=-7.1%]",
+        "swapped_in_codes": [
+          "159981"
+        ],
+        "swapped_out_codes": [
+          "159980"
+        ]
+      },
+      {
+        "date": "2026-11-05",
+        "state_mode": "bear/prod",
+        "event": "盘中止损(B1:0/M3:1)",
+        "b1_holdings": "159980(有色大成), 516310(银行易方达), 517180(中国国企南)",
+        "m3_holdings": "516310(银行易方达), 517180(中国国企南)",
+        "b1_only": "159980(有色大成)[cs=-0.40,inside,5d=-2.2%]",
+        "m3_only": "—",
+        "swapped_in_codes": [],
+        "swapped_out_codes": [
+          "159980"
+        ]
+      },
+      {
+        "date": "2026-11-06",
+        "state_mode": "transition/prod",
+        "event": "周调仓",
+        "b1_holdings": "515170(食品饮料华), 517180(中国国企南), 560080(中药汇添富)",
+        "m3_holdings": "159928(消费汇添富), 515170(食品饮料华), 517180(中国国企南)",
+        "b1_only": "560080(中药汇添富)[cs=+0.20,inside,5d=-2.8%]",
+        "m3_only": "159928(消费汇添富)[cs=+0.85,above_ZG,5d=-0.8%]",
+        "swapped_in_codes": [
+          "159928"
+        ],
+        "swapped_out_codes": [
+          "560080"
+        ]
+      },
+      {
+        "date": "2026-11-11",
+        "state_mode": "transition/prod",
+        "event": "盘中止损(B1:1/M3:1)",
+        "b1_holdings": "515170(食品饮料华), 560080(中药汇添富)",
+        "m3_holdings": "159928(消费汇添富), 515170(食品饮料华)",
+        "b1_only": "560080(中药汇添富)[cs=-0.25,below_ZD,5d=+0.3%]",
+        "m3_only": "159928(消费汇添富)[cs=+0.40,inside,5d=+3.1%]",
+        "swapped_in_codes": [
+          "159928"
+        ],
+        "swapped_out_codes": [
+          "560080"
+        ]
+      },
+      {
+        "date": "2026-11-20",
+        "state_mode": "transition/prod",
+        "event": "周调仓",
+        "b1_holdings": "159996(家电国泰), 515170(食品饮料华), 516310(银行易方达)",
+        "m3_holdings": "159928(消费汇添富), 515170(食品饮料华), 516310(银行易方达)",
+        "b1_only": "159996(家电国泰)[cs=-0.05,below_ZD,5d=+2.3%]",
+        "m3_only": "159928(消费汇添富)[cs=+0.65,above_ZG,5d=-1.3%]",
+        "swapped_in_codes": [
+          "159928"
+        ],
+        "swapped_out_codes": [
+          "159996"
+        ]
+      },
+      {
+        "date": "2026-12-04",
+        "state_mode": "bull/prod",
+        "event": "周调仓",
+        "b1_holdings": "159516(半导体设备), 159801(芯片广发), 588200(科创芯片嘉)",
+        "m3_holdings": "159516(半导体设备), 159801(芯片广发), 159985(豆粕华夏)",
+        "b1_only": "588200(科创芯片嘉)[cs=-0.35,below_ZD,5d=-1.3%]",
+        "m3_only": "159985(豆粕华夏)[cs=+0.35,above_ZG,5d=+0.2%]",
+        "swapped_in_codes": [
+          "159985"
+        ],
+        "swapped_out_codes": [
+          "588200"
+        ]
+      },
+      {
+        "date": "2026-12-08",
+        "state_mode": "bull/prod",
+        "event": "盘中止损(B1:3/M3:2)",
+        "b1_holdings": "空仓",
+        "m3_holdings": "159985(豆粕华夏)",
+        "b1_only": "—",
+        "m3_only": "159985(豆粕华夏)[cs=+0.35,above_ZG,5d=-5.3%]",
+        "swapped_in_codes": [
+          "159985"
+        ],
+        "swapped_out_codes": []
+      },
+      {
+        "date": "2026-12-11",
+        "state_mode": "bull/prod",
+        "event": "周调仓",
+        "b1_holdings": "515170(食品饮料华)",
+        "m3_holdings": "159928(消费汇添富), 515170(食品饮料华)",
+        "b1_only": "—",
+        "m3_only": "159928(消费汇添富)[cs=+0.85,above_ZG,5d=-2.4%]",
+        "swapped_in_codes": [
+          "159928"
+        ],
+        "swapped_out_codes": []
+      },
+      {
+        "date": "2026-12-18",
+        "state_mode": "bull/prod",
+        "event": "周调仓",
+        "b1_holdings": "588850(科创机械嘉)",
+        "m3_holdings": "159530(机器人易方), 588200(科创芯片嘉)",
+        "b1_only": "588850(科创机械嘉)[cs=-0.65,below_ZD,5d=-4.7%]",
+        "m3_only": "159530(机器人易方)[cs=+0.20,inside,5d=+4.3%], 588200(科创芯片嘉)[cs=-0.05,below_ZD,5d=-10.0%]",
+        "swapped_in_codes": [
+          "159530",
+          "588200"
+        ],
+        "swapped_out_codes": [
+          "588850"
+        ]
+      },
+      {
+        "date": "2026-12-22",
+        "state_mode": "bull/prod",
+        "event": "盘中止损(B1:0/M3:1)",
+        "b1_holdings": "588850(科创机械嘉)",
+        "m3_holdings": "159530(机器人易方)",
+        "b1_only": "588850(科创机械嘉)[cs=-0.65,below_ZD,5d=-1.4%]",
+        "m3_only": "159530(机器人易方)[cs=+0.65,above_ZG,5d=-2.0%]",
+        "swapped_in_codes": [
+          "159530"
+        ],
+        "swapped_out_codes": [
+          "588850"
+        ]
+      },
+      {
+        "date": "2026-12-23",
+        "state_mode": "bull/prod",
+        "event": "盘中止损(B1:1/M3:0)",
+        "b1_holdings": "空仓",
+        "m3_holdings": "159530(机器人易方)",
+        "b1_only": "—",
+        "m3_only": "159530(机器人易方)[cs=+0.20,inside,5d=-2.8%]",
+        "swapped_in_codes": [
+          "159530"
+        ],
+        "swapped_out_codes": []
+      },
+      {
+        "date": "2026-12-24",
+        "state_mode": "bull/prod",
+        "event": "盘中止损(B1:0/M3:1)",
+        "b1_holdings": "空仓",
+        "m3_holdings": "空仓",
+        "b1_only": "—",
+        "m3_only": "—",
+        "swapped_in_codes": [],
+        "swapped_out_codes": []
+      }
+    ],
+    "monthly_close": [
+      {
+        "month": "2026-06",
+        "b1_close_pct": 3.8,
+        "m3_close_pct": 3.8,
+        "diff_pp": -0.0
+      },
+      {
+        "month": "2026-07",
+        "b1_close_pct": 8.6,
+        "m3_close_pct": 8.6,
+        "diff_pp": 0.0
+      },
+      {
+        "month": "2026-08",
+        "b1_close_pct": -2.04,
+        "m3_close_pct": -2.97,
+        "diff_pp": -0.93
+      },
+      {
+        "month": "2026-09",
+        "b1_close_pct": -1.45,
+        "m3_close_pct": 1.62,
+        "diff_pp": 3.07
+      },
+      {
+        "month": "2026-10",
+        "b1_close_pct": 2.85,
+        "m3_close_pct": 1.65,
+        "diff_pp": -1.21
+      },
+      {
+        "month": "2026-11",
+        "b1_close_pct": -2.33,
+        "m3_close_pct": -5.17,
+        "diff_pp": -2.85
+      },
+      {
+        "month": "2026-12",
+        "b1_close_pct": 0.36,
+        "m3_close_pct": 0.47,
+        "diff_pp": 0.11
+      }
+    ]
+  },
+  "charts": [
+    "reports/etf_chan_fusion/charts/etf_prod_vs_m3_full.png",
+    "reports/etf_chan_fusion/charts/etf_prod_vs_m3_202606_12.png"
+  ]
+}
