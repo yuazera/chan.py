@@ -416,7 +416,7 @@ def compute_volatility_profile(
     if expected_intraday_range_pct >= 3.2:
         vol_size_note_cn = f"高波品种（预期日波幅 {expected_intraday_range_pct:.2f}% ≈ 黄金ETF的3倍+），单笔仓位建议按常规 {int(vol_size_mult*100)}% 折算，止损须 ≥{min_noise_stop_abs}（{min_noise_stop_pct:.2f}%）防5m毛刺"
     elif expected_intraday_range_pct <= 1.15:
-        vol_size_note_cn = f"低波收敛（预期日波幅仅 {expected_intraday_range_pct:.2f}%），日内利润空间紧凑，做T目标须落在核心波幅带内、切忌幻想多日远端目标"
+        vol_size_note_cn = f"绝对波幅偏窄（预期日波幅 {expected_intraday_range_pct:.2f}%），日内利润空间紧凑，做T目标须落在核心波幅带内、切忌幻想多日远端目标"
     else:
         vol_size_note_cn = f"中等波动（预期日波幅 {expected_intraday_range_pct:.2f}%），按标准仓位节奏执行，防毛刺止损下限 {min_noise_stop_abs}（{min_noise_stop_pct:.2f}%）"
 

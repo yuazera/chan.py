@@ -1205,7 +1205,7 @@ def render_markdown_brief(report: Dict[str, Any]) -> str:
             lines += [
                 f"- **🧭 当日怎么走（演绎形态）**：**{ip.get('archetype_cn', '')}**",
                 f"  - *分时段节奏*：{ip.get('expected_sequence_cn', '')}",
-                f"  - *变盘扩波临界*：{ip.get('regime_shift_trigger_cn', '')}",
+                f"  - *{ip.get('regime_shift_trigger_cn', '')}*",
             ]
     if ev_plan:
         sb = ev_plan.get("score_breakdown", {})
