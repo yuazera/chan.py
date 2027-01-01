@@ -1,0 +1,52 @@
+name: M3 Chan Score Validation (Text Only)
+
+on:
+  push:
+    branches:
+      - 'feat/**'
+    paths:
+      - 'scripts/m3_chan_validation.py'
+      - '.github/workflows/m3-chan-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  m3-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install --no-input numpy pandas pywavelets
+
+      - name: Run M3 chan_score deep validation
+        run: |
+          python3 scripts/m3_chan_validation.py \
+            --snapshot data/etf_main_snapshot.tar.gz \
+            --out reports/etf_chan_fusion \
+            --trials 200
+
+      - name: Commit validation report to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/etf_chan_fusion/m3_chan_validation_report.md reports/etf_chan_fusion/m3_chan_validation.json
+          if git diff --cached --quiet; then
+            echo "No changes in M3 validation outputs"
+          else
+            git commit -m "chore(m3-validation): update M3 chan_score validation report [skip ci]"
+            git push origin "${GITHUB_REF_NAME}"
+          fi
