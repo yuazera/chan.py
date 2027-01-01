@@ -1,0 +1,60 @@
+name: ETF Pool Refresh & Charts Report
+
+on:
+  push:
+    branches:
+      - 'feat/**'
+    paths:
+      - 'scripts/etf_pool_refresh_and_report.py'
+      - '.github/workflows/etf-pool-refresh-report.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-and-plot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install CJK fonts for matplotlib
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          fc-cache -f
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install --no-input akshare numpy pandas pywavelets matplotlib requests
+
+      - name: Refresh 75-ETF pool, render PNG charts & generate ops report
+        run: |
+          python3 scripts/etf_pool_refresh_and_report.py \
+            --snapshot data/etf_main_snapshot.tar.gz \
+            --out reports/etf_chan_fusion
+
+      - name: Commit updated snapshot, charts & report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/etf_main_snapshot.tar.gz \
+            reports/etf_chan_fusion/etf_prod_vs_m3_ops_report.md \
+            reports/etf_chan_fusion/etf_prod_vs_m3_ops_data.json \
+            reports/etf_chan_fusion/charts/
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore(etf-refresh): update 75-ETF pool to 2026-12-31, render charts & ops report [skip ci]"
+            git push origin "${GITHUB_REF_NAME}"
+          fi
