@@ -3,7 +3,7 @@
   "display_name": "沪金主力 (AU0)",
   "asset_type": "future",
   "mode": "daily_15m",
-  "generated_at_cst": "2027-01-01 16:27:57",
+  "generated_at_cst": "2027-01-01 19:42:59",
   "fallback_used": false,
   "fallback_warning": "",
   "latest_price": 769.8,
@@ -7171,8 +7171,8 @@
           "hit_prob_pct": 95,
           "tag_cn": "距锚点 +0.00%（0.00×日波幅 · 高可达·日内核心带 · 触达率~95%）"
         },
-        "prob_pct": 22,
-        "prob_rank_cn": "🥉 备选路径 (22%)",
+        "prob_pct": 30,
+        "prob_rank_cn": "🥈 次概率路径 (30%)",
         "event_driver_cn": "15m底背驰提供超跌反抽基础，但受FOMC偏鹰纪要+美元/美债高位压制，属「弱反弹修复」而非趋势反转",
         "event_adjustment_cn": "事件修正：目标收窄优先在第一目标 783.68 分批兑现、不恋战 788.72；元旦无夜盘14:30前了结T仓；跌破 755.18 立即止损。",
         "conditional_shift_cn": "若亚欧盘美元回落至106.5下方且现货金重返$3,550 → 场景A概率上调+10%；若09:30中国PMI强推人民币大升 → 压制内盘反弹幅度。",
@@ -7184,24 +7184,25 @@
         "trigger_high": 788.72,
         "trigger_text": "冲高 [784.41 ~ 788.72] 出现5m顶分型/红柱缩短",
         "action_text": "高抛兑现做T仓位/减持机动仓",
-        "target1": 783.68,
+        "target1": 769.8,
         "target2": 782.4,
-        "invalidation": 789.83,
-        "invalidation_text": "放量站稳 789.83 上方取消防守/切换顺势",
+        "invalidation": 790.72,
+        "invalidation_text": "放量站稳 790.72 上方取消防守（原 789.83，已按5m/15m ATR防毛刺放宽）",
+        "vol_calibration_cn": "高抛失效位按 5m/15m ATR(2.0) 由 789.83 放宽至 790.72 防毛刺",
         "vol_reach": {
           "trigger_ref": 784.41,
           "dist_pct": 1.9,
           "vol_ratio": 1.09,
-          "target_vol_ratio": 1.04,
+          "target_vol_ratio": 0.0,
           "tier": "normal",
           "tier_cn": "正常可达·1×日波幅内",
           "hit_prob_pct": 24,
           "tag_cn": "距锚点 +1.90%（1.09×日波幅 · 正常可达·1×日波幅内 · 触达率~24%）"
         },
-        "prob_pct": 48,
-        "prob_rank_cn": "🥇 主概率路径 (48%)",
+        "prob_pct": 36,
+        "prob_rank_cn": "🥇 主概率路径 (36%)",
         "event_driver_cn": "FOMC鹰派纪要（含50bp讨论）+ 美债5%上方 + 美元高位 + 节前获利/避险兑现 → 反抽原破位线/缺口处极易遭空头二次压制",
-        "event_adjustment_cn": "事件修正：反抽进入压力区不必等深度顶背驰，5m红柱缩短即可先高抛减仓、回补目标看 783.68；节前保留充足现金不恋战。",
+        "event_adjustment_cn": "事件修正：反抽进入压力区不必等深度顶背驰，5m红柱缩短即可先高抛减仓、回补目标看 769.8；节前保留充足现金不恋战。",
         "conditional_shift_cn": "若早盘低开后10:30前反抽无量且受阻于昨低/缺口下沿 → 场景B成为主执行路径。",
         "position_cap_cn": "逢反抽减持机动/老仓 20%–30%（锁定现金规避节间跳空）"
       },
@@ -7221,8 +7222,8 @@
           "hit_prob_pct": 13,
           "tag_cn": "距锚点 +2.46%（1.41×日波幅 · 偏远·需扩波放量 · 触达率~13%）"
         },
-        "prob_pct": 7,
-        "prob_rank_cn": "⚠️ 低概率尾部 (7%)",
+        "prob_pct": 9,
+        "prob_rank_cn": "⚠️ 低概率尾部 (9%)",
         "event_driver_cn": "需美元/美债突发跳水或地缘剧烈升级扭转鹰派定价，否则在节前缩量背景下强力回补缺口并站稳的概率最低",
         "event_adjustment_cn": "事件修正：严禁提前博弈突破，仅当放量站稳 788.72 且外盘现货金同步翻红突破时才解除偏空防守。",
         "conditional_shift_cn": "若今晚美国初请失业金爆冷大幅弱于预期 → 节后首个交易日 C上 概率将显著抬升。",
@@ -7244,8 +7245,8 @@
           "hit_prob_pct": 32,
           "tag_cn": "距锚点 -1.90%（1.09×日波幅 · 正常可达·1×日波幅内 · 触达率~32%）"
         },
-        "prob_pct": 23,
-        "prob_rank_cn": "🥈 次概率路径 (23%)",
+        "prob_pct": 25,
+        "prob_rank_cn": "🥉 备选路径 (25%)",
         "event_driver_cn": "鹰派纪要持续发酵 + 人民币升值双重挤压 + 沪银领跌拖累贵金属情绪 → 若早盘前15m承接失败将触发二次杀跌",
         "event_adjustment_cn": "事件修正：有效跌破 755.18 严禁任何左侧抄底，直接将下一防守锚下移至日线大结构支撑 750.56。",
         "conditional_shift_cn": "若现货金盘中失守$3,520关口或美元突破107.1 → 场景C下概率跃升+15%成为主导。",
@@ -7297,7 +7298,7 @@
     }
   },
   "macro_events": {
-    "fetched_at_cst": "2027-01-01 16:27:57",
+    "fetched_at_cst": "2027-01-01 19:42:59",
     "window_days": 2,
     "calendar_status": "ok",
     "events": [
@@ -7358,7 +7359,7 @@
     ]
   },
   "us_overnight": {
-    "fetched_at_cst": "2027-01-01 16:27:57",
+    "fetched_at_cst": "2027-01-01 19:42:59",
     "relevant_quotes": [
       {
         "symbol": "GC=F",
@@ -7435,7 +7436,7 @@
         "change": -0.0402,
         "change_pct": -0.6,
         "change_bp": null,
-        "latest_time_cst": "2027-01-01 16:00",
+        "latest_time_cst": "2027-01-01 18:30",
         "error": ""
       }
     ],
@@ -7509,16 +7510,17 @@
         "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOTGVidmt5RzZ2WXlFS2JzQ215WDVuSU5mYW85RDdwbWV1dFBTNlNxaUY1WGVNTTdxdF80VnI5OVE5Rm56QlVXOXBYWUJONVF3OGg4NzFtWGJrMjVEMU5laVpmYkRMRnRJRUh1RFZJMzBmX2lSWnhTVUZqT2JkdzdQdElzOExNWkl1UjRKaWczZkF3Zw?oc=5"
       },
       {
-        "bucket": "geopolitics",
-        "bucket_cn": "突发地缘",
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
         "tags": [
-          "突发地缘"
+          "突发地缘",
+          "贵金属异动"
         ],
         "score": 4,
-        "time_cst": "2027-01-01 02:35",
-        "title": "International Oil Prices Surge Nearly 6% on Fears of Renewed US-Iran Conflict…Trump Says \"No Decision Yet\"",
-        "source": "BigGo Finance",
-        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE54bjNJVEtFZEVxRW5jckJHdTdBcUdtRDNrbWk0cTNTNWNpTnFsRGpSdWdtRFQ5c0xGX2NkY1hFOXJ5Q0lZbGtjc0RKeEhCQTU4cDg5QXpPLUp3UzJRVDJYaWMydE51UTF6a3VvOERnaEVTTDhxVXc?oc=5"
+        "time_cst": "2027-01-01 02:23",
+        "title": "Gold Price Forecast — XAU/USD ($3,552) $3,669 Upside Target on Iran Strike Risk and 2.90% Real Yields",
+        "source": "TradingNEWS",
+        "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNc2xERTRFd0FZQkFCbDZlRXNuUE1CTkZVZXlVaDFtNTJOeEpwNjN2SFVCVU0walpPcFBPZVNJR1pzM1BmcnI2THhaWUtJd09MZVFkVllUZXc1bHRRbWxLZS1ueGpRWHJmNDRkUFB0dExhbHV0MG5EczY3RExqQmhqR3l5V3VNUkNGWDZSTFQ5T1dwNGNIZlhFaEVNQ1ZzcWJhLVpvSXVnd1o?oc=5"
       }
     ]
   },
@@ -7547,15 +7549,17 @@
       "up_excursion_p68_pct": 1.05,
       "dn_excursion_p68_pct": 1.2,
       "up_excursion_p85_pct": 1.48,
-      "dn_excursion_p85_pct": 1.79
+      "dn_excursion_p85_pct": 1.79,
+      "sma5_close": 775.16,
+      "stretch_z": -0.39
     },
     "intraday_micro": {
       "atr_15m_14": 2.17,
       "atr_15m_pct": 0.28,
       "atr_5m_14": 0.79,
       "atr_5m_pct": 0.1,
-      "min_noise_stop_abs": 1.04,
-      "min_noise_stop_pct": 0.14,
+      "min_noise_stop_abs": 2.0,
+      "min_noise_stop_pct": 0.26,
       "open_15m_share_pct": 12.1,
       "open_1h_share_pct": 26.1
     },
@@ -7566,17 +7570,17 @@
         "突发地缘催化(+10%)",
         "节假日前夕/休市流动性收缩(-12%)"
       ],
-      "expected_intraday_range_pct": 1.87,
-      "expected_intraday_range_abs": 14.4,
-      "expected_daily_tr_pct": 2.09,
-      "expected_daily_tr_abs": 16.09,
-      "core_half_pct": 1.17,
+      "expected_intraday_range_pct": 1.88,
+      "expected_intraday_range_abs": 14.47,
+      "expected_daily_tr_pct": 2.11,
+      "expected_daily_tr_abs": 16.24,
+      "core_half_pct": 1.18,
       "full_half_pct": 1.74,
       "extreme_half_pct": 2.47,
       "sigma_eff_abs": 13.39,
       "core_band": [
-        760.79,
-        778.81
+        760.72,
+        778.88
       ],
       "normal_band": [
         756.41,
@@ -7590,48 +7594,50 @@
     "budget": {
       "is_live_session": false,
       "consumed_ratio_pct": 0.0,
-      "remaining_range_pct": 1.87,
+      "remaining_range_pct": 1.88,
       "budget_note_cn": "盘前波幅预算 100% 未消耗（上一日振幅 1.93%）；开盘首15m通常释放全天 ~12%、首小时释放 ~26% 波幅"
     },
     "sizing": {
       "vol_size_mult": 0.8,
-      "vol_size_note_cn": "中等波动（预期日波幅 1.87%），按标准仓位节奏执行，防毛刺止损下限 1.04（0.14%）"
+      "vol_size_note_cn": "中等波动（预期日波幅 1.88%），按标准仓位节奏执行，防毛刺止损下限 2.0（0.26%）"
     },
     "intraday_path": {
       "archetype_code": "squeeze_breakout_watch",
       "archetype_cn": "缩波遇催化 · 先窄幅蓄势后警惕方向变盘",
       "primary_scenario": "B",
-      "expected_sequence_cn": "① 近期波动率收敛但外部催化临近，早盘先观察核心带 [760.79~778.81] 内量价承接；② 重点盯紧首小时（~26%波幅）与关键数据节点：放量跌破 755.18 或站稳 788.72 将触发缩波转扩波；③ 若无增量资金，走势将收敛为「反抽 [784.41~788.72] 遇阻 → 回踩 [768.41~769.8]」的箱体拉锯。",
+      "expected_sequence_cn": "① 近期波动率收敛但外部催化临近，早盘先观察核心带 [760.72~778.88] 内量价承接；② 重点盯紧首小时（~26%波幅）与关键数据节点：放量跌破 755.18 或站稳 788.72 将触发缩波转扩波；③ 若无增量资金，走势将收敛为「反抽 [784.41~788.72] 遇阻 → 回踩 [768.41~769.8]」的箱体拉锯。",
       "regime_shift_trigger_cn": "变盘扩波临界：放量突破 788.72（上沿扩波）或有效跌破 755.18（下沿扩波），且单根15m实体 > 2.17（1.0×15m ATR）时，由震荡切换为单边趋势跟随。",
       "walk_boundaries": {
         "anchor": 769.8,
-        "core_low": 760.79,
-        "core_high": 778.81,
+        "core_low": 760.72,
+        "core_high": 778.88,
         "normal_low": 756.41,
         "normal_high": 783.19,
         "extreme_low": 750.79,
         "extreme_high": 788.81
       }
     },
-    "calibration_notes": []
+    "calibration_notes": [
+      "B失效 789.83→790.72(防5m毛刺)"
+    ]
   },
   "scenario_evaluation": {
     "using_recalibrated_base": false,
     "probabilities": {
-      "A": 22,
-      "B": 48,
-      "C_up": 7,
-      "C_down": 23
+      "A": 30,
+      "B": 36,
+      "C_up": 9,
+      "C_down": 25
     },
     "ranked_order": [
       "B",
-      "C_down",
       "A",
+      "C_down",
       "C_up"
     ],
     "primary_scenario": "B",
-    "secondary_scenario": "C_down",
-    "verdict_cn": "综合缠论结构(-1.8) + 美盘/汇率(+0.8) + 事件催化(-2.7) = 净偏向 -3.8，叠加当日波动率体制「缩波遇催化（蓄势变盘警惕）」（预期振幅 1.87%，1×走廊 [756.41~783.19]）：主概率路径为 **场景B · 冲高高抛（48%）**，次概率路径为 **场景C下 · 破位防守（23%）**；预计日内演绎形态：**缩波遇催化 · 先窄幅蓄势后警惕方向变盘**。",
+    "secondary_scenario": "A",
+    "verdict_cn": "综合缠论结构(-1.8) + 美盘/汇率(+0.8) + 事件催化(-2.7) = 净偏向 -3.8，叠加当日波动率体制「缩波遇催化（蓄势变盘警惕）」（预期振幅 1.88%，1×走廊 [756.41~783.19]）：主概率路径为 **场景B · 冲高高抛（36%）**，次概率路径为 **场景A · 回踩低吸（30%）**；预计日内演绎形态：**缩波遇催化 · 先窄幅蓄势后警惕方向变盘**。",
     "score_breakdown": {
       "structure_score": -1.8,
       "us_linkage_score": 0.75,
@@ -7639,7 +7645,7 @@
       "net_bias": -3.75,
       "volatility_regime": "compression_catalyst",
       "volatility_regime_cn": "缩波遇催化（蓄势变盘警惕）",
-      "expected_intraday_range_pct": 1.87,
+      "expected_intraday_range_pct": 1.88,
       "structure_reasons": [
         "15m位于中枢下方(-2.2)",
         "5m出现2/3b买(+1.2)",
@@ -7657,8 +7663,9 @@
         "美债长端收益率高位/拍卖疲软(-0.9)"
       ],
       "volatility_reasons": [
-        "预期日内波幅1.87%(60日分位35%,ATR5/20=0.75)",
-        "缩波遇外部催化·小幅抬升变盘扩波尾部权重"
+        "预期日内波幅1.88%(60日分位35%,ATR5/20=0.75)",
+        "缩波遇外部催化·小幅抬升变盘扩波尾部权重",
+        "B失效 789.83→790.72(防5m毛刺)"
       ],
       "reachability_adjustments": {
         "A": 0.18,
@@ -7701,10 +7708,10 @@
         "adjustment": "机动仓位上限压缩至常规50%（≤10%–15%）；T+0标的14:30前了结日内机动仓、严禁重仓隔节；T+1标的不留追高浮亏新仓过节。"
       },
       {
-        "event": "当日波动率体制：缩波遇催化（蓄势变盘警惕）（预期振幅 1.87% / 1×走廊 [756.41~783.19]）",
+        "event": "当日波动率体制：缩波遇催化（蓄势变盘警惕）（预期振幅 1.88% / 1×走廊 [756.41~783.19]）",
         "direction": "ATR5/20=0.75 · 60日分位 35%",
         "affected_scenarios": "近期波幅处于收缩区间但遭遇外部催化，极易在开盘首小时或数据节点触发「缩波转扩波」方向选择，盯紧首15m放量突破/破位信号。",
-        "adjustment": "防5m毛刺最小止损≥1.04(0.14%)；中等波动（预期日波幅 1.87%），按标准仓位节奏执行，防毛刺止损下限 1.04（0.14%）"
+        "adjustment": "防5m毛刺最小止损≥2.0(0.26%)；中等波动（预期日波幅 1.88%），按标准仓位节奏执行，防毛刺止损下限 2.0（0.26%）"
       }
     ],
     "scenarios": {
@@ -7728,8 +7735,8 @@
           "hit_prob_pct": 95,
           "tag_cn": "距锚点 +0.00%（0.00×日波幅 · 高可达·日内核心带 · 触达率~95%）"
         },
-        "prob_pct": 22,
-        "prob_rank_cn": "🥉 备选路径 (22%)",
+        "prob_pct": 30,
+        "prob_rank_cn": "🥈 次概率路径 (30%)",
         "event_driver_cn": "15m底背驰提供超跌反抽基础，但受FOMC偏鹰纪要+美元/美债高位压制，属「弱反弹修复」而非趋势反转",
         "event_adjustment_cn": "事件修正：目标收窄优先在第一目标 783.68 分批兑现、不恋战 788.72；元旦无夜盘14:30前了结T仓；跌破 755.18 立即止损。",
         "conditional_shift_cn": "若亚欧盘美元回落至106.5下方且现货金重返$3,550 → 场景A概率上调+10%；若09:30中国PMI强推人民币大升 → 压制内盘反弹幅度。",
@@ -7741,24 +7748,25 @@
         "trigger_high": 788.72,
         "trigger_text": "冲高 [784.41 ~ 788.72] 出现5m顶分型/红柱缩短",
         "action_text": "高抛兑现做T仓位/减持机动仓",
-        "target1": 783.68,
+        "target1": 769.8,
         "target2": 782.4,
-        "invalidation": 789.83,
-        "invalidation_text": "放量站稳 789.83 上方取消防守/切换顺势",
+        "invalidation": 790.72,
+        "invalidation_text": "放量站稳 790.72 上方取消防守（原 789.83，已按5m/15m ATR防毛刺放宽）",
+        "vol_calibration_cn": "高抛失效位按 5m/15m ATR(2.0) 由 789.83 放宽至 790.72 防毛刺",
         "vol_reach": {
           "trigger_ref": 784.41,
           "dist_pct": 1.9,
           "vol_ratio": 1.09,
-          "target_vol_ratio": 1.04,
+          "target_vol_ratio": 0.0,
           "tier": "normal",
           "tier_cn": "正常可达·1×日波幅内",
           "hit_prob_pct": 24,
           "tag_cn": "距锚点 +1.90%（1.09×日波幅 · 正常可达·1×日波幅内 · 触达率~24%）"
         },
-        "prob_pct": 48,
-        "prob_rank_cn": "🥇 主概率路径 (48%)",
+        "prob_pct": 36,
+        "prob_rank_cn": "🥇 主概率路径 (36%)",
         "event_driver_cn": "FOMC鹰派纪要（含50bp讨论）+ 美债5%上方 + 美元高位 + 节前获利/避险兑现 → 反抽原破位线/缺口处极易遭空头二次压制",
-        "event_adjustment_cn": "事件修正：反抽进入压力区不必等深度顶背驰，5m红柱缩短即可先高抛减仓、回补目标看 783.68；节前保留充足现金不恋战。",
+        "event_adjustment_cn": "事件修正：反抽进入压力区不必等深度顶背驰，5m红柱缩短即可先高抛减仓、回补目标看 769.8；节前保留充足现金不恋战。",
         "conditional_shift_cn": "若早盘低开后10:30前反抽无量且受阻于昨低/缺口下沿 → 场景B成为主执行路径。",
         "position_cap_cn": "逢反抽减持机动/老仓 20%–30%（锁定现金规避节间跳空）"
       },
@@ -7778,8 +7786,8 @@
           "hit_prob_pct": 13,
           "tag_cn": "距锚点 +2.46%（1.41×日波幅 · 偏远·需扩波放量 · 触达率~13%）"
         },
-        "prob_pct": 7,
-        "prob_rank_cn": "⚠️ 低概率尾部 (7%)",
+        "prob_pct": 9,
+        "prob_rank_cn": "⚠️ 低概率尾部 (9%)",
         "event_driver_cn": "需美元/美债突发跳水或地缘剧烈升级扭转鹰派定价，否则在节前缩量背景下强力回补缺口并站稳的概率最低",
         "event_adjustment_cn": "事件修正：严禁提前博弈突破，仅当放量站稳 788.72 且外盘现货金同步翻红突破时才解除偏空防守。",
         "conditional_shift_cn": "若今晚美国初请失业金爆冷大幅弱于预期 → 节后首个交易日 C上 概率将显著抬升。",
@@ -7801,8 +7809,8 @@
           "hit_prob_pct": 32,
           "tag_cn": "距锚点 -1.90%（1.09×日波幅 · 正常可达·1×日波幅内 · 触达率~32%）"
         },
-        "prob_pct": 23,
-        "prob_rank_cn": "🥈 次概率路径 (23%)",
+        "prob_pct": 25,
+        "prob_rank_cn": "🥉 备选路径 (25%)",
         "event_driver_cn": "鹰派纪要持续发酵 + 人民币升值双重挤压 + 沪银领跌拖累贵金属情绪 → 若早盘前15m承接失败将触发二次杀跌",
         "event_adjustment_cn": "事件修正：有效跌破 755.18 严禁任何左侧抄底，直接将下一防守锚下移至日线大结构支撑 750.56。",
         "conditional_shift_cn": "若现货金盘中失守$3,520关口或美元突破107.1 → 场景C下概率跃升+15%成为主导。",
