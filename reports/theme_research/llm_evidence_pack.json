@@ -1,0 +1,665 @@
+{
+  "collected_at_cst": "2027-01-01 22:33:00",
+  "lookback_days": 30,
+  "source_counts": {
+    "eastmoney_strategy_reports": 0,
+    "eastmoney_industry_reports": 35,
+    "cls_telegraph": 0,
+    "sina_macro": 17
+  },
+  "theme_heat_mentions": {
+    "narrative_ai_digital": 23,
+    "narrative_energy_trans": 8,
+    "narrative_domestic_semi": 6,
+    "cyclical_metals": 4,
+    "core_pharma": 3,
+    "defensive_gold": 2,
+    "defensive_bank_div": 2,
+    "narrative_defense": 2,
+    "core_broker_beta": 1,
+    "core_consumer": 1,
+    "defensive_cash_bond": 0,
+    "cyclical_coal_energy": 0
+  },
+  "strategy_reports": [],
+  "industry_reports": [
+    {
+      "id": "EM-IND-01",
+      "source": "东财研报/金元证券",
+      "kind": "industry",
+      "date": "2027-01-01",
+      "org": "金元证券",
+      "industry": "通用设备",
+      "rating": "买入",
+      "title": "人形机器人：模型迭代拓宽应用，硬件迎来放量与升级",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202701011833566837",
+      "matched_themes": [
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "EM-IND-02",
+      "source": "东财研报/艾瑞股份",
+      "kind": "industry",
+      "date": "2027-01-01",
+      "org": "艾瑞股份",
+      "industry": "游戏Ⅱ",
+      "rating": "",
+      "title": "2026年中国网络游戏行业研究报告",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202701011833560594",
+      "matched_themes": []
+    },
+    {
+      "id": "EM-IND-03",
+      "source": "东财研报/艾瑞股份",
+      "kind": "industry",
+      "date": "2027-01-01",
+      "org": "艾瑞股份",
+      "industry": "医疗器械",
+      "rating": "",
+      "title": "中国医疗数据要素行业研究报告",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202701011833560592",
+      "matched_themes": [
+        "core_pharma"
+      ]
+    },
+    {
+      "id": "EM-IND-04",
+      "source": "东财研报/华鑫证券",
+      "kind": "industry",
+      "date": "2027-01-01",
+      "org": "华鑫证券",
+      "industry": "化学制药",
+      "rating": "增持",
+      "title": "医药行业2027年策略报告：曲折向上，蓄势破局",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202701011833559632",
+      "matched_themes": [
+        "core_pharma"
+      ]
+    },
+    {
+      "id": "EM-IND-05",
+      "source": "东财研报/东吴证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "东吴证券",
+      "industry": "软件开发",
+      "rating": "",
+      "title": "2027年度计算机投资策略：国产化、智造、电力和网安",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833532141",
+      "matched_themes": []
+    },
+    {
+      "id": "EM-IND-06",
+      "source": "东财研报/太平洋",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "太平洋",
+      "industry": "电力",
+      "rating": "",
+      "title": "光伏行业2027年行业策略：需求温和复苏，结构性回暖可期",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833526495",
+      "matched_themes": [
+        "narrative_energy_trans"
+      ]
+    },
+    {
+      "id": "EM-IND-07",
+      "source": "东财研报/太平洋",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "太平洋",
+      "industry": "汽车零部件",
+      "rating": "",
+      "title": "汽车行业深度报告——汽车2027年度策略：马斯克物理AI飞轮：Optimus+FSD",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833526492",
+      "matched_themes": [
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "EM-IND-08",
+      "source": "东财研报/头豹研究院",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "头豹研究院",
+      "industry": "IT服务Ⅱ",
+      "rating": "",
+      "title": "2026年全球人工智能十大技术趋势发展探析：从模型、Agent到系统化智能",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833525181",
+      "matched_themes": [
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "EM-IND-09",
+      "source": "东财研报/国信证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "国信证券",
+      "industry": "炼化及贸易",
+      "rating": "增持",
+      "title": "石化化工行业2027年1月投资策略：能源价格处于高位，推荐油服、磷复肥及炼化方向",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833522323",
+      "matched_themes": []
+    },
+    {
+      "id": "EM-IND-10",
+      "source": "东财研报/大同证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "大同证券",
+      "industry": "工业金属",
+      "rating": "持有",
+      "title": "有色金属行业周报：紧缩定方向，事件定波段",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833522120",
+      "matched_themes": [
+        "cyclical_metals"
+      ]
+    },
+    {
+      "id": "EM-IND-11",
+      "source": "东财研报/太平洋",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "太平洋",
+      "industry": "元件",
+      "rating": "",
+      "title": "电子行业深度报告：端侧AI普及加速，硬件BOM协同升维",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833519161",
+      "matched_themes": [
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "EM-IND-12",
+      "source": "东财研报/太平洋",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "太平洋",
+      "industry": "电池",
+      "rating": "持有",
+      "title": "电力设备及新能源行业展望：锂电池安全重要性提升，重视固态电池产业链",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833519102",
+      "matched_themes": [
+        "narrative_energy_trans"
+      ]
+    },
+    {
+      "id": "EM-IND-13",
+      "source": "东财研报/大同证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "大同证券",
+      "industry": "化学制品",
+      "rating": "",
+      "title": "基础化工行业周报：染料中间体供给受扰 板块普遍调整",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833519043",
+      "matched_themes": []
+    },
+    {
+      "id": "EM-IND-14",
+      "source": "东财研报/国盛证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "国盛证券",
+      "industry": "养殖业",
+      "rating": "增持",
+      "title": "农林牧渔行业深度：白糖：内外分化",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833518623",
+      "matched_themes": []
+    },
+    {
+      "id": "EM-IND-15",
+      "source": "东财研报/国信证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "国信证券",
+      "industry": "电力",
+      "rating": "增持",
+      "title": "公用环保202612第4期：广东省2027年年度电力交易累计成交均价464.9元/MWh（+92.8元/MWh），江苏电力现货市场转入正式运行",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833517823",
+      "matched_themes": []
+    },
+    {
+      "id": "EM-IND-16",
+      "source": "东财研报/国金证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "国金证券",
+      "industry": "电池",
+      "rating": "买入",
+      "title": "电力设备与新能源行业研究：固态电池系列四-27年迈向示范装车，重视材料+设备",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833516022",
+      "matched_themes": [
+        "narrative_energy_trans"
+      ]
+    },
+    {
+      "id": "EM-IND-17",
+      "source": "东财研报/国金证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "国金证券",
+      "industry": "化学制药",
+      "rating": "",
+      "title": "创新药新篇章，从对外授权到商业化兑现",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833515855",
+      "matched_themes": [
+        "core_pharma"
+      ]
+    },
+    {
+      "id": "EM-IND-18",
+      "source": "东财研报/深圳汉鼎智库咨询服务",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "深圳汉鼎智库咨询服务",
+      "industry": "IT服务Ⅱ",
+      "rating": "",
+      "title": "网络攻击正在“AI化”，一个万亿级市场正在被重新定价",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833512651",
+      "matched_themes": [
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "EM-IND-19",
+      "source": "东财研报/中邮证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "中邮证券",
+      "industry": "电网设备",
+      "rating": "增持",
+      "title": "金融“五篇大文章”之科技金融：核电产业报告：核电第二纪元系列1，固有安全下的4代高温气冷堆",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833510871",
+      "matched_themes": [
+        "narrative_energy_trans"
+      ]
+    },
+    {
+      "id": "EM-IND-20",
+      "source": "东财研报/五矿证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "五矿证券",
+      "industry": "电力",
+      "rating": "增持",
+      "title": "先进核能新材料系列报告之一：以钍代铀：本土钍资源能为中国核电提供多少燃料？",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833506648",
+      "matched_themes": []
+    },
+    {
+      "id": "EM-IND-21",
+      "source": "东财研报/金融街证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "金融街证券",
+      "industry": "化学制品",
+      "rating": "持有",
+      "title": "周期行业ETF双周报：美法案即将生效，关注稀土板块",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833506151",
+      "matched_themes": [
+        "cyclical_metals"
+      ]
+    },
+    {
+      "id": "EM-IND-22",
+      "source": "东财研报/五矿证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "五矿证券",
+      "industry": "风电设备",
+      "rating": "增持",
+      "title": "电气设备2027年风光核投资策略：增长换挡，新材受益",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833503315",
+      "matched_themes": [
+        "narrative_energy_trans"
+      ]
+    },
+    {
+      "id": "EM-IND-23",
+      "source": "东财研报/华安证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "华安证券",
+      "industry": "航天装备Ⅱ",
+      "rating": "增持",
+      "title": "量子科技行业系列报告（一） ：量子信息简析",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833502771",
+      "matched_themes": []
+    },
+    {
+      "id": "EM-IND-24",
+      "source": "东财研报/上海证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "上海证券",
+      "industry": "IT服务Ⅱ",
+      "rating": "增持",
+      "title": "计算机行业周报：大模型持续迭代，国产自主方向明确",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833502314",
+      "matched_themes": [
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "EM-IND-25",
+      "source": "东财研报/中邮证券",
+      "kind": "industry",
+      "date": "2026-12-31",
+      "org": "中邮证券",
+      "industry": "其他电源设备Ⅱ",
+      "rating": "增持",
+      "title": "赋能新型储能产业高质量发展：金融“五篇大文章”之绿色金融",
+      "url": "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202612311833501199",
+      "matched_themes": [
+        "narrative_energy_trans"
+      ]
+    }
+  ],
+  "news_wires": [
+    {
+      "id": "SINA-01",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 21:48",
+      "title": "网络安全从业者：AI网络攻击频繁 应急团队跟不上节奏",
+      "snippet": "网络安全从业者表示，人工智能驱动的网络攻击、AI突破线上防御的威胁，正造成服务频繁中断，应急响应团队已经跟不上节奏。",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhecvx9667465.shtml",
+      "matched_themes": [
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "SINA-02",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 19:58",
+      "title": "马斯克称 SpaceX 不会限制其新 Grok 模型用于竞争对手的 AI 研究",
+      "snippet": "埃隆·马斯克卷入了硅谷一场热门争论：究竟哪款 AI 可以用来改进 AI？ 马斯克周四表示，SpaceX 不会限制人们将其迄今最强的模型 Grok 5 用于竞争对手的 AI 研究。",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhcxpz9744375.shtml",
+      "matched_themes": [
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "SINA-03",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 17:57",
+      "title": "以太坊研究员预警：5亿美元加密隐私池面临密码学攻击风险",
+      "snippet": "以太坊基金会研究员贾斯汀・德雷克呼吁 Tornado Cash、RAILGUN、Privacy Pools 用户提取资金，警示这些隐私协议中约 5 亿美元资产可能遭受密码学攻击。",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhctha4188659.shtml",
+      "matched_themes": [
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "SINA-04",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 16:02",
+      "title": "2027年趋势一览 AI、能源、消费、汽车、私募有这些标的值得关注",
+      "snippet": "本文梳理了来年将重塑全球商业格局的各类驱动因素，包括AI资本开支热潮能否延续、处境艰难的传统车企或将迎来更多挑战等。",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhcnym5518439.shtml",
+      "matched_themes": [
+        "narrative_ai_digital",
+        "core_consumer"
+      ]
+    },
+    {
+      "id": "SINA-05",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 15:54",
+      "title": "印度央行强化网络安全举措，保护国内银行",
+      "snippet": "印度央行正加大力度保护本国金融系统免受网络攻击，开展模拟攻击演练，并协助小型贷款机构加强防御。 印度央行行长桑贾伊·马尔霍特拉周五接受采访时表示...",
+      "url": "https://finance.sina.com.cn/world/2027-01-01/doc-inkhcnye4252098.shtml",
+      "matched_themes": [
+        "defensive_bank_div"
+      ]
+    },
+    {
+      "id": "SINA-06",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 15:52",
+      "title": "土耳其提高券商、资管机构资本要求",
+      "snippet": "土耳其资本市场委员会周四发布公告，资本市场监管机构上调拟IPO企业的最低财务门槛，并提高券商与投资组合管理公司2027年度资本要求。",
+      "url": "https://finance.sina.com.cn/world/2027-01-01/doc-inkhcnyk0458068.shtml",
+      "matched_themes": [
+        "core_broker_beta"
+      ]
+    },
+    {
+      "id": "SINA-07",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 15:49",
+      "title": "SemiAnalysis专家预测：2027年Anthropic的估值有望轻松达到4.75万亿美元",
+      "snippet": "半导体研究机构SemiAnalysis的专家预测，随着企业对人工智能的应用、在网络安全方面的投入以及对前沿模型的需求不断加速，2027年Anthropic的估值有望增加一倍以上，达到4...",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhcnye4249487.shtml",
+      "matched_themes": [
+        "narrative_domestic_semi",
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "SINA-08",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 15:38",
+      "title": "PC内存价格连涨八个月后停止上涨",
+      "snippet": "自去年4月起连续上涨八个月的PC通用DRAM（DDR4）价格，在12月停止上涨。DDR5芯片价格单月下跌近10%，用于存储卡和U盘的NAND闪存价格两个月内下跌21%。",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhcnym5503832.shtml",
+      "matched_themes": [
+        "narrative_domestic_semi"
+      ]
+    },
+    {
+      "id": "SINA-09",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 15:18",
+      "title": "SK集团会长崔泰源瞄准AI模型与代币经济",
+      "snippet": "SK集团会长崔泰源提出新年愿景：依托集团在人工智能基础设施和电气化领域的竞争力，拓展AI模型与服务以及“代币经济”生态。",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhcnym5491196.shtml",
+      "matched_themes": [
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "SINA-10",
+      "source": "新浪财经/市场资讯",
+      "kind": "news_wire",
+      "date": "2027-01-01 15:09",
+      "title": "战火、AI黑客以及大国科技博弈！2027年三大风险压顶美股，“美联储兜底”信仰恐遭颠覆",
+      "snippet": "2026年，尽管战火不断、市场担忧AI泡沫破裂、美联储重启加息周期，美股仍连续第四年收涨。华尔街多位顶级策略师押注，2027年美股有望连续第五年上涨。",
+      "url": "https://finance.sina.com.cn/stock/hkstock/ggscyd/2027-01-01/doc-inkhcnyk0437090.shtml",
+      "matched_themes": [
+        "defensive_gold",
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "SINA-11",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 14:58",
+      "title": "亚马逊卫星互联网商业化遇阻，新年首次发射仍需借助竞争对手SpaceX",
+      "snippet": "亚马逊曾计划于2026年推出与马斯克旗下星链（Starlink）竞争的卫星互联网服务Amazon Leo，但随着2026年结束，该公司仍未公布正式商业运营的具体日期。",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhcnyk0425743.shtml",
+      "matched_themes": [
+        "narrative_defense"
+      ]
+    },
+    {
+      "id": "SINA-12",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 14:57",
+      "title": "AI芯片狂潮引爆出口奇迹！韩国12月出口同比暴增103.3%，创53年来最强年度表现",
+      "snippet": "韩国产业通商资源部周五（1月1日）发布的最新贸易数据显示，受全球人工智能基础设施投资激增带动半导体销售额创下历史新高推动，韩国2026年12月出口额较上年同期翻了一倍有...",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhcnyf9844747.shtml",
+      "matched_themes": [
+        "narrative_domestic_semi",
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "SINA-13",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 14:57",
+      "title": "SpaceX发布Grok 5，马斯克称其“未受削弱”，暗讽Anthropic",
+      "snippet": "SpaceX 旗下人工智能部门 SpaceXSI 周四推出了 Grok 5 测试版，进一步拓展其在前沿人工智能领域的布局；该模型旨在应用于编程、工程以及企业知识型工作。",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhcnym5480229.shtml",
+      "matched_themes": [
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "SINA-14",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 14:56",
+      "title": "韩国12月芯片出口暴增258.5%创历史新高",
+      "snippet": "韩国产业通商资源部最新数据显示，受全球AI数据中心建设及下游补库需求强劲拉动，韩国12月半导体出口额同比暴增258.5%至744.5亿美元，创单月历史新高，占当月总出口额的52...",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhcnye4218405.shtml",
+      "matched_themes": [
+        "narrative_domestic_semi",
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "SINA-15",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 14:54",
+      "title": "瑞士银行从业者过剩：金融业失业率创历史新高",
+      "snippet": "随着瑞信倒闭以及人工智能的应用重塑就业市场，瑞士银行从业者失业率攀升至历史高位。瑞士是全球主要金融中心之一。 政府数据显示...",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhcnyk0424365.shtml",
+      "matched_themes": [
+        "defensive_bank_div",
+        "narrative_ai_digital"
+      ]
+    },
+    {
+      "id": "SINA-16",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 14:52",
+      "title": "美国今起正式对进口精炼铜加征15%关税！2028年将翻倍至30%，全球铜市供应链剧震",
+      "snippet": "据报道，美国总统特朗普签署白宫公告，宣布自2027年1月1日起对进口精炼铜征收15%的关税，并自2028年1月1日起将税率翻倍提高至30%（该税率将替代而非叠加原有的15%关税）...",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhcnyf9842836.shtml",
+      "matched_themes": [
+        "cyclical_metals"
+      ]
+    },
+    {
+      "id": "SINA-17",
+      "source": "新浪财经/环球市场播报",
+      "kind": "news_wire",
+      "date": "2027-01-01 14:50",
+      "title": "全球主权财富基金大调仓！削减对美投资至1070亿美元 对华投资翻四倍猛攻AI",
+      "snippet": "据主权财富基金研究机构 Global SWF 发布的《全球主权财富基金年度报告》（Global SWF Annual Report）报告，在过去一年间，全球国有投资者在进行资产配置时明显调整了地域...",
+      "url": "https://finance.sina.com.cn/stock/usstock/c/2027-01-01/doc-inkhcnyk0422104.shtml",
+      "matched_themes": [
+        "narrative_ai_digital"
+      ]
+    }
+  ],
+  "quant_chan_snapshot": {
+    "as_of_date": "2026-12-31",
+    "live_2027_q": {
+      "decision_date": "2026-12-31",
+      "horizon": "Q",
+      "regime": {
+        "regime": "RISK_OFF",
+        "regime_cn": "系统避险态（防御优先）",
+        "equity_breadth": 0.222,
+        "bench_above_ma60": false,
+        "bench_above_ma120": false,
+        "bench_ret_20d": -1.5,
+        "bench_ret_60d": -7.34,
+        "bench_vol_ann": 10.0,
+        "bench_zs_pos": "below_ZD",
+        "bench_chan_score": -0.85
+      },
+      "picks": [
+        {
+          "theme_id": "defensive_bank_div",
+          "name_cn": "避险-银行红利",
+          "short_cn": "银行红利",
+          "category": "risk_off",
+          "category_cn": "避险防御",
+          "is_cash_like": false,
+          "etf_code": "512800",
+          "etf_name": "银行ETF",
+          "score": 1.2174,
+          "ret_20d_pct": 2.67,
+          "ret_60d_pct": 7.57,
+          "vol20_ann_pct": 14.3,
+          "chan_score": 0.85,
+          "zs_pos": "above_ZG",
+          "bsp": "none",
+          "in_quarterly": false
+        }
+      ],
+      "theme_count": 1,
+      "unfilled_defensive_slots": 2,
+      "effective_quarter": "2027Q1"
+    },
+    "live_2027_m": {
+      "decision_date": "2026-12-31",
+      "horizon": "M",
+      "regime": {
+        "regime": "RISK_OFF",
+        "regime_cn": "系统避险态（防御优先）",
+        "equity_breadth": 0.222,
+        "bench_above_ma60": false,
+        "bench_above_ma120": false,
+        "bench_ret_20d": -1.5,
+        "bench_ret_60d": -7.34,
+        "bench_vol_ann": 10.0,
+        "bench_zs_pos": "below_ZD",
+        "bench_chan_score": -0.85
+      },
+      "picks": [
+        {
+          "theme_id": "defensive_bank_div",
+          "name_cn": "避险-银行红利",
+          "short_cn": "银行红利",
+          "category": "risk_off",
+          "category_cn": "避险防御",
+          "is_cash_like": false,
+          "etf_code": "512800",
+          "etf_name": "银行ETF",
+          "score": 0.747,
+          "ret_20d_pct": 2.67,
+          "ret_60d_pct": 7.57,
+          "vol20_ann_pct": 14.3,
+          "chan_score": 0.85,
+          "zs_pos": "above_ZG",
+          "bsp": "none",
+          "in_quarterly": true
+        }
+      ],
+      "theme_count": 1,
+      "unfilled_defensive_slots": 2,
+      "effective_month": "2027-01"
+    },
+    "slot_distribution": {
+      "quarterly": {
+        "2": 5,
+        "1": 18,
+        "3": 1
+      },
+      "monthly": {
+        "2": 16,
+        "1": 56
+      }
+    }
+  }
+}
