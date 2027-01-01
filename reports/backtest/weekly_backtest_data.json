@@ -1,5 +1,5 @@
 {
-  "generated_at_cst": "2027-01-01 19:34:58",
+  "generated_at_cst": "2027-01-01 19:41:08",
   "zero_lookahead_verified": true,
   "week_dates": [
     "2026-12-28",
@@ -97,15 +97,15 @@
         "b_trigger_count": 13,
         "a_trigger_count": 18,
         "total_trades": 31,
-        "win_rate_pct": 35.5,
-        "target1_hit_rate_pct": 22.6,
+        "win_rate_pct": 38.7,
+        "target1_hit_rate_pct": 19.4,
         "stop_loss_count": 12,
         "false_wick_out_count": 1,
-        "avg_trade_pnl_pct": -0.156,
-        "cum_weighted_pnl_pct": -8.725,
-        "cum_sum_ab_pnl_pct": -4.829,
+        "avg_trade_pnl_pct": -0.038,
+        "cum_weighted_pnl_pct": -5.931,
+        "cum_sum_ab_pnl_pct": -1.177,
         "max_single_trade_loss_pct": -2.297,
-        "avg_brier_score": 0.6686,
+        "avg_brier_score": 0.6738,
         "top1_regime_hit_pct": 35.7,
         "top2_regime_hit_pct": 75.0,
         "vol_range_mae_pct": 1.19,
@@ -144,12 +144,12 @@
         "a_trigger_count": 11,
         "total_trades": 16,
         "win_rate_pct": 56.2,
-        "target1_hit_rate_pct": 31.2,
+        "target1_hit_rate_pct": 25.0,
         "stop_loss_count": 5,
         "false_wick_out_count": 1,
-        "avg_trade_pnl_pct": 0.47,
-        "cum_weighted_pnl_pct": 4.249,
-        "cum_sum_ab_pnl_pct": 7.522,
+        "avg_trade_pnl_pct": 0.473,
+        "cum_weighted_pnl_pct": 4.278,
+        "cum_sum_ab_pnl_pct": 7.576,
         "max_single_trade_loss_pct": -0.829,
         "avg_brier_score": 0.5943,
         "top1_regime_hit_pct": 50.0,
@@ -190,12 +190,12 @@
         "a_trigger_count": 11,
         "total_trades": 16,
         "win_rate_pct": 62.5,
-        "target1_hit_rate_pct": 37.5,
+        "target1_hit_rate_pct": 31.2,
         "stop_loss_count": 3,
         "false_wick_out_count": 0,
-        "avg_trade_pnl_pct": 0.343,
-        "cum_weighted_pnl_pct": 2.87,
-        "cum_sum_ab_pnl_pct": 5.482,
+        "avg_trade_pnl_pct": 0.346,
+        "cum_weighted_pnl_pct": 2.9,
+        "cum_sum_ab_pnl_pct": 5.536,
         "max_single_trade_loss_pct": -0.69,
         "avg_brier_score": 0.5943,
         "top1_regime_hit_pct": 50.0,
@@ -229,15 +229,15 @@
         "b_trigger_count": 18,
         "a_trigger_count": 29,
         "total_trades": 47,
-        "win_rate_pct": 42.6,
-        "target1_hit_rate_pct": 25.5,
+        "win_rate_pct": 44.7,
+        "target1_hit_rate_pct": 21.3,
         "stop_loss_count": 17,
         "false_wick_out_count": 2,
-        "avg_trade_pnl_pct": 0.057,
-        "cum_weighted_pnl_pct": -4.476,
-        "cum_sum_ab_pnl_pct": 2.693,
+        "avg_trade_pnl_pct": 0.136,
+        "cum_weighted_pnl_pct": -1.653,
+        "cum_sum_ab_pnl_pct": 6.399,
         "max_single_trade_loss_pct": -2.297,
-        "avg_brier_score": 0.6463,
+        "avg_brier_score": 0.6499,
         "top1_regime_hit_pct": 40.0,
         "top2_regime_hit_pct": 80.0,
         "vol_range_mae_pct": 0.96,
@@ -270,20 +270,20 @@
       },
       "v2_5m": {
         "symbol_days": 40,
-        "top1_trigger_rate_pct": 42.5,
-        "any_ab_trigger_rate_pct": 92.5,
+        "top1_trigger_rate_pct": 45.0,
+        "any_ab_trigger_rate_pct": 95.0,
         "b_trigger_count": 18,
-        "a_trigger_count": 27,
-        "total_trades": 45,
-        "win_rate_pct": 44.4,
-        "target1_hit_rate_pct": 26.7,
+        "a_trigger_count": 29,
+        "total_trades": 47,
+        "win_rate_pct": 44.7,
+        "target1_hit_rate_pct": 25.5,
         "stop_loss_count": 14,
         "false_wick_out_count": 0,
-        "avg_trade_pnl_pct": 0.052,
-        "cum_weighted_pnl_pct": -3.986,
-        "cum_sum_ab_pnl_pct": 2.323,
+        "avg_trade_pnl_pct": 0.062,
+        "cum_weighted_pnl_pct": -4.612,
+        "cum_sum_ab_pnl_pct": 2.896,
         "max_single_trade_loss_pct": -2.642,
-        "avg_brier_score": 0.6463,
+        "avg_brier_score": 0.6499,
         "top1_regime_hit_pct": 40.0,
         "top2_regime_hit_pct": 80.0
       }
@@ -401,14 +401,14 @@
           "a_trigger_count": 12,
           "total_trades": 18,
           "win_rate_pct": 38.9,
-          "target1_hit_rate_pct": 22.2,
+          "target1_hit_rate_pct": 16.7,
           "stop_loss_count": 4,
           "false_wick_out_count": 0,
-          "avg_trade_pnl_pct": -0.039,
-          "cum_weighted_pnl_pct": -0.708,
-          "cum_sum_ab_pnl_pct": -0.7,
+          "avg_trade_pnl_pct": -0.036,
+          "cum_weighted_pnl_pct": -0.679,
+          "cum_sum_ab_pnl_pct": -0.646,
           "max_single_trade_loss_pct": -0.829,
-          "avg_brier_score": 0.6419,
+          "avg_brier_score": 0.643,
           "top1_regime_hit_pct": 25.0,
           "top2_regime_hit_pct": 87.5,
           "vol_range_mae_pct": 0.36,
@@ -445,14 +445,14 @@
           "a_trigger_count": 12,
           "total_trades": 18,
           "win_rate_pct": 38.9,
-          "target1_hit_rate_pct": 22.2,
+          "target1_hit_rate_pct": 16.7,
           "stop_loss_count": 4,
           "false_wick_out_count": 0,
-          "avg_trade_pnl_pct": -0.062,
-          "cum_weighted_pnl_pct": -1.177,
-          "cum_sum_ab_pnl_pct": -1.111,
+          "avg_trade_pnl_pct": -0.059,
+          "cum_weighted_pnl_pct": -1.147,
+          "cum_sum_ab_pnl_pct": -1.057,
           "max_single_trade_loss_pct": -0.69,
-          "avg_brier_score": 0.6419,
+          "avg_brier_score": 0.643,
           "top1_regime_hit_pct": 25.0,
           "top2_regime_hit_pct": 87.5
         }
@@ -484,15 +484,15 @@
           "b_trigger_count": 10,
           "a_trigger_count": 10,
           "total_trades": 20,
-          "win_rate_pct": 50.0,
-          "target1_hit_rate_pct": 35.0,
+          "win_rate_pct": 55.0,
+          "target1_hit_rate_pct": 30.0,
           "stop_loss_count": 8,
           "false_wick_out_count": 1,
-          "avg_trade_pnl_pct": 0.222,
-          "cum_weighted_pnl_pct": -3.068,
-          "cum_sum_ab_pnl_pct": 4.443,
+          "avg_trade_pnl_pct": 0.405,
+          "cum_weighted_pnl_pct": -0.274,
+          "cum_sum_ab_pnl_pct": 8.095,
           "max_single_trade_loss_pct": -2.297,
-          "avg_brier_score": 0.6697,
+          "avg_brier_score": 0.6776,
           "top1_regime_hit_pct": 43.8,
           "top2_regime_hit_pct": 68.8,
           "vol_range_mae_pct": 1.7,
@@ -523,20 +523,20 @@
         },
         "v2_5m": {
           "symbol_days": 16,
-          "top1_trigger_rate_pct": 37.5,
-          "any_ab_trigger_rate_pct": 87.5,
+          "top1_trigger_rate_pct": 43.8,
+          "any_ab_trigger_rate_pct": 93.8,
           "b_trigger_count": 10,
-          "a_trigger_count": 8,
-          "total_trades": 18,
-          "win_rate_pct": 55.6,
-          "target1_hit_rate_pct": 33.3,
+          "a_trigger_count": 10,
+          "total_trades": 20,
+          "win_rate_pct": 55.0,
+          "target1_hit_rate_pct": 35.0,
           "stop_loss_count": 7,
           "false_wick_out_count": 0,
-          "avg_trade_pnl_pct": 0.192,
-          "cum_weighted_pnl_pct": -2.448,
-          "cum_sum_ab_pnl_pct": 3.451,
+          "avg_trade_pnl_pct": 0.198,
+          "cum_weighted_pnl_pct": -3.104,
+          "cum_sum_ab_pnl_pct": 3.97,
           "max_single_trade_loss_pct": -2.642,
-          "avg_brier_score": 0.6697,
+          "avg_brier_score": 0.6776,
           "top1_regime_hit_pct": 43.8,
           "top2_regime_hit_pct": 68.8
         }
@@ -1047,7 +1047,7 @@
         "B": [
           7.488,
           7.492,
-          7.462,
+          7.428,
           7.502
         ]
       }
@@ -1556,7 +1556,7 @@
         "B": [
           784.4,
           788.72,
-          783.68,
+          774.36,
           790.3
         ]
       }
@@ -1650,10 +1650,10 @@
           "triggered": true,
           "entry_price": 7.372,
           "entry_time": "2026-12-29 09:40",
-          "exit_price": 7.382,
-          "exit_time": "2026-12-29 14:00",
-          "outcome": "target1_hit",
-          "pnl_pct": 0.136,
+          "exit_price": 7.386,
+          "exit_time": "2026-12-29 15:00",
+          "outcome": "eod_close",
+          "pnl_pct": 0.19,
           "false_wick_out": false
         },
         "B": {
@@ -1669,13 +1669,13 @@
         "C_up_triggered": false,
         "C_down_triggered": false,
         "trades_count": 2,
-        "target1_hits": 1,
+        "target1_hits": 0,
         "stop_losses": 0,
         "false_wick_outs": 0,
         "winning_trades": 1,
-        "weighted_pnl_pct": 0.051,
-        "top1_pnl_pct": 0.136,
-        "sum_ab_pnl_pct": 0.082,
+        "weighted_pnl_pct": 0.08,
+        "top1_pnl_pct": 0.19,
+        "sum_ab_pnl_pct": 0.136,
         "day_high": 7.394,
         "day_low": 7.343
       },
@@ -1732,10 +1732,10 @@
           "triggered": true,
           "entry_price": 7.368,
           "entry_time": "2026-12-29 09:50",
-          "exit_price": 7.382,
-          "exit_time": "2026-12-29 14:00",
-          "outcome": "target1_hit",
-          "pnl_pct": 0.19,
+          "exit_price": 7.386,
+          "exit_time": "2026-12-29 15:00",
+          "outcome": "eod_close",
+          "pnl_pct": 0.244,
           "false_wick_out": false
         },
         "B": {
@@ -1751,13 +1751,13 @@
         "C_up_triggered": false,
         "C_down_triggered": false,
         "trades_count": 2,
-        "target1_hits": 1,
+        "target1_hits": 0,
         "stop_losses": 0,
         "false_wick_outs": 0,
         "winning_trades": 1,
-        "weighted_pnl_pct": 0.056,
-        "top1_pnl_pct": 0.19,
-        "sum_ab_pnl_pct": 0.082,
+        "weighted_pnl_pct": 0.086,
+        "top1_pnl_pct": 0.244,
+        "sum_ab_pnl_pct": 0.136,
         "day_high": 7.394,
         "day_low": 7.343
       },
@@ -1804,7 +1804,7 @@
         "A": [
           7.359,
           7.372,
-          7.382,
+          7.461,
           7.34
         ],
         "B": [
@@ -3625,10 +3625,10 @@
         "C_down": 14
       },
       "v2_probs": {
-        "A": 39,
-        "B": 26,
-        "C_up": 28,
-        "C_down": 7
+        "A": 37,
+        "B": 24,
+        "C_up": 27,
+        "C_down": 12
       },
       "v1": {
         "top1": "A",
@@ -3678,7 +3678,7 @@
         "any_ab_triggered": true,
         "top1_regime_hit": false,
         "top2_regime_hit": false,
-        "brier_score": 0.783,
+        "brier_score": 0.8018,
         "A": {
           "triggered": false,
           "entry_price": null,
@@ -3760,7 +3760,7 @@
         "any_ab_triggered": true,
         "top1_regime_hit": false,
         "top2_regime_hit": false,
-        "brier_score": 0.783,
+        "brier_score": 0.8018,
         "A": {
           "triggered": false,
           "entry_price": null,
@@ -3815,7 +3815,7 @@
         "close_in_core": true,
         "had_vol_calibration": true,
         "calibration_notes": [
-          "A支撑带由[7.486~7.5]校准至1×日内波动下沿[7.553~7.593]"
+          "A支撑带由[7.486~7.5](1.6×日波幅)校准至1×日内波动下沿[7.553~7.593]"
         ],
         "archetype_cn": "常态震荡 · 围绕日内波幅走廊双向博弈"
       },
@@ -3843,7 +3843,7 @@
         "B": [
           7.659,
           7.673,
-          7.492,
+          7.593,
           7.69
         ]
       }
@@ -3879,10 +3879,10 @@
         "C_down": 13
       },
       "v2_probs": {
-        "A": 39,
-        "B": 26,
-        "C_up": 29,
-        "C_down": 6
+        "A": 37,
+        "B": 24,
+        "C_up": 27,
+        "C_down": 12
       },
       "v1": {
         "top1": "A",
@@ -3932,7 +3932,7 @@
         "any_ab_triggered": true,
         "top1_regime_hit": true,
         "top2_regime_hit": true,
-        "brier_score": 0.5274,
+        "brier_score": 0.5418,
         "A": {
           "triggered": false,
           "entry_price": null,
@@ -4014,7 +4014,7 @@
         "any_ab_triggered": true,
         "top1_regime_hit": true,
         "top2_regime_hit": true,
-        "brier_score": 0.5274,
+        "brier_score": 0.5418,
         "A": {
           "triggered": false,
           "entry_price": null,
@@ -4069,7 +4069,7 @@
         "close_in_core": true,
         "had_vol_calibration": true,
         "calibration_notes": [
-          "A支撑带由[0.531~0.533]校准至15m中枢GG[0.547~0.565]",
+          "A支撑带由[0.531~0.533](1.5×日波幅)校准至15m中枢GG[0.557~0.565]",
           "B失效 0.584→0.586(防5m毛刺)"
         ],
         "archetype_cn": "常态震荡 · 围绕日内波幅走廊双向博弈"
@@ -4090,15 +4090,15 @@
       },
       "v2_levels": {
         "A": [
-          0.547,
+          0.557,
           0.565,
-          0.565,
-          0.543
+          0.58,
+          0.553
         ],
         "B": [
           0.58,
           0.582,
-          0.532,
+          0.565,
           0.586
         ]
       }
@@ -4350,7 +4350,7 @@
         "B": [
           7.717,
           7.735,
-          7.707,
+          7.683,
           7.752
         ]
       }
@@ -4386,10 +4386,10 @@
         "C_down": 23
       },
       "v2_probs": {
-        "A": 30,
-        "B": 42,
-        "C_up": 14,
-        "C_down": 14
+        "A": 27,
+        "B": 37,
+        "C_up": 12,
+        "C_down": 24
       },
       "v1": {
         "top1": "B",
@@ -4439,15 +4439,15 @@
         "any_ab_triggered": true,
         "top1_regime_hit": false,
         "top2_regime_hit": true,
-        "brier_score": 0.7056,
+        "brier_score": 0.7418,
         "A": {
           "triggered": true,
           "entry_price": 0.576,
           "entry_time": "2026-12-11 09:35",
-          "exit_price": 0.565,
-          "exit_time": "2026-12-11 09:40",
-          "outcome": "target1_hit",
-          "pnl_pct": -1.91,
+          "exit_price": 0.575,
+          "exit_time": "2026-12-11 15:00",
+          "outcome": "eod_close",
+          "pnl_pct": -0.174,
           "false_wick_out": false
         },
         "B": {
@@ -4461,15 +4461,15 @@
           "false_wick_out": false
         },
         "C_up_triggered": false,
-        "C_down_triggered": false,
+        "C_down_triggered": true,
         "trades_count": 1,
-        "target1_hits": 1,
+        "target1_hits": 0,
         "stop_losses": 0,
         "false_wick_outs": 0,
         "winning_trades": 0,
-        "weighted_pnl_pct": -1.91,
+        "weighted_pnl_pct": -0.174,
         "top1_pnl_pct": 0.0,
-        "sum_ab_pnl_pct": -1.91,
+        "sum_ab_pnl_pct": -0.174,
         "day_high": 0.58,
         "day_low": 0.563
       },
@@ -4518,18 +4518,18 @@
         "top1": "B",
         "top2": "A",
         "top1_triggered": false,
-        "any_ab_triggered": false,
+        "any_ab_triggered": true,
         "top1_regime_hit": false,
         "top2_regime_hit": true,
-        "brier_score": 0.7056,
+        "brier_score": 0.7418,
         "A": {
-          "triggered": false,
-          "entry_price": null,
-          "entry_time": null,
-          "exit_price": null,
-          "exit_time": null,
-          "outcome": "not_triggered",
-          "pnl_pct": 0.0,
+          "triggered": true,
+          "entry_price": 0.571,
+          "entry_time": "2026-12-11 09:45",
+          "exit_price": 0.575,
+          "exit_time": "2026-12-11 15:00",
+          "outcome": "eod_close",
+          "pnl_pct": 0.701,
           "false_wick_out": false
         },
         "B": {
@@ -4543,15 +4543,15 @@
           "false_wick_out": false
         },
         "C_up_triggered": false,
-        "C_down_triggered": false,
-        "trades_count": 0,
+        "C_down_triggered": true,
+        "trades_count": 1,
         "target1_hits": 0,
         "stop_losses": 0,
         "false_wick_outs": 0,
-        "winning_trades": 0,
-        "weighted_pnl_pct": 0.0,
+        "winning_trades": 1,
+        "weighted_pnl_pct": 0.701,
         "top1_pnl_pct": 0.0,
-        "sum_ab_pnl_pct": 0,
+        "sum_ab_pnl_pct": 0.701,
         "day_high": 0.58,
         "day_low": 0.563
       },
@@ -4576,7 +4576,7 @@
         "close_in_core": true,
         "had_vol_calibration": true,
         "calibration_notes": [
-          "A支撑带由[0.531~0.533]校准至5m笔端点[0.565~0.578]",
+          "A支撑带由[0.531~0.533](1.8×日波幅)校准至5m笔端点[0.568~0.578]",
           "B失效 0.6→0.606(防5m毛刺)"
         ],
         "archetype_cn": "高波双向拉锯 · 宽幅扫盘（先探边界再折返）"
@@ -4597,15 +4597,15 @@
       },
       "v2_levels": {
         "A": [
-          0.565,
+          0.568,
           0.578,
-          0.565,
-          0.557
+          0.596,
+          0.56
         ],
         "B": [
           0.596,
           0.598,
-          0.532,
+          0.578,
           0.606
         ]
       }
@@ -4895,10 +4895,10 @@
         "C_down": 11
       },
       "v2_probs": {
-        "A": 41,
-        "B": 24,
-        "C_up": 29,
-        "C_down": 6
+        "A": 39,
+        "B": 22,
+        "C_up": 27,
+        "C_down": 12
       },
       "v1": {
         "top1": "A",
@@ -4948,25 +4948,25 @@
         "any_ab_triggered": true,
         "top1_regime_hit": false,
         "top2_regime_hit": false,
-        "brier_score": 0.8334,
+        "brier_score": 0.8478,
         "A": {
           "triggered": true,
           "entry_price": 0.563,
           "entry_time": "2026-12-14 13:35",
-          "exit_price": 0.565,
-          "exit_time": "2026-12-14 14:00",
-          "outcome": "target1_hit",
-          "pnl_pct": 0.355,
+          "exit_price": 0.564,
+          "exit_time": "2026-12-14 15:00",
+          "outcome": "eod_close",
+          "pnl_pct": 0.178,
           "false_wick_out": false
         },
         "B": {
           "triggered": true,
           "entry_price": 0.58,
           "entry_time": "2026-12-14 09:35",
-          "exit_price": 0.564,
-          "exit_time": "2026-12-14 15:00",
-          "outcome": "eod_close",
-          "pnl_pct": 2.759,
+          "exit_price": 0.563,
+          "exit_time": "2026-12-14 13:35",
+          "outcome": "target1_hit",
+          "pnl_pct": 2.931,
           "false_wick_out": false
         },
         "C_up_triggered": false,
@@ -4976,9 +4976,9 @@
         "stop_losses": 0,
         "false_wick_outs": 0,
         "winning_trades": 2,
-        "weighted_pnl_pct": 1.243,
-        "top1_pnl_pct": 0.355,
-        "sum_ab_pnl_pct": 3.114,
+        "weighted_pnl_pct": 1.171,
+        "top1_pnl_pct": 0.178,
+        "sum_ab_pnl_pct": 3.109,
         "day_high": 0.581,
         "day_low": 0.56
       },
@@ -5030,25 +5030,25 @@
         "any_ab_triggered": true,
         "top1_regime_hit": false,
         "top2_regime_hit": false,
-        "brier_score": 0.8334,
+        "brier_score": 0.8478,
         "A": {
           "triggered": true,
           "entry_price": 0.562,
           "entry_time": "2026-12-14 13:40",
-          "exit_price": 0.565,
-          "exit_time": "2026-12-14 14:00",
-          "outcome": "target1_hit",
-          "pnl_pct": 0.534,
+          "exit_price": 0.564,
+          "exit_time": "2026-12-14 15:00",
+          "outcome": "eod_close",
+          "pnl_pct": 0.356,
           "false_wick_out": false
         },
         "B": {
           "triggered": true,
           "entry_price": 0.576,
           "entry_time": "2026-12-14 09:35",
-          "exit_price": 0.564,
-          "exit_time": "2026-12-14 15:00",
-          "outcome": "eod_close",
-          "pnl_pct": 2.083,
+          "exit_price": 0.563,
+          "exit_time": "2026-12-14 13:35",
+          "outcome": "target1_hit",
+          "pnl_pct": 2.257,
           "false_wick_out": false
         },
         "C_up_triggered": false,
@@ -5058,9 +5058,9 @@
         "stop_losses": 0,
         "false_wick_outs": 0,
         "winning_trades": 2,
-        "weighted_pnl_pct": 1.106,
-        "top1_pnl_pct": 0.534,
-        "sum_ab_pnl_pct": 2.617,
+        "weighted_pnl_pct": 1.042,
+        "top1_pnl_pct": 0.356,
+        "sum_ab_pnl_pct": 2.613,
         "day_high": 0.581,
         "day_low": 0.56
       },
@@ -5085,7 +5085,7 @@
         "close_in_core": true,
         "had_vol_calibration": true,
         "calibration_notes": [
-          "A支撑带由[0.531~0.533]校准至5m笔端点[0.545~0.563]",
+          "A支撑带由[0.531~0.533](1.3×日波幅)校准至5m笔端点[0.555~0.563]",
           "B失效 0.58→0.583(防5m毛刺)"
         ],
         "archetype_cn": "高波偏多 · 放量上攻测试突破"
@@ -5106,15 +5106,15 @@
       },
       "v2_levels": {
         "A": [
-          0.545,
+          0.555,
           0.563,
-          0.565,
-          0.54
+          0.576,
+          0.55
         ],
         "B": [
           0.576,
           0.578,
-          0.532,
+          0.563,
           0.583
         ]
       }
@@ -5910,10 +5910,10 @@
         "C_down": 20
       },
       "v2_probs": {
-        "A": 37,
-        "B": 32,
-        "C_up": 21,
-        "C_down": 10
+        "A": 33,
+        "B": 28,
+        "C_up": 18,
+        "C_down": 21
       },
       "v1": {
         "top1": "A",
@@ -5963,7 +5963,7 @@
         "any_ab_triggered": true,
         "top1_regime_hit": true,
         "top2_regime_hit": true,
-        "brier_score": 0.5534,
+        "brier_score": 0.6038,
         "A": {
           "triggered": false,
           "entry_price": null,
@@ -6045,7 +6045,7 @@
         "any_ab_triggered": true,
         "top1_regime_hit": true,
         "top2_regime_hit": true,
-        "brier_score": 0.5534,
+        "brier_score": 0.6038,
         "A": {
           "triggered": false,
           "entry_price": null,
@@ -6100,7 +6100,7 @@
         "close_in_core": true,
         "had_vol_calibration": true,
         "calibration_notes": [
-          "A支撑带由[0.533~0.539]校准至5m笔端点[0.563~0.57]"
+          "A支撑带由[0.533~0.539](1.4×日波幅)校准至5m笔端点[0.563~0.57]"
         ],
         "archetype_cn": "高波双向拉锯 · 宽幅扫盘（先探边界再折返）"
       },
@@ -6122,13 +6122,13 @@
         "A": [
           0.563,
           0.57,
-          0.563,
+          0.586,
           0.557
         ],
         "B": [
           0.586,
           0.592,
-          0.535,
+          0.57,
           0.599
         ]
       }
@@ -6418,10 +6418,10 @@
         "C_down": 10
       },
       "v2_probs": {
-        "A": 40,
-        "B": 23,
-        "C_up": 31,
-        "C_down": 6
+        "A": 38,
+        "B": 22,
+        "C_up": 29,
+        "C_down": 11
       },
       "v1": {
         "top1": "A",
@@ -6471,25 +6471,25 @@
         "any_ab_triggered": true,
         "top1_regime_hit": false,
         "top2_regime_hit": false,
-        "brier_score": 0.8526,
+        "brier_score": 0.849,
         "A": {
           "triggered": true,
           "entry_price": 0.57,
           "entry_time": "2026-12-17 13:15",
-          "exit_price": 0.563,
-          "exit_time": "2026-12-17 13:20",
-          "outcome": "target1_hit",
-          "pnl_pct": -1.228,
+          "exit_price": 0.572,
+          "exit_time": "2026-12-17 15:00",
+          "outcome": "eod_close",
+          "pnl_pct": 0.351,
           "false_wick_out": false
         },
         "B": {
           "triggered": true,
           "entry_price": 0.585,
           "entry_time": "2026-12-17 09:35",
-          "exit_price": 0.572,
-          "exit_time": "2026-12-17 15:00",
-          "outcome": "eod_close",
-          "pnl_pct": 2.222,
+          "exit_price": 0.57,
+          "exit_time": "2026-12-17 13:15",
+          "outcome": "target1_hit",
+          "pnl_pct": 2.564,
           "false_wick_out": false
         },
         "C_up_triggered": false,
@@ -6498,10 +6498,10 @@
         "target1_hits": 1,
         "stop_losses": 0,
         "false_wick_outs": 0,
-        "winning_trades": 1,
-        "weighted_pnl_pct": 0.032,
-        "top1_pnl_pct": -1.228,
-        "sum_ab_pnl_pct": 0.994,
+        "winning_trades": 2,
+        "weighted_pnl_pct": 1.162,
+        "top1_pnl_pct": 0.351,
+        "sum_ab_pnl_pct": 2.915,
         "day_high": 0.588,
         "day_low": 0.57
       },
@@ -6549,41 +6549,41 @@
       "v2_5m": {
         "top1": "A",
         "top2": "C_up",
-        "top1_triggered": false,
+        "top1_triggered": true,
         "any_ab_triggered": true,
         "top1_regime_hit": false,
         "top2_regime_hit": false,
-        "brier_score": 0.8526,
+        "brier_score": 0.849,
         "A": {
-          "triggered": false,
-          "entry_price": null,
-          "entry_time": null,
-          "exit_price": null,
-          "exit_time": null,
-          "outcome": "not_triggered",
-          "pnl_pct": 0.0,
+          "triggered": true,
+          "entry_price": 0.575,
+          "entry_time": "2026-12-17 13:15",
+          "exit_price": 0.572,
+          "exit_time": "2026-12-17 15:00",
+          "outcome": "eod_close",
+          "pnl_pct": -0.522,
           "false_wick_out": false
         },
         "B": {
           "triggered": true,
           "entry_price": 0.582,
           "entry_time": "2026-12-17 09:35",
-          "exit_price": 0.572,
-          "exit_time": "2026-12-17 15:00",
-          "outcome": "eod_close",
-          "pnl_pct": 1.718,
+          "exit_price": 0.57,
+          "exit_time": "2026-12-17 13:15",
+          "outcome": "target1_hit",
+          "pnl_pct": 2.062,
           "false_wick_out": false
         },
         "C_up_triggered": false,
         "C_down_triggered": false,
-        "trades_count": 1,
-        "target1_hits": 0,
+        "trades_count": 2,
+        "target1_hits": 1,
         "stop_losses": 0,
         "false_wick_outs": 0,
         "winning_trades": 1,
-        "weighted_pnl_pct": 1.718,
-        "top1_pnl_pct": 0.0,
-        "sum_ab_pnl_pct": 1.718,
+        "weighted_pnl_pct": 0.425,
+        "top1_pnl_pct": -0.522,
+        "sum_ab_pnl_pct": 1.54,
         "day_high": 0.588,
         "day_low": 0.57
       },
@@ -6608,7 +6608,7 @@
         "close_in_core": true,
         "had_vol_calibration": true,
         "calibration_notes": [
-          "A支撑带由[0.533~0.539]校准至5m笔端点[0.563~0.57]"
+          "A支撑带由[0.533~0.539](1.3×日波幅)校准至5m笔端点[0.563~0.57]"
         ],
         "archetype_cn": "高波偏多 · 放量上攻测试突破"
       },
@@ -6630,13 +6630,13 @@
         "A": [
           0.563,
           0.57,
-          0.563,
+          0.584,
           0.558
         ],
         "B": [
           0.584,
           0.59,
-          0.535,
+          0.57,
           0.597
         ]
       }
@@ -7432,10 +7432,10 @@
         "C_down": 13
       },
       "v2_probs": {
-        "A": 46,
-        "B": 29,
-        "C_up": 20,
-        "C_down": 5
+        "A": 44,
+        "B": 27,
+        "C_up": 19,
+        "C_down": 10
       },
       "v1": {
         "top1": "A",
@@ -7485,7 +7485,7 @@
         "any_ab_triggered": true,
         "top1_regime_hit": false,
         "top2_regime_hit": true,
-        "brier_score": 0.7582,
+        "brier_score": 0.7726,
         "A": {
           "triggered": false,
           "entry_price": null,
@@ -7567,7 +7567,7 @@
         "any_ab_triggered": true,
         "top1_regime_hit": false,
         "top2_regime_hit": true,
-        "brier_score": 0.7582,
+        "brier_score": 0.7726,
         "A": {
           "triggered": false,
           "entry_price": null,
@@ -7622,7 +7622,7 @@
         "close_in_core": true,
         "had_vol_calibration": true,
         "calibration_notes": [
-          "A支撑带由[0.533~0.539]校准至15m笔端点[0.56~0.563]"
+          "A支撑带由[0.533~0.539](1.4×日波幅)校准至15m笔端点[0.56~0.563]"
         ],
         "archetype_cn": "缩波温和修复 · 缓步抬升为主"
       },
@@ -7644,13 +7644,13 @@
         "A": [
           0.56,
           0.563,
-          0.563,
+          0.577,
           0.556
         ],
         "B": [
           0.577,
           0.583,
-          0.535,
+          0.563,
           0.59
         ]
       }
@@ -9422,7 +9422,7 @@
         "A": [
           776.82,
           778.23,
-          779.42,
+          781.46,
           773.04
         ],
         "B": [
@@ -11208,7 +11208,7 @@
         "B": [
           7.488,
           7.492,
-          7.462,
+          7.428,
           7.502
         ]
       }
@@ -11717,7 +11717,7 @@
         "B": [
           784.4,
           788.72,
-          783.68,
+          774.36,
           790.3
         ]
       }
@@ -11811,10 +11811,10 @@
           "triggered": true,
           "entry_price": 7.372,
           "entry_time": "2026-12-29 09:40",
-          "exit_price": 7.382,
-          "exit_time": "2026-12-29 14:00",
-          "outcome": "target1_hit",
-          "pnl_pct": 0.136,
+          "exit_price": 7.386,
+          "exit_time": "2026-12-29 15:00",
+          "outcome": "eod_close",
+          "pnl_pct": 0.19,
           "false_wick_out": false
         },
         "B": {
@@ -11830,13 +11830,13 @@
         "C_up_triggered": false,
         "C_down_triggered": false,
         "trades_count": 2,
-        "target1_hits": 1,
+        "target1_hits": 0,
         "stop_losses": 0,
         "false_wick_outs": 0,
         "winning_trades": 1,
-        "weighted_pnl_pct": 0.051,
-        "top1_pnl_pct": 0.136,
-        "sum_ab_pnl_pct": 0.082,
+        "weighted_pnl_pct": 0.08,
+        "top1_pnl_pct": 0.19,
+        "sum_ab_pnl_pct": 0.136,
         "day_high": 7.394,
         "day_low": 7.343
       },
@@ -11893,10 +11893,10 @@
           "triggered": true,
           "entry_price": 7.368,
           "entry_time": "2026-12-29 09:50",
-          "exit_price": 7.382,
-          "exit_time": "2026-12-29 14:00",
-          "outcome": "target1_hit",
-          "pnl_pct": 0.19,
+          "exit_price": 7.386,
+          "exit_time": "2026-12-29 15:00",
+          "outcome": "eod_close",
+          "pnl_pct": 0.244,
           "false_wick_out": false
         },
         "B": {
@@ -11912,13 +11912,13 @@
         "C_up_triggered": false,
         "C_down_triggered": false,
         "trades_count": 2,
-        "target1_hits": 1,
+        "target1_hits": 0,
         "stop_losses": 0,
         "false_wick_outs": 0,
         "winning_trades": 1,
-        "weighted_pnl_pct": 0.056,
-        "top1_pnl_pct": 0.19,
-        "sum_ab_pnl_pct": 0.082,
+        "weighted_pnl_pct": 0.086,
+        "top1_pnl_pct": 0.244,
+        "sum_ab_pnl_pct": 0.136,
         "day_high": 7.394,
         "day_low": 7.343
       },
@@ -11965,7 +11965,7 @@
         "A": [
           7.359,
           7.372,
-          7.382,
+          7.461,
           7.34
         ],
         "B": [
