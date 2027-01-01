@@ -76,8 +76,8 @@ from scheduled_report import (  # noqa: E402
     render_enhanced_summary,
 )
 from us_market_watch import (  # noqa: E402
-    GOLD_LINKED_TICKERS,
-    SEMI_LINKED_TICKERS,
+    GOLD_US_TICKERS,
+    SEMI_US_TICKERS,
     strip_internal_tails,
 )
 
@@ -121,10 +121,9 @@ def prefetch_all_symbol_bars(symbols: List[str], levels: List[str]) -> Dict[str,
 
 def prefetch_us_history() -> Dict[str, Any]:
     """Fetch historical daily bars for US linked tickers + 15m bars for GC=F."""
-    all_specs = GOLD_LINKED_TICKERS + SEMI_LINKED_TICKERS
+    all_specs = GOLD_US_TICKERS + SEMI_US_TICKERS
     daily_map: Dict[str, pd.DataFrame] = {}
-    for spec in all_specs:
-        sym = spec["symbol"]
+    for sym, _label_cn, _kind in all_specs:
         try:
             df = yf.download(sym, period="3mo", interval="1d", progress=False, auto_adjust=False)
             if df is None or df.empty:
@@ -177,28 +176,27 @@ def build_point_in_time_us_watch(us_hist: Dict[str, Any], target_day: date) -> D
     daily_map = us_hist["daily"]
     gc_tail = [r for r in us_hist["gc_15m"] if r["t_cst"] < cutoff_cst_str]
 
-    def _build_quotes(specs: List[Dict[str, str]]) -> List[Dict[str, Any]]:
+    def _build_quotes(specs: List[Tuple[str, str, str]]) -> List[Dict[str, Any]]:
         out: List[Dict[str, Any]] = []
-        for spec in specs:
-            sym = spec["symbol"]
+        for sym, label_cn, kind in specs:
             df = daily_map.get(sym)
             if df is None or df.empty:
-                out.append({"symbol": sym, "label_cn": spec["label_cn"], "kind": spec["kind"], "ok": False})
+                out.append({"symbol": sym, "label_cn": label_cn, "kind": kind, "ok": False})
                 continue
             sub = df[df["date_str"] < cutoff_date_str]
             if len(sub) < 2:
-                out.append({"symbol": sym, "label_cn": spec["label_cn"], "kind": spec["kind"], "ok": False})
+                out.append({"symbol": sym, "label_cn": label_cn, "kind": kind, "ok": False})
                 continue
             assert sub["date_str"].iloc[-1] < cutoff_date_str, f"Look-ahead leak on {sym}!"
             cur_p = float(sub["close"].iloc[-1])
             prev_p = float(sub["close"].iloc[-2])
             chg_pct = round(((cur_p - prev_p) / prev_p) * 100.0, 2) if prev_p else 0.0
-            chg_bp = round((cur_p - prev_p) * 100.0, 1) if spec["kind"] == "yield" else None
-            dec = 4 if spec["kind"] == "fx" else 2
+            chg_bp = round((cur_p - prev_p) * 100.0, 1) if kind == "yield" else None
+            dec = 4 if kind == "fx" else 2
             rec: Dict[str, Any] = {
                 "symbol": sym,
-                "label_cn": spec["label_cn"],
-                "kind": spec["kind"],
+                "label_cn": label_cn,
+                "kind": kind,
                 "ok": True,
                 "price": round(cur_p, dec),
                 "prev_close": round(prev_p, dec),
@@ -211,8 +209,8 @@ def build_point_in_time_us_watch(us_hist: Dict[str, Any], target_day: date) -> D
             out.append(rec)
         return out
 
-    gold_q = _build_quotes(GOLD_LINKED_TICKERS)
-    semi_q = _build_quotes(SEMI_LINKED_TICKERS)
+    gold_q = _build_quotes(GOLD_US_TICKERS)
+    semi_q = _build_quotes(SEMI_US_TICKERS)
 
     gmap = {q["symbol"]: q for q in gold_q if q.get("ok")}
     smap = {q["symbol"]: q for q in semi_q if q.get("ok")}
