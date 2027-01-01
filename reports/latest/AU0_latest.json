@@ -3,7 +3,7 @@
   "display_name": "沪金主力 (AU0)",
   "asset_type": "future",
   "mode": "daily_15m",
-  "generated_at_cst": "2027-01-01 08:03:52",
+  "generated_at_cst": "2027-01-01 12:19:04",
   "fallback_used": false,
   "fallback_warning": "",
   "latest_price": 769.8,
@@ -7219,7 +7219,7 @@
     ]
   },
   "macro_events": {
-    "fetched_at_cst": "2027-01-01 08:03:52",
+    "fetched_at_cst": "2027-01-01 12:19:04",
     "window_days": 2,
     "calendar_status": "ok",
     "events": [
@@ -7280,7 +7280,7 @@
     ]
   },
   "us_overnight": {
-    "fetched_at_cst": "2027-01-01 08:03:52",
+    "fetched_at_cst": "2027-01-01 12:19:04",
     "relevant_quotes": [
       {
         "symbol": "GC=F",
@@ -7300,12 +7300,12 @@
         "label_cn": "SPDR黄金ETF",
         "kind": "price",
         "ok": true,
-        "price": 327.35,
+        "price": 327.06,
         "prev_close": 322.23,
-        "change": 5.12,
-        "change_pct": 1.59,
+        "change": 4.83,
+        "change_pct": 1.5,
         "change_bp": null,
-        "latest_time_cst": "2027-01-01 07:56",
+        "latest_time_cst": "2027-01-01 08:45",
         "error": ""
       },
       {
@@ -7326,12 +7326,12 @@
         "label_cn": "美元指数(DXY)",
         "kind": "index",
         "ok": true,
-        "price": 107.45,
-        "prev_close": 107.0,
-        "change": 0.45,
-        "change_pct": 0.42,
+        "price": 107.0,
+        "prev_close": 106.81,
+        "change": 0.19,
+        "change_pct": 0.18,
         "change_bp": null,
-        "latest_time_cst": "2027-01-01 07:00",
+        "latest_time_cst": "2026-12-31 12:45",
         "error": ""
       },
       {
@@ -7352,16 +7352,16 @@
         "label_cn": "美元/人民币",
         "kind": "fx",
         "ok": true,
-        "price": 6.6654,
+        "price": 6.665,
         "prev_close": 6.7052,
-        "change": -0.0398,
-        "change_pct": -0.59,
+        "change": -0.0402,
+        "change_pct": -0.6,
         "change_bp": null,
-        "latest_time_cst": "2027-01-01 07:15",
+        "latest_time_cst": "2027-01-01 11:45",
         "error": ""
       }
     ],
-    "summary_cn": "COMEX金(GC=F) 3588.9 (+1.56%) ｜ GLD 327.35 (+1.59%) ｜ DXY 107.45 (+0.42%) ｜ US10Y 5.2% (+14.4bp)",
+    "summary_cn": "COMEX金(GC=F) 3588.9 (+1.56%) ｜ GLD 327.06 (+1.50%) ｜ DXY 107.0 (+0.18%) ｜ US10Y 5.2% (+14.4bp)",
     "breaking_news": [
       {
         "bucket": "gold_macro",
@@ -7372,10 +7372,24 @@
           "贵金属异动"
         ],
         "score": 6,
-        "time_cst": "2027-01-01 03:52",
+        "time_cst": "2027-01-01 11:45",
         "title": "Gold News: Gold Rally Defies Stronger Dollar as 10-Year Yield Tops 5.2%",
         "source": "FXEmpire",
         "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNQWdYdUdpeVJDNWowWDZSeHBLLTFyRVhSN2x5N2dPZGtUbmJscldzcExqT3J1Q1dMaGxPdDIxdFRHb25zS2FLYll3M3ZoWlBVSXRrZ1dhLWEyWWZFZG0wcVJ6Y2RvZWdkSG9wYXdMeWgxUlc3RDdkY3hOcVlLWWt3QVFvbnMxU0VldmdHZFhpelg4WF9mMlB4U0VLdkNiZU53dml3YmZOVEJlb3Y5clRNSDlPMUd3eHp1LUh5OQ?oc=5"
+      },
+      {
+        "bucket": "gold_macro",
+        "bucket_cn": "黄金/宏观",
+        "tags": [
+          "美债/利率",
+          "美元/汇率",
+          "突发地缘"
+        ],
+        "score": 6,
+        "time_cst": "2027-01-01 02:05",
+        "title": "Iran Strike Fears Send 10-Year Treasury Yield to Six-Week High of 5.18% as Dollar Hits Multi-Year Peak",
+        "source": "BigGo Finance",
+        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1WbUhHSm5hRmNXbGJJMmFFcFFfMXBNSTFoN0IzX281MjZsdmkyS29IMldueGtqTTFRTnVPNjlPY19zTjRDTzBFYjhiTUFnaXNwOUJldEdOYlBRenhvcnVBcW90SnNiTzhxTHJqOEt3Tk5TVmpDdEE?oc=5"
       },
       {
         "bucket": "gold_macro",
@@ -7399,10 +7413,22 @@
           "贵金属异动"
         ],
         "score": 6,
-        "time_cst": "2026-12-31 08:44",
-        "title": "Gold News: Gold Price Struggles with Firm Yields and Dollar as Traders Await Fed Minutes",
-        "source": "FXEmpire",
-        "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNcFlrS0FXaDJFUkw0ay1MQ3VvMWN3cVQtVzRzRmZvWVppc3hIdHhPSDNYaXZhMTRJWmNMOE5VQVFVRVI1RWZVdGQ5cFE5RkViZXFCNTV4dHFaa0wybFItd3BrYXJ3NktzSDZ0a3FEWHJpQmxJeXFaNWUtN2U2aV9TZ0VkM0lrR183TnNLU1RZcE1SWmE4Y2UxVERzcjhuMDRGYTlvMnZLeHFWNUd3ODZHdnZ0RTgyYjJEenNVYkhCSVYzUHBrTHdpY1BycjA0eDVsR3VEaQ?oc=5"
+        "time_cst": "2026-12-31 21:25",
+        "title": "Gold Seen Rebounding to $4,000 in 2027 as Fed Rate Path and Weaker Dollar Shift Into Focus",
+        "source": "BigGo Finance",
+        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1jT2E3MEZlUk1yaXJDcHJfTFI2eC1nR1ZGLXJYdW5Kd19jQVpMZ2FqeG1JRGxNS01SMkFHUTJySHZUVmhMaWdyeTdtRXZXTmR0dVozaE5ZU3BNVWVCYzJzMTF6Q3VxbFdKSWhTemxPc0FoNnZYR2c?oc=5"
+      },
+      {
+        "bucket": "geopolitics",
+        "bucket_cn": "突发地缘",
+        "tags": [
+          "突发地缘"
+        ],
+        "score": 4,
+        "time_cst": "2027-01-01 12:15",
+        "title": "Trump Signals No Immediate Iran Strikes, But Issues Fresh Warning as Tehran Threatens Retaliation; Oil Prices Surge",
+        "source": "Dynamite News",
+        "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQR3dTTUxLbTdqcEpGZE5YR2xGUzF2bldyWkZEZ1NzRGxyQll4M1BlWkozYTRmM2JUUlRLTFlJSDI3ZTFiTEppU1g4eDQyWG1TNllwdEZvMi10QzVFWkpHVnBYVmhFZ1NtaG5ZbUEwSWFrSkZGeFNqU0xISFNOLW5DUUFuUlJXSlNDRlljQ1hUNlpKVEdUa1UzVWtwSTJ6aHZkdFQyZNIBqgFBVV95cUxPUTVzR1l5dTIyRkxqZmhROWl6a2hUQjlzV2tUU2dubWswaF9xWWUya0Rjbmx5QkNZUGJ1MDF1NmdWTVpIWnoxanQyNXBuaUd1a3N0dUhvY0tVVmZRbkdxeEtxbjFnclhNUXJKSHBxQnk0Q2JZUDdjc2xNU3dROThTbjdhSGZjZ0RUc3dvcmEyN05QMDJlak8wZ09SZ3dwdUdqTk0wOVozSjdkdw?oc=5"
       },
       {
         "bucket": "gold_macro",
@@ -7415,30 +7441,6 @@
         "title": "US yields surge in 2026 as the Fed/Markets gets it wrong",
         "source": "investingLive",
         "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOTGVidmt5RzZ2WXlFS2JzQ215WDVuSU5mYW85RDdwbWV1dFBTNlNxaUY1WGVNTTdxdF80VnI5OVE5Rm56QlVXOXBYWUJONVF3OGg4NzFtWGJrMjVEMU5laVpmYkRMRnRJRUh1RFZJMzBmX2lSWnhTVUZqT2JkdzdQdElzOExNWkl1UjRKaWczZkF3Zw?oc=5"
-      },
-      {
-        "bucket": "geopolitics",
-        "bucket_cn": "突发地缘",
-        "tags": [
-          "突发地缘"
-        ],
-        "score": 4,
-        "time_cst": "2027-01-01 02:35",
-        "title": "International Oil Prices Surge Nearly 6% on Fears of Renewed US-Iran Conflict…Trump Says \"No Decision Yet\"",
-        "source": "BigGo Finance",
-        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE54bjNJVEtFZEVxRW5jckJHdTdBcUdtRDNrbWk0cTNTNWNpTnFsRGpSdWdtRFQ5c0xGX2NkY1hFOXJ5Q0lZbGtjc0RKeEhCQTU4cDg5QXpPLUp3UzJRVDJYaWMydE51UTF6a3VvOERnaEVTTDhxVXc?oc=5"
-      },
-      {
-        "bucket": "gold_macro",
-        "bucket_cn": "黄金/宏观",
-        "tags": [
-          "美债/利率"
-        ],
-        "score": 4,
-        "time_cst": "2027-01-01 01:01",
-        "title": "US Bond market today: 10-year, 30-year, 2-year Treasuries yields see historic jump ahead of New Year",
-        "source": "The Economic Times",
-        "url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxQakNZd0M1TTN0RFdFNlBtZl9GMHhRR2RoUFM4YWwyVFJtUlE0eXlFczd6UllsVjN2M1YzTTlacTdBWmdlYklJTU1UVVFCaUUwN1A1ZGdrWHhmWlpHcEsxWHhXWXduZE51dmZRWDVuZm5nN2VhakNpb0ctSjk5U0huQV9SbmFmWkFzQ2cwZU9yYnlzckhQRm0tMkdLczNYWWZrWF96aEJMaWwyYUtZQzFESnMxWEdLX3llaGdieU0wQ2VVLWp0R2FkVFVFM1hFSmkteXg0c2VXZGlFazdJLXVTZjBTU3VtZmREUkFHQzlaS05obzQ4U2dhbzdB0gH_AUFVX3lxTE9tRW1YNmQ1M2o5blV5V0NoWjI2aTd5SEozeFhHbTJCdXZZNm9QclBVX2Q3VlU0akVHN1R5b3lpb3kwS1U1WlR3dWpfa2g0b3lhX3NmYTB3TzJCczhSLVNzeGFwb05QUzhrOV9ibGkxTFBLa0pqV2hkUW1qV2t2S19KdjNQaFYydlMxVG1QWGU5N0IxcHNiTFdvZnY2eklWa3lrRk91d3J0QlJRVDBpazB2NlYxX2pjRXp1WFBycFhRNS1pdGRTRUhObmg3T000ZTl3OEpZZURGaWtvYi1UT1FXYkZvMFBsbXdYRUhaWGNwRlZldmZMeVNYRkhYYTJxMA?oc=5"
       }
     ]
   },
@@ -7458,12 +7460,12 @@
     ],
     "primary_scenario": "B",
     "secondary_scenario": "C_down",
-    "verdict_cn": "综合缠论结构(-1.8) + 美盘/汇率(+0.7) + 事件催化(-2.7) = 净偏向 -3.8：主概率路径为 **场景B · 冲高高抛（49%）**，次概率路径为 **场景C下 · 破位防守（23%）**。",
+    "verdict_cn": "综合缠论结构(-1.8) + 美盘/汇率(+0.6) + 事件催化(-2.7) = 净偏向 -3.9：主概率路径为 **场景B · 冲高高抛（49%）**，次概率路径为 **场景C下 · 破位防守（23%）**。",
     "score_breakdown": {
       "structure_score": -1.8,
-      "us_linkage_score": 0.67,
+      "us_linkage_score": 0.62,
       "event_score": -2.7,
-      "net_bias": -3.83,
+      "net_bias": -3.88,
       "structure_reasons": [
         "15m位于中枢下方(-2.2)",
         "5m出现2/3b买(+1.2)",
@@ -7471,10 +7473,10 @@
       ],
       "us_reasons": [
         "COMEX金+1.56%(+1.87)",
-        "GLD +1.59%(+0.80)",
-        "美元强势107.45(+0.42%)(-0.7)",
+        "GLD +1.50%(+0.75)",
+        "美元强势107.0(+0.18%)(-0.7)",
         "美债10Y高位5.2%(+14.4bp)(-0.7)",
-        "人民币升值USD/CNY -0.59%压制内盘金(-0.6)"
+        "人民币升值USD/CNY -0.60%压制内盘金(-0.6)"
       ],
       "event_reasons": [
         "FOMC偏鹰纪要/加息预期(-1.8)",

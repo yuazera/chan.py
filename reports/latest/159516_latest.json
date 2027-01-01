@@ -3,7 +3,7 @@
   "display_name": "半导体设备ETF (159516)",
   "asset_type": "etf",
   "mode": "daily_15m",
-  "generated_at_cst": "2027-01-01 08:03:52",
+  "generated_at_cst": "2027-01-01 12:19:04",
   "fallback_used": false,
   "fallback_warning": "",
   "latest_price": 0.517,
@@ -7132,8 +7132,8 @@
         "target2": 0.547,
         "invalidation": 0.494,
         "invalidation_text": "有效跌破 0.494 止损退出",
-        "prob_pct": 15,
-        "prob_rank_cn": "🥉 备选路径 (15%)",
+        "prob_pct": 14,
+        "prob_rank_cn": "🥉 备选路径 (14%)",
         "event_driver_cn": "15m底背驰叠加60m中枢下沿支撑，具备超跌修复动能",
         "event_adjustment_cn": "事件修正：09:30官方PMI落地后观察15m承接（09:45确认），不破 0.494 可利用底仓做正T，第一目标先看 0.536；节前不新增追高仓位。",
         "conditional_shift_cn": "若09:30官方制造业PMI ≥ 50.0（重返扩张）→ 场景A概率上调+10%主导盘面；若PMI ≤ 49.2 → 削减A仓位改防C下。",
@@ -7175,8 +7175,8 @@
         "target": 0.489,
         "invalidation": 0.498,
         "text": "有效跌破 0.496 且反抽不过 0.498 → 放弃抄底，下看 0.489",
-        "prob_pct": 22,
-        "prob_rank_cn": "🥈 次概率路径 (22%)",
+        "prob_pct": 23,
+        "prob_rank_cn": "🥈 次概率路径 (23%)",
         "event_driver_cn": "美股半导体设备连续杀跌（均值约-1.8%~-2.0%）+ FOMC鹰派利空全球科技股 → 若国内PMI偏弱将触发补跌破位",
         "event_adjustment_cn": "事件修正：有效跌破 0.496 停止左侧加仓，等待考验60m中枢下沿 0.489 企稳再评估。",
         "conditional_shift_cn": "若09:30官方PMI ≤ 49.2 且北向/科技权重走弱 → 场景C下概率跃升+12%直指0.489。",
@@ -7190,7 +7190,7 @@
     ]
   },
   "macro_events": {
-    "fetched_at_cst": "2027-01-01 08:03:52",
+    "fetched_at_cst": "2027-01-01 12:19:04",
     "window_days": 2,
     "calendar_status": "ok",
     "events": [
@@ -7251,19 +7251,19 @@
     ]
   },
   "us_overnight": {
-    "fetched_at_cst": "2027-01-01 08:03:52",
+    "fetched_at_cst": "2027-01-01 12:19:04",
     "relevant_quotes": [
       {
         "symbol": "SOXX",
         "label_cn": "费城半导体ETF(SOXX)",
         "kind": "price",
         "ok": true,
-        "price": 135.47,
+        "price": 135.38,
         "prev_close": 137.82,
-        "change": -2.35,
-        "change_pct": -1.71,
+        "change": -2.44,
+        "change_pct": -1.77,
         "change_bp": null,
-        "latest_time_cst": "2027-01-01 08:03",
+        "latest_time_cst": "2027-01-01 08:45",
         "error": ""
       },
       {
@@ -7271,12 +7271,12 @@
         "label_cn": "VanEck半导体ETF(SMH)",
         "kind": "price",
         "ok": true,
-        "price": 430.54,
+        "price": 430.33,
         "prev_close": 437.14,
-        "change": -6.6,
-        "change_pct": -1.51,
+        "change": -6.81,
+        "change_pct": -1.56,
         "change_bp": null,
-        "latest_time_cst": "2027-01-01 07:00",
+        "latest_time_cst": "2027-01-01 08:45",
         "error": ""
       },
       {
@@ -7323,10 +7323,10 @@
         "label_cn": "科磊(KLAC)",
         "kind": "price",
         "ok": true,
-        "price": 134.29,
+        "price": 134.18,
         "prev_close": 137.29,
-        "change": -3.0,
-        "change_pct": -2.19,
+        "change": -3.11,
+        "change_pct": -2.27,
         "change_bp": null,
         "latest_time_cst": "2027-01-01 04:45",
         "error": ""
@@ -7358,7 +7358,7 @@
         "error": ""
       }
     ],
-    "summary_cn": "SOXX -1.71% ｜ SMH -1.51% ｜ ASML -0.96% ｜ AMAT -1.66% ｜ LRCX -2.02% ｜ KLAC -2.19% ｜ 纳指 -0.93%",
+    "summary_cn": "SOXX -1.77% ｜ SMH -1.56% ｜ ASML -0.96% ｜ AMAT -1.66% ｜ LRCX -2.02% ｜ KLAC -2.27% ｜ 纳指 -0.93%",
     "breaking_news": [
       {
         "bucket": "geopolitics",
@@ -7367,10 +7367,10 @@
           "突发地缘"
         ],
         "score": 4,
-        "time_cst": "2027-01-01 02:35",
-        "title": "International Oil Prices Surge Nearly 6% on Fears of Renewed US-Iran Conflict…Trump Says \"No Decision Yet\"",
-        "source": "BigGo Finance",
-        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE54bjNJVEtFZEVxRW5jckJHdTdBcUdtRDNrbWk0cTNTNWNpTnFsRGpSdWdtRFQ5c0xGX2NkY1hFOXJ5Q0lZbGtjc0RKeEhCQTU4cDg5QXpPLUp3UzJRVDJYaWMydE51UTF6a3VvOERnaEVTTDhxVXc?oc=5"
+        "time_cst": "2027-01-01 12:15",
+        "title": "Trump Signals No Immediate Iran Strikes, But Issues Fresh Warning as Tehran Threatens Retaliation; Oil Prices Surge",
+        "source": "Dynamite News",
+        "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQR3dTTUxLbTdqcEpGZE5YR2xGUzF2bldyWkZEZ1NzRGxyQll4M1BlWkozYTRmM2JUUlRLTFlJSDI3ZTFiTEppU1g4eDQyWG1TNllwdEZvMi10QzVFWkpHVnBYVmhFZ1NtaG5ZbUEwSWFrSkZGeFNqU0xISFNOLW5DUUFuUlJXSlNDRlljQ1hUNlpKVEdUa1UzVWtwSTJ6aHZkdFQyZNIBqgFBVV95cUxPUTVzR1l5dTIyRkxqZmhROWl6a2hUQjlzV2tUU2dubWswaF9xWWUya0Rjbmx5QkNZUGJ1MDF1NmdWTVpIWnoxanQyNXBuaUd1a3N0dUhvY0tVVmZRbkdxeEtxbjFnclhNUXJKSHBxQnk0Q2JZUDdjc2xNU3dROThTbjdhSGZjZ0RUc3dvcmEyN05QMDJlak8wZ09SZ3dwdUdqTk0wOVozSjdkdw?oc=5"
       },
       {
         "bucket": "semiconductor",
@@ -7382,7 +7382,7 @@
         "time_cst": "2027-01-01 02:08",
         "title": "My 2027 Semiconductor Equipment Forecast: The $59 Billion Surge Before the Memory Slowdown",
         "source": "24/7 Wall St.",
-        "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxNU1hIRjFzb3dUeVRGQ1Iwam8wT0E5ejRXS3JVRHhjVXgwWV9IRm5NUFREcm9YcWt5enowMXl0VXBIbVZGZC0xUTJzNVdZZUZ3MWlnQlNVTUFmWGVoSFlCLUhXaWZJajhiTVA3SF9oNEJsalZWaUJIM0pJaFlIdEhVcVFnMHQzWXNsUjlTbE1sWEZJcjhfU2JSdFdhV29TQ0sxUHljTTZ3WEJGdVNtUzZkSTNVdmN4blBPY1pqR0ZFaV9aZXl0bFZZVjk5VWRidHJ0aVBPc2VKS1Ffam5jeE9UZ3BjRGlteTJ4UWtvLXdIOVNqNjZFQ3ZZenVaYw?oc=5"
+        "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPTUc0UnZ1THdFOVNWMlJUZ293M2R0UHFCS0I1d2RwclhNOTktVEZGc2M4VHk0SmJ2TFNrY043aFZ2MHRnZmdSSFk3VTlaU3lfZ3ByQnF6UWpGNjBMTHZOcVRJcWQ0LUdWNXRLdGtrSTZIaWdqMmEyMU94NmdlQnVoS2JObDBPQmhaaDFEMXF2QVcwUDlTMll3SGF3bXNmMHZIalBiRHhLaTY4djJ0c1Y0Tjg0dUtXcTI1Vk9zM0xGajhLNTNGRXRQQmZZMlI?oc=5"
       },
       {
         "bucket": "geopolitics",
@@ -7438,24 +7438,24 @@
     "triggered": true,
     "severity": "medium",
     "direction": "us_selloff",
-    "semi_avg_pct": -1.68,
-    "equip_avg_pct": -1.71,
-    "soxx_pct": -1.71,
-    "smh_pct": -1.51,
-    "headline_cn": "⚠️ 美盘半导体联动预警：美股设备股均值 -1.71% / SOXX -1.71% / SMH -1.51%，159516 早盘承压波动放大；警惕早盘情绪低开考验15m/60m支撑，严格等开盘前15m承接与5m底分型确认（T+1底仓做T）。",
-    "us_drivers_cn": "SOXX -1.71% ｜ SMH -1.51% ｜ ASML -0.96% ｜ AMAT -1.66% ｜ LRCX -2.02% ｜ KLAC -2.19% ｜ 纳指 -0.93%",
+    "semi_avg_pct": -1.71,
+    "equip_avg_pct": -1.73,
+    "soxx_pct": -1.77,
+    "smh_pct": -1.56,
+    "headline_cn": "⚠️ 美盘半导体联动预警：美股设备股均值 -1.73% / SOXX -1.77% / SMH -1.56%，159516 早盘承压波动放大；警惕早盘情绪低开考验15m/60m支撑，严格等开盘前15m承接与5m底分型确认（T+1底仓做T）。",
+    "us_drivers_cn": "SOXX -1.77% ｜ SMH -1.56% ｜ ASML -0.96% ｜ AMAT -1.66% ｜ LRCX -2.02% ｜ KLAC -2.27% ｜ 纳指 -0.93%",
     "breaking_catalysts": [
-      "[突发地缘] International Oil Prices Surge Nearly 6% on Fears of Renewed US-Iran Conflict…Trump Says \"No Decision Yet\"",
+      "[突发地缘] Trump Signals No Immediate Iran Strikes, But Issues Fresh Warning as Tehran Threatens Retaliation; Oil Prices Surge",
       "[芯片/半导体] My 2027 Semiconductor Equipment Forecast: The $59 Billion Surge Before the Memory Slowdown"
     ]
   },
   "scenario_evaluation": {
     "using_recalibrated_base": false,
     "probabilities": {
-      "A": 15,
+      "A": 14,
       "B": 57,
       "C_up": 6,
-      "C_down": 22
+      "C_down": 23
     },
     "ranked_order": [
       "B",
@@ -7465,12 +7465,12 @@
     ],
     "primary_scenario": "B",
     "secondary_scenario": "C_down",
-    "verdict_cn": "综合缠论结构(-3.2) + 美盘/汇率(-2.4) + 事件催化(-0.9) = 净偏向 -6.5：主概率路径为 **场景B · 冲高高抛（57%）**，次概率路径为 **场景C下 · 破位防守（22%）**。",
+    "verdict_cn": "综合缠论结构(-3.2) + 美盘/汇率(-2.5) + 事件催化(-0.9) = 净偏向 -6.6：主概率路径为 **场景B · 冲高高抛（57%）**，次概率路径为 **场景C下 · 破位防守（23%）**。",
     "score_breakdown": {
       "structure_score": -3.2,
-      "us_linkage_score": -2.44,
+      "us_linkage_score": -2.46,
       "event_score": -0.9,
-      "net_bias": -6.54,
+      "net_bias": -6.56,
       "structure_reasons": [
         "15m位于中枢下方(-2.2)",
         "15m顶背驰警示(-1.4)",
@@ -7478,7 +7478,7 @@
         "日线向下笔(-0.8)"
       ],
       "us_reasons": [
-        "美股半导体设备均值-1.71%(-1.97)",
+        "美股半导体设备均值-1.73%(-1.99)",
         "纳指-0.93%(-0.47)"
       ],
       "event_reasons": [
@@ -7517,8 +7517,8 @@
         "target2": 0.547,
         "invalidation": 0.494,
         "invalidation_text": "有效跌破 0.494 止损退出",
-        "prob_pct": 15,
-        "prob_rank_cn": "🥉 备选路径 (15%)",
+        "prob_pct": 14,
+        "prob_rank_cn": "🥉 备选路径 (14%)",
         "event_driver_cn": "15m底背驰叠加60m中枢下沿支撑，具备超跌修复动能",
         "event_adjustment_cn": "事件修正：09:30官方PMI落地后观察15m承接（09:45确认），不破 0.494 可利用底仓做正T，第一目标先看 0.536；节前不新增追高仓位。",
         "conditional_shift_cn": "若09:30官方制造业PMI ≥ 50.0（重返扩张）→ 场景A概率上调+10%主导盘面；若PMI ≤ 49.2 → 削减A仓位改防C下。",
@@ -7560,8 +7560,8 @@
         "target": 0.489,
         "invalidation": 0.498,
         "text": "有效跌破 0.496 且反抽不过 0.498 → 放弃抄底，下看 0.489",
-        "prob_pct": 22,
-        "prob_rank_cn": "🥈 次概率路径 (22%)",
+        "prob_pct": 23,
+        "prob_rank_cn": "🥈 次概率路径 (23%)",
         "event_driver_cn": "美股半导体设备连续杀跌（均值约-1.8%~-2.0%）+ FOMC鹰派利空全球科技股 → 若国内PMI偏弱将触发补跌破位",
         "event_adjustment_cn": "事件修正：有效跌破 0.496 停止左侧加仓，等待考验60m中枢下沿 0.489 企稳再评估。",
         "conditional_shift_cn": "若09:30官方PMI ≤ 49.2 且北向/科技权重走弱 → 场景C下概率跃升+12%直指0.489。",
