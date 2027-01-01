@@ -225,42 +225,24 @@ def _fetch_sina_factor_table(market_sym: str, kind: str = "hfq") -> Optional[pd.
 def _apply_sina_multiplicative_adj(df: pd.DataFrame, market_sym: str) -> Tuple[pd.DataFrame, str]:
     """Convert Sina raw ETF/stock OHLC to strictly positive multiplicative total-return series.
 
-    Priority:
-      1. Sina hfq.js (multiplicative factor `f`, or fund `(s, u)` where `raw * s + u` is positive
-         and we convert stepwise ex-div jumps into exact multiplicative ratios!).
-      2. Sina qfq.js converted to exact multiplicative return ratios on event dates.
+    Note: On Sina, ETF hfq.js often returns a dummy identity table (f=1 or s=1,u=0),
+    whereas qfq.js carries the real split (s) and cash dividend (u) table!
+    Always inspect qfq.js first, and never early-return on an identity table before checking both.
     """
     if df.empty:
         return df, "none"
 
-    for kind in ("hfq", "qfq"):
+    saw_identity: Optional[str] = None
+    for kind in ("qfq", "hfq"):
         fdf = _fetch_sina_factor_table(market_sym, kind=kind)
         if fdf is None or fdf.empty:
             continue
 
-        # Case A: clean multiplicative factor column `f`
-        if "f" in fdf.columns and fdf["f"].notna().all():
-            if (fdf["f"] == 1.0).all():
-                return df, f"sina_{kind}_identity"
-            out = df.copy()
-            out["_d"] = out["dt"].dt.normalize().astype("datetime64[ns]")
-            sub = fdf[["d", "f"]].copy()
-            sub["d"] = sub["d"].astype("datetime64[ns]")
-            merged = pd.merge_asof(out, sub, left_on="_d", right_on="d", direction="backward")
-            f_val = merged["f"].fillna(1.0).replace(0.0, 1.0).values
-            if kind == "hfq":
-                mult = f_val
-            else:
-                mult = 1.0 / f_val
-            for col in ("open", "high", "low", "close"):
-                out[col] = out[col].values * mult
-            if (out["close"] > 0).all():
-                return out.drop(columns=["_d"]), f"sina_{kind}_mult"
-
-        # Case B: Sina fund factor format (s = split ratio, u = cumulative dividend offset)
+        # Case A: Sina fund factor format (s = split ratio, u = cumulative dividend offset)
         if {"s", "u"}.issubset(fdf.columns) and fdf["s"].notna().all() and fdf["u"].notna().all():
             if (fdf["s"] == 1.0).all() and (fdf["u"] == 0.0).all():
-                return df, f"sina_{kind}_identity"
+                saw_identity = saw_identity or f"sina_{kind}_identity"
+                continue
             out = df.copy()
             out["_d"] = out["dt"].dt.normalize().astype("datetime64[ns]")
             sub = fdf[["d", "s", "u"]].copy()
@@ -276,7 +258,6 @@ def _apply_sina_multiplicative_adj(df: pd.DataFrame, market_sym: str) -> Tuple[p
                     prev_raw = raw_c[i - 1]
                     if prev_raw > 0:
                         if kind == "hfq":
-                            # P_hfq = P_raw * s + u -> P_ex_raw(i-1) = (prev_raw * s_{i-1} + u_{i-1} - u_i) / s_i
                             p_ex = (prev_raw * s_arr[i - 1] + u_arr[i - 1] - u_arr[i]) / s_arr[i]
                         else:
                             # P_qfq = P_raw / s - u -> P_ex_raw(i-1) = s_i * (prev_raw / s_{i-1} + u_i - u_{i-1})
@@ -286,7 +267,6 @@ def _apply_sina_multiplicative_adj(df: pd.DataFrame, market_sym: str) -> Tuple[p
                             if 0.20 <= step_m <= 5.0:
                                 cum_m *= step_m
                 mult[i] = cum_m
-            # Normalize multiplier so the latest bar matches real current price scale
             end_m = mult[-1] if mult else 1.0
             if end_m > 0:
                 import numpy as np
@@ -296,7 +276,24 @@ def _apply_sina_multiplicative_adj(df: pd.DataFrame, market_sym: str) -> Tuple[p
                 if (out["close"] > 0).all():
                     return out.drop(columns=["_d"]), f"sina_{kind}_fund_mult"
 
-    return df, "raw_unadjusted"
+        # Case B: clean multiplicative factor column `f`
+        if "f" in fdf.columns and fdf["f"].notna().all():
+            if (fdf["f"] == 1.0).all():
+                saw_identity = saw_identity or f"sina_{kind}_identity"
+                continue
+            out = df.copy()
+            out["_d"] = out["dt"].dt.normalize().astype("datetime64[ns]")
+            sub = fdf[["d", "f"]].copy()
+            sub["d"] = sub["d"].astype("datetime64[ns]")
+            merged = pd.merge_asof(out, sub, left_on="_d", right_on="d", direction="backward")
+            f_val = merged["f"].fillna(1.0).replace(0.0, 1.0).values
+            mult = f_val if kind == "hfq" else (1.0 / f_val)
+            for col in ("open", "high", "low", "close"):
+                out[col] = out[col].values * mult
+            if (out["close"] > 0).all():
+                return out.drop(columns=["_d"]), f"sina_{kind}_mult"
+
+    return df, (saw_identity or "raw_unadjusted")
 
 
 def _validate_series(df: pd.DataFrame, start_date: str) -> Tuple[bool, str]:
@@ -434,23 +431,24 @@ def fetch_index_daily_history(
             return df, meta
 
     errors: List[str] = []
-    for label, fn, tcol, cmap in [
-        (
-            "akshare.stock_zh_index_daily",
-            lambda: ak.stock_zh_index_daily(symbol=index_sym),
-            "date",
-            {"open": "open", "high": "high", "low": "low", "close": "close", "volume": "volume"},
-        ),
-        (
-            "akshare.stock_zh_index_daily_em",
-            lambda: ak.stock_zh_index_daily_em(symbol=index_sym),
-            "date",
-            {"open": "open", "high": "high", "low": "low", "close": "close", "volume": "volume"},
-        ),
-    ]:
+    idx_candidates = []
+    if hasattr(ak, "index_zh_daily_sina"):
+        idx_candidates.append(("akshare.index_zh_daily_sina", lambda: ak.index_zh_daily_sina(symbol=index_sym)))
+    if hasattr(ak, "stock_zh_index_daily"):
+        idx_candidates.append(("akshare.stock_zh_index_daily", lambda: ak.stock_zh_index_daily(symbol=index_sym)))
+    if hasattr(ak, "index_zh_daily_em"):
+        idx_candidates.append(("akshare.index_zh_daily_em", lambda: ak.index_zh_daily_em(symbol=index_sym)))
+
+    for label, fn in idx_candidates:
         try:
             raw = fn()
             if raw is not None and not raw.empty:
+                tcol = "date" if "date" in raw.columns else ("日期" if "日期" in raw.columns else raw.columns[0])
+                cmap = (
+                    {"open": "open", "high": "high", "low": "low", "close": "close", "volume": "volume"}
+                    if "close" in raw.columns
+                    else {"open": "开盘", "high": "最高", "low": "最低", "close": "收盘", "volume": "成交量"}
+                )
                 df = _normalize_ohlcv(raw, tcol, cmap)
                 df = df[(df["dt"] >= pd.Timestamp(start_date)) & (df["dt"] <= pd.Timestamp(end_date))].reset_index(drop=True)
                 ok, reason = _validate_series(df, start_date)

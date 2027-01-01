@@ -443,9 +443,18 @@ def select_top3_themes(
     horizon: str = "M",
     quarterly_active_ids: Optional[List[str]] = None,
     max_themes: int = 3,
+    regime_override: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Select up to 3 Themes (and their lead ETF) strictly causally as of date_str close."""
     regime_info = evaluate_market_regime(date_str, feat_map)
+    if regime_override is not None:
+        regime_info = dict(regime_info)
+        regime_info["regime"] = regime_override
+        regime_info["regime_cn"] = {
+            "RISK_ON": "缠论突破转进攻",
+            "NEUTRAL": "缠论反转转攻守平衡",
+            "RISK_OFF": "缠论破位紧急避险",
+        }.get(regime_override, regime_info["regime_cn"])
     regime = regime_info["regime"]
     bf = feat_map[BENCHMARK_ETF_CODE][date_str]
     q_set = set(quarterly_active_ids or [])
@@ -493,7 +502,6 @@ def select_top3_themes(
     # Enforce macro-regime risk-off floor & constructive trend gate
     selected: List[Dict[str, Any]] = []
     if regime == "RISK_OFF":
-        # Reserve at least 2 slots for risk_off themes; allow at most 1 strict strong equity theme
         eq_taken = 0
         for item in scored_themes:
             if len(selected) >= max_themes:
@@ -505,14 +513,12 @@ def select_top3_themes(
             elif eq_taken < 1 and _passes_constructive_gate(t, item["_f"], item["score"], strict=True):
                 selected.append(item)
                 eq_taken += 1
-        # Ensure defensive_cash_bond is always included in RISK_OFF if < max_themes
         if all(x["theme_id"] != "defensive_cash_bond" for x in selected):
             cb = next((x for x in scored_themes if x["theme_id"] == "defensive_cash_bond"), None)
             if cb is not None:
                 if len(selected) < max_themes:
                     selected.append(cb)
                 else:
-                    # Replace weakest non-cash item if equity was taken or risk_off weaker
                     selected[-1] = cb
     elif regime == "NEUTRAL":
         eq_taken = 0
@@ -526,6 +532,21 @@ def select_top3_themes(
             elif eq_taken < 2 and _passes_constructive_gate(t, item["_f"], item["score"], strict=False):
                 selected.append(item)
                 eq_taken += 1
+        # During a mid-month Chan reversal breakout, if no equity theme has cleared 60d MA yet,
+        # allow the top 2 highest short-term momentum (ret_5d > 0 & ret_20d > 0) equity themes to enter!
+        if regime_override == "NEUTRAL" and eq_taken == 0:
+            for item in scored_themes:
+                if len(selected) >= max_themes or eq_taken >= 2:
+                    break
+                t = item["_spec"]
+                f = item["_f"]
+                if t.category != "risk_off" and f["ret_5d"] > 0.03 and f["close"] > f["ma20"]:
+                    if all(x["theme_id"] != item["theme_id"] for x in selected):
+                        if len(selected) < max_themes:
+                            selected.append(item)
+                        else:
+                            selected[-1] = item
+                        eq_taken += 1
     else:  # RISK_ON
         for item in scored_themes:
             if len(selected) >= max_themes:
@@ -534,16 +555,11 @@ def select_top3_themes(
             if _passes_constructive_gate(t, item["_f"], item["score"], strict=False):
                 selected.append(item)
 
-    # Guarantee at least 1 theme (defensive_cash_bond) if all failed gate
     if not selected:
         cb = next(x for x in scored_themes if x["theme_id"] == "defensive_cash_bond")
         selected.append(cb)
 
-    # Clean internal keys for output
-    clean_picks = []
-    for it in selected:
-        c = {k: v for k, v in it.items() if not k.startswith("_")}
-        clean_picks.append(c)
+    clean_picks = [{k: v for k, v in it.items() if not k.startswith("_")} for it in selected]
 
     return {
         "decision_date": date_str,
@@ -563,7 +579,7 @@ def _compute_base_weights(
     date_str: str,
     feat_map: Dict[str, Dict[str, Dict[str, Any]]],
     use_vol_parity: bool,
-    target_port_vol: float = 0.14,
+    target_port_vol: float = 0.15,
     max_themes: int = 3,
 ) -> Dict[str, float]:
     """Convert Top-<=3 theme selection into target ETF weights (sum = 1.0)."""
@@ -572,7 +588,6 @@ def _compute_base_weights(
     cash_bond_etf = THEME_MAP["defensive_cash_bond"].etfs[0][0]  # "511010"
 
     if not use_vol_parity:
-        # Pure equal-weight across 3 slots; unfilled slots park in 511010 国债ETF
         w: Dict[str, float] = defaultdict(float)
         slot_w = 1.0 / max_themes
         for p in picks:
@@ -581,18 +596,13 @@ def _compute_base_weights(
             w[cash_bond_etf] += slot_w * unfilled
         return dict(w)
 
-    # Inverse-Volatility Risk Parity across active themes (with unfilled slots reserved for 511010)
     active_budget = len(picks) / max_themes
-    defensive_reserve = unfilled / max_themes
 
     inv_vols: Dict[str, float] = {}
-    vols: Dict[str, float] = {}
     for p in picks:
         code = p["etf_code"]
         f = feat_map[code][date_str]
-        # Floor bond vol at 0.055 so 511010 does not swallow 90% of risk-on budget when co-selected
-        v = max(f["eff_vol20_ann"], 0.055 if p["is_cash_like"] else 0.10)
-        vols[code] = f["eff_vol20_ann"]
+        v = max(f["eff_vol20_ann"], 0.06 if p["is_cash_like"] else 0.10)
         inv_vols[code] = 1.0 / v
 
     tot_iv = sum(inv_vols.values()) or 1.0
@@ -600,18 +610,15 @@ def _compute_base_weights(
     for p in picks:
         code = p["etf_code"]
         raw_w = active_budget * (inv_vols[code] / tot_iv)
-        # Cap any single non-cash theme at 55%
         if not p["is_cash_like"]:
             raw_w = min(raw_w, 0.55)
         w[code] += raw_w
 
-    # Allocate remaining budget (unfilled slots + cap overflow) to 511010
     used = sum(w.values())
     if used < 1.0 - 1e-9:
         w[cash_bond_etf] += (1.0 - used)
 
-    # Portfolio Target Annualized Volatility Cap (14%):
-    # Estimate risky portfolio annualized vol conservatively with avg correlation rho=0.62
+    # Portfolio Target Annualized Volatility Cap (15%):
     risky_codes = [c for c in w if c != cash_bond_etf and w[c] > 0]
     if risky_codes:
         var_sum = 0.0
@@ -635,97 +642,43 @@ def _compute_base_weights(
     return {k: v for k, v in w.items() if v > 1e-6}
 
 
-def _evaluate_chan_vol_overlay(
+def _apply_rebalance_chan_sizing(
     base_weights: Dict[str, float],
     date_str: str,
     feat_map: Dict[str, Dict[str, Dict[str, Any]]],
-    peak_tracker: Dict[str, float],
-    stopped_set: set,
     stats: Dict[str, int],
-    state_map: Dict[str, str],
 ) -> Dict[str, float]:
-    """Apply strict causal daily Chan Structure + Volatility Stop/Trim overlay."""
-    cash_bond_etf = THEME_MAP["defensive_cash_bond"].etfs[0][0]  # "511010"
-    # Choose defensive parking vehicle: 511010 if above MA60, else pure CASH_MMF
+    """Low-turnover Chan structural sizing applied ONCE at monthly/regime rebalances."""
+    cash_bond_etf = THEME_MAP["defensive_cash_bond"].etfs[0][0]
     bf_bond = feat_map.get(cash_bond_etf, {}).get(date_str)
     park_asset = cash_bond_etf if (bf_bond and bf_bond["close"] >= bf_bond["ma60"] * 0.995) else CASH_KEY
 
     adj_w: Dict[str, float] = defaultdict(float)
-
     for code, bw in base_weights.items():
         if code in (cash_bond_etf, CASH_KEY):
             adj_w[park_asset] += bw
             continue
-
         f = feat_map[code][date_str]
-        c = f["close"]
-        atr14 = f["atr14"]
-
-        # Update causal peak price since entering active monthly list
-        prev_peak = peak_tracker.get(code, c)
-        cur_peak = max(prev_peak, c)
-        peak_tracker[code] = cur_peak
-
-        # Check re-entry condition if previously stopped out within this month
-        if code in stopped_set:
-            re_enter = (
-                c > f["ma10"]
-                and (
-                    (f["recent_bsp_side"] == "buy" and f["recent_bsp_age"] <= 5)
-                    or (f["zs_zd"] is not None and c > f["zs_zd"] and f["last_bi_dir"] == "up")
-                )
-            )
-            if re_enter:
-                stopped_set.remove(code)
-                peak_tracker[code] = c
-                state_map[code] = "normal"
-                stats["chan_reentries"] += 1
-            else:
-                state_map[code] = "stopped"
-                continue
-
-        # 1. Chan Structural Breakdown + Volatility Trailing Stop -> Exit (mult = 0.0)
-        zs_break = (f["zs_zd"] is not None) and (c < f["zs_zd"] - 1.50 * atr14) and (f["close"] < f["ma20"])
-        trail_stop_dist = max(2.80 * atr14, 0.085 * cur_peak)
-        vol_trail_hit = (cur_peak - c) >= trail_stop_dist and (c < f["ma10"])
-
-        if zs_break or vol_trail_hit:
-            stopped_set.add(code)
-            state_map[code] = "stopped"
-            if zs_break:
-                stats["chan_zs_stops"] += 1
-            else:
-                stats["vol_trail_stops"] += 1
-            continue
-
-        # 2. Daily Chan Sell Point (1s/2s/3s) or Top Bi MACD Divergence -> Trim to 45%
-        sell_signal = (
-            (f["recent_bsp_side"] == "sell" and f["recent_bsp_age"] <= 8 and c < f["ma5"])
-            or (f["bi_div_bear"] and c < f["ma5"])
+        # Confirmed daily sell point or top MACD divergence -> start defensively at 65%
+        has_top_risk = (
+            (f["recent_bsp_side"] == "sell" and f["recent_bsp_age"] <= 10 and f["recent_bsp_sure"])
+            or (f["bi_div_bear"] and f["close"] < f["ma10"])
         )
-        if sell_signal:
-            adj_w[code] += bw * 0.45
-            if state_map.get(code) != "trimmed":
-                stats["chan_div_trims"] += 1
-            state_map[code] = "trimmed"
-            continue
-
-        # 3. Strong Chan Bullish Structure (above_ZG or fresh Buy BSP without divergence) -> Boost 1.15x
-        bull_boost = (
-            (f["zs_pos"] == "above_ZG" or (f["recent_bsp_side"] == "buy" and f["recent_bsp_age"] <= 12))
-            and c > f["ma20"]
+        # Confirmed bullish Chan trend (above_ZG or fresh Buy BSP without divergence) -> 1.12x
+        has_bull_struct = (
+            (f["zs_pos"] == "above_ZG" or (f["recent_bsp_side"] == "buy" and f["recent_bsp_age"] <= 15))
+            and f["close"] > f["ma20"]
             and not f["bi_div_bear"]
         )
-        if bull_boost:
-            adj_w[code] += bw * 1.15
-            if state_map.get(code) != "boosted":
-                stats["chan_bull_boosts"] += 1
-            state_map[code] = "boosted"
+        if has_top_risk:
+            adj_w[code] += bw * 0.65
+            stats["chan_div_trims"] += 1
+        elif has_bull_struct:
+            adj_w[code] += bw * 1.12
+            stats["chan_bull_boosts"] += 1
         else:
             adj_w[code] += bw
-            state_map[code] = "normal"
 
-    # Normalize if boosts pushed total risky weights above (base risky + 12% headroom)
     non_park_sum = sum(v for k, v in adj_w.items() if k not in (cash_bond_etf, CASH_KEY))
     max_risky_cap = min(1.0, sum(v for k, v in base_weights.items() if k not in (cash_bond_etf, CASH_KEY)) + 0.12)
     if non_park_sum > max_risky_cap and non_park_sum > 0:
@@ -740,8 +693,73 @@ def _evaluate_chan_vol_overlay(
     elif total_used > 1.0 + 1e-9:
         for k in list(adj_w.keys()):
             adj_w[k] /= total_used
-
     return {k: v for k, v in adj_w.items() if v > 1e-6}
+
+
+def _check_midmonth_chan_stops(
+    sized_weights: Dict[str, float],
+    date_str: str,
+    feat_map: Dict[str, Dict[str, Dict[str, Any]]],
+    peak_tracker: Dict[str, float],
+    stopped_set: set,
+    stats: Dict[str, int],
+) -> Tuple[Dict[str, float], bool]:
+    """High-SNR mid-month tail-risk & Chan trungshu breakdown guard (no MA5 whipsaw!)."""
+    cash_bond_etf = THEME_MAP["defensive_cash_bond"].etfs[0][0]
+    bf_bond = feat_map.get(cash_bond_etf, {}).get(date_str)
+    park_asset = cash_bond_etf if (bf_bond and bf_bond["close"] >= bf_bond["ma60"] * 0.995) else CASH_KEY
+
+    changed = False
+    adj_w: Dict[str, float] = defaultdict(float)
+
+    for code, bw in sized_weights.items():
+        if code in (cash_bond_etf, CASH_KEY):
+            adj_w[park_asset] += bw
+            continue
+
+        f = feat_map[code][date_str]
+        c = f["close"]
+        atr14 = f["atr14"]
+
+        prev_peak = peak_tracker.get(code, c)
+        cur_peak = max(prev_peak, c)
+        peak_tracker[code] = cur_peak
+
+        if code in stopped_set:
+            # Clean re-entry only once daily trend & Chan bi turn back up above MA20
+            if c > f["ma20"] and f["last_bi_dir"] == "up":
+                stopped_set.remove(code)
+                peak_tracker[code] = c
+                stats["chan_reentries"] += 1
+                changed = True
+                adj_w[code] += bw
+            continue
+
+        # 1. Genuine Chan Trungshu Breakdown: close < ZD - 1.8*ATR14 AND below MA20 AND down-bi
+        zs_break = (
+            f["zs_zd"] is not None
+            and c < f["zs_zd"] - 1.80 * atr14
+            and c < f["ma20"]
+            and f["last_bi_dir"] == "down"
+        )
+        # 2. Catastrophic Volatility Tail-Stop: >= max(3.5*ATR14, 12%) drop from peak & below MA20
+        vol_tail_hit = (cur_peak - c) >= max(3.50 * atr14, 0.12 * cur_peak) and c < f["ma20"]
+
+        if zs_break or vol_tail_hit:
+            stopped_set.add(code)
+            changed = True
+            if zs_break:
+                stats["chan_zs_stops"] += 1
+            else:
+                stats["vol_trail_stops"] += 1
+            continue
+
+        adj_w[code] += bw
+
+    total_used = sum(adj_w.values())
+    if total_used < 1.0 - 1e-9:
+        adj_w[park_asset] += (1.0 - total_used)
+    return {k: v for k, v in adj_w.items() if v > 1e-6}, changed
 
 
 def run_ablation_simulation(
@@ -751,15 +769,13 @@ def run_ablation_simulation(
     end_date: str = "2026-12-31",
 ) -> Dict[str, Any]:
     """Run all 4 strategy models + benchmarks over [start_date, end_date] with next-day OPEN fills."""
-    # Find all trading dates in simulation window plus the last trading day immediately preceding start_date
     sim_indices = [i for i, d in enumerate(trading_dates) if start_date <= d <= end_date]
     if not sim_indices or sim_indices[0] == 0:
         raise RuntimeError(f"Insufficient warmup before {start_date}")
 
-    init_decision_idx = sim_indices[0] - 1  # e.g. 2020-12-31 close decides 2021Q1 & 2021-01!
+    init_decision_idx = sim_indices[0] - 1
     sim_dates = [trading_dates[i] for i in sim_indices]
 
-    # Identify quarter-end and month-end decision dates (the last trading day of each quarter/month)
     q_end_dates = {trading_dates[init_decision_idx]}
     m_end_dates = {trading_dates[init_decision_idx]}
     for i in range(init_decision_idx, sim_indices[-1]):
@@ -770,14 +786,12 @@ def run_ablation_simulation(
         if _quarter_label(d_cur) != _quarter_label(d_nxt):
             q_end_dates.add(d_cur)
 
-    # Pre-compute Quarterly & Monthly Theme Ledgers (strictly causal at each Q-end / M-end!)
     quarterly_ledger: List[Dict[str, Any]] = []
     monthly_ledger: List[Dict[str, Any]] = []
 
     active_q_sel: Optional[Dict[str, Any]] = None
     active_m_sel: Optional[Dict[str, Any]] = None
 
-    # Decision state keyed by execution date (the first trading day AFTER decision_date)
     q_decision_by_exec: Dict[str, Dict[str, Any]] = {}
     m_decision_by_exec: Dict[str, Dict[str, Any]] = {}
 
@@ -798,7 +812,6 @@ def run_ablation_simulation(
             m_decision_by_exec[d_nxt] = active_m_sel
             monthly_ledger.append(active_m_sel)
 
-    # Also compute LIVE forward-looking 2027Q1 & 2027-01 themes as of the final trading day (2026-12-31)
     last_d = sim_dates[-1]
     live_q_2027 = select_top3_themes(last_d, feat_map, horizon="Q", max_themes=3)
     live_q_2027["effective_quarter"] = _next_quarter_label(last_d)
@@ -811,13 +824,12 @@ def run_ablation_simulation(
     )
     live_m_2027["effective_month"] = _next_month_label(last_d)
 
-    # Simulate 4 models day-by-day over sim_dates
     model_names = ["Theme-Q", "Theme-QM", "Theme-QM+Vol", "Theme-QM+Chan+Vol"]
     state: Dict[str, Dict[str, Any]] = {}
     for m in model_names:
         state[m] = {
             "nav": 1.0,
-            "weights": {CASH_KEY: 1.0},  # starts 100% cash before first trading day's open
+            "weights": {CASH_KEY: 1.0},
             "nav_series": [],
             "daily_rets": [],
             "turnover_sum": 0.0,
@@ -825,13 +837,21 @@ def run_ablation_simulation(
             "rebalance_days": 0,
             "peak_tracker": {},
             "stopped_set": set(),
-            "state_map": {},
-            "chan_stats": {"chan_zs_stops": 0, "vol_trail_stops": 0, "chan_div_trims": 0, "chan_bull_boosts": 0, "chan_reentries": 0},
-            "last_base_weights": {},
+            "chan_stats": {
+                "chan_regime_breakouts": 0,
+                "chan_crash_defenses": 0,
+                "chan_zs_stops": 0,
+                "vol_trail_stops": 0,
+                "chan_div_trims": 0,
+                "chan_bull_boosts": 0,
+                "chan_reentries": 0,
+            },
+            "sized_weights": {},
+            "active_regime": "NEUTRAL",
+            "last_regime_switch_idx": -99,
             "pending_weights": None,
         }
 
-    # Pre-seed initial decisions made on init_decision_idx (2020-12-31) for execution on sim_dates[0] (2021-01-04 open)
     first_d = sim_dates[0]
     d0_dec = trading_dates[init_decision_idx]
     cur_q = q_decision_by_exec[first_d]
@@ -841,23 +861,23 @@ def run_ablation_simulation(
     state["Theme-QM"]["pending_weights"] = _compute_base_weights(cur_m, d0_dec, feat_map, use_vol_parity=False)
     w_vol_0 = _compute_base_weights(cur_m, d0_dec, feat_map, use_vol_parity=True)
     state["Theme-QM+Vol"]["pending_weights"] = dict(w_vol_0)
-    state["Theme-QM+Chan+Vol"]["last_base_weights"] = dict(w_vol_0)
-    state["Theme-QM+Chan+Vol"]["pending_weights"] = _evaluate_chan_vol_overlay(
-        w_vol_0, d0_dec, feat_map, state["Theme-QM+Chan+Vol"]["peak_tracker"],
-        state["Theme-QM+Chan+Vol"]["stopped_set"], state["Theme-QM+Chan+Vol"]["chan_stats"],
-        state["Theme-QM+Chan+Vol"]["state_map"]
-    )
+
+    st_cv0 = state["Theme-QM+Chan+Vol"]
+    st_cv0["active_regime"] = cur_m["regime"]["regime"]
+    w_sized_0 = _apply_rebalance_chan_sizing(w_vol_0, d0_dec, feat_map, st_cv0["chan_stats"])
+    st_cv0["sized_weights"] = dict(w_sized_0)
+    st_cv0["peak_tracker"] = {c: feat_map[c][d0_dec]["close"] for c in w_sized_0 if c != CASH_KEY and c in feat_map}
+    st_cv0["pending_weights"] = dict(w_sized_0)
 
     prev_date = d0_dec
 
     for d_idx, d in enumerate(sim_dates):
-        # Step A: Execute morning OPEN gap on existing holdings, rebalance at OPEN (paying 10bps/side), then capture OPEN->CLOSE
+        # Step A: Morning OPEN gap on existing holdings, rebalance at OPEN (10bps/side), then OPEN->CLOSE
         for m in model_names:
             st = state[m]
             w_prev = st["weights"]
             nav_prev = st["nav"]
 
-            # 1. Overnight gap close(prev_date) -> open(d) on held positions
             gap_ret = 0.0
             drifted_val: Dict[str, float] = {}
             for code, wt in w_prev.items():
@@ -874,17 +894,15 @@ def run_ablation_simulation(
             tot_drifted = sum(drifted_val.values()) or 1.0
             w_open = {k: v / tot_drifted for k, v in drifted_val.items()}
 
-            # 2. Rebalance at d OPEN if pending_weights is scheduled
             w_after = w_open
             tx_cost_rate = 0.0
             if st["pending_weights"] is not None:
                 w_tgt = st["pending_weights"]
                 all_keys = set(w_open.keys()) | set(w_tgt.keys())
-                # Total traded notional (buy + sell sides); ignore cash-to-cash
                 traded_notional = sum(abs(w_tgt.get(k, 0.0) - w_open.get(k, 0.0)) for k in all_keys if k != CASH_KEY)
-                if traded_notional > 0.02:  # small 2% deadband avoids dust trades
+                if traded_notional > 0.02:
                     tx_cost_rate = traded_notional * ONE_WAY_TX_COST
-                    st["turnover_sum"] += traded_notional * 0.5  # one-way turnover
+                    st["turnover_sum"] += traded_notional * 0.5
                     st["tx_cost_sum"] += tx_cost_rate
                     st["rebalance_days"] += 1
                     w_after = dict(w_tgt)
@@ -892,7 +910,6 @@ def run_ablation_simulation(
 
             nav_after_open = nav_open * (1.0 - tx_cost_rate)
 
-            # 3. Intraday move open(d) -> close(d) on w_after
             intra_ret = 0.0
             end_val: Dict[str, float] = {}
             for code, wt in w_after.items():
@@ -913,7 +930,7 @@ def run_ablation_simulation(
             st["nav_series"].append(round(nav_close, 6))
             st["daily_rets"].append(daily_r)
 
-        # Step B: After close of day d, compute decisions to execute at day d+1 OPEN (strictly causal!)
+        # Step B: After close of day d, compute causal decisions for day d+1 OPEN
         if d_idx + 1 < len(sim_dates):
             d_next = sim_dates[d_idx + 1]
             is_q_reb = d_next in q_decision_by_exec
@@ -929,35 +946,84 @@ def run_ablation_simulation(
                 w_vol_m = _compute_base_weights(cur_m, d, feat_map, use_vol_parity=True)
                 state["Theme-QM+Vol"]["pending_weights"] = dict(w_vol_m)
 
-                # Reset monthly peak tracker & stop state for freshly selected themes
                 st_cv = state["Theme-QM+Chan+Vol"]
-                st_cv["last_base_weights"] = dict(w_vol_m)
+                st_cv["active_regime"] = cur_m["regime"]["regime"]
                 st_cv["stopped_set"].clear()
-                st_cv["state_map"].clear()
+                w_sized = _apply_rebalance_chan_sizing(w_vol_m, d, feat_map, st_cv["chan_stats"])
+                st_cv["sized_weights"] = dict(w_sized)
                 st_cv["peak_tracker"] = {
                     c: feat_map[c][d]["close"]
-                    for c in w_vol_m
+                    for c in w_sized
                     if c != CASH_KEY and c in feat_map and d in feat_map[c]
                 }
-                st_cv["pending_weights"] = _evaluate_chan_vol_overlay(
-                    w_vol_m, d, feat_map, st_cv["peak_tracker"], st_cv["stopped_set"], st_cv["chan_stats"], st_cv["state_map"]
-                )
+                st_cv["pending_weights"] = dict(w_sized)
             else:
-                # Mid-month causal daily check for Vol Target cap (Theme-QM+Vol) & Chan+Vol overlay (Theme-QM+Chan+Vol)
+                # 1. Model C mid-month volatility drift guard (only if large vol spike shifts weights >22%)
                 w_vol_check = _compute_base_weights(cur_m, d, feat_map, use_vol_parity=True)
                 cur_w_v = state["Theme-QM+Vol"]["weights"]
                 drift_v = sum(abs(w_vol_check.get(k, 0.0) - cur_w_v.get(k, 0.0)) for k in set(w_vol_check) | set(cur_w_v))
                 if drift_v >= 0.22:
                     state["Theme-QM+Vol"]["pending_weights"] = w_vol_check
 
+                # 2. Model D causal mid-month Chan Macro Turning-Point Detector + Tail-Risk Structural Stop
                 st_cv = state["Theme-QM+Chan+Vol"]
-                w_cv_new = _evaluate_chan_vol_overlay(
-                    st_cv["last_base_weights"], d, feat_map, st_cv["peak_tracker"], st_cv["stopped_set"], st_cv["chan_stats"], st_cv["state_map"]
-                )
-                cur_w_cv = st_cv["weights"]
-                drift_cv = sum(abs(w_cv_new.get(k, 0.0) - cur_w_cv.get(k, 0.0)) for k in set(w_cv_new) | set(cur_w_cv))
-                if drift_cv >= 0.14:
-                    st_cv["pending_weights"] = w_cv_new
+                bf = feat_map[BENCHMARK_ETF_CODE][d]
+                cooldown_ok = (d_idx - st_cv["last_regime_switch_idx"]) >= 10
+                regime_switched = False
+
+                # 2a. Mid-month Policy/Bottom Breakout Upgrade (RISK_OFF -> NEUTRAL)
+                if cooldown_ok and st_cv["active_regime"] == "RISK_OFF":
+                    bull_breakout = (
+                        bf["close"] > bf["ma20"] * 1.015
+                        and bf["ret_5d"] >= 0.045
+                        and (
+                            bf["last_bi_dir"] == "up"
+                            or bf["bi_div_bull"]
+                            or (bf["recent_bsp_side"] == "buy" and bf["recent_bsp_age"] <= 15)
+                        )
+                    )
+                    if bull_breakout:
+                        q_ids = [p["theme_id"] for p in cur_q["picks"]]
+                        mid_sel = select_top3_themes(d, feat_map, horizon="M", quarterly_active_ids=q_ids, max_themes=3, regime_override="NEUTRAL")
+                        w_mid = _compute_base_weights(mid_sel, d, feat_map, use_vol_parity=True)
+                        w_sized = _apply_rebalance_chan_sizing(w_mid, d, feat_map, st_cv["chan_stats"])
+                        st_cv["sized_weights"] = dict(w_sized)
+                        st_cv["stopped_set"].clear()
+                        st_cv["peak_tracker"] = {c: feat_map[c][d]["close"] for c in w_sized if c != CASH_KEY and c in feat_map}
+                        st_cv["pending_weights"] = dict(w_sized)
+                        st_cv["active_regime"] = "NEUTRAL"
+                        st_cv["last_regime_switch_idx"] = d_idx
+                        st_cv["chan_stats"]["chan_regime_breakouts"] += 1
+                        regime_switched = True
+
+                # 2b. Mid-month Crash Defense Downgrade (RISK_ON -> RISK_OFF)
+                if (not regime_switched) and cooldown_ok and st_cv["active_regime"] == "RISK_ON":
+                    crash_breakdown = (
+                        bf["zs_pos"] == "below_ZD"
+                        and bf["close"] < bf["ma60"]
+                        and bf["ret_20d"] <= -0.065
+                        and bf["eff_vol20_ann"] >= 0.24
+                    )
+                    if crash_breakdown:
+                        q_ids = [p["theme_id"] for p in cur_q["picks"]]
+                        mid_sel = select_top3_themes(d, feat_map, horizon="M", quarterly_active_ids=q_ids, max_themes=3, regime_override="RISK_OFF")
+                        w_mid = _compute_base_weights(mid_sel, d, feat_map, use_vol_parity=True)
+                        st_cv["sized_weights"] = dict(w_mid)
+                        st_cv["stopped_set"].clear()
+                        st_cv["peak_tracker"] = {c: feat_map[c][d]["close"] for c in w_mid if c != CASH_KEY and c in feat_map}
+                        st_cv["pending_weights"] = dict(w_mid)
+                        st_cv["active_regime"] = "RISK_OFF"
+                        st_cv["last_regime_switch_idx"] = d_idx
+                        st_cv["chan_stats"]["chan_crash_defenses"] += 1
+                        regime_switched = True
+
+                # 2c. Single-ETF High-SNR Chan Structural Stop / Re-entry
+                if not regime_switched:
+                    w_cv_new, stop_changed = _check_midmonth_chan_stops(
+                        st_cv["sized_weights"], d, feat_map, st_cv["peak_tracker"], st_cv["stopped_set"], st_cv["chan_stats"]
+                    )
+                    if stop_changed:
+                        st_cv["pending_weights"] = w_cv_new
 
         prev_date = d
 
@@ -1155,8 +1221,8 @@ def render_markdown_report(payload: Dict[str, Any]) -> str:
         ("CSI300_ETF_510300", "沪深300ETF全收益 (510300·主基准)"),
         ("Theme-Q", "Model A: 纯季度 Top-3 主题轮动（等权）"),
         ("Theme-QM", "Model B: 季度+月度 Top-3 主题轮动（等权）"),
-        ("Theme-QM+Vol", "Model C: 主题轮动 + 反波动率 + 14%目标波幅"),
-        ("Theme-QM+Chan+Vol", "**Model D: 完整版（主题 + 缠论日线择时 + 波动率）**"),
+        ("Theme-QM+Vol", "Model C: 主题轮动 + 反波动率 + 15%目标波幅"),
+        ("Theme-QM+Chan+Vol", "**Model D: 完整版（主题 + 缠论拐点/结构择时 + 波动率）**"),
     ]
     for key, label in order:
         if key not in perf:
@@ -1174,11 +1240,11 @@ def render_markdown_report(payload: Dict[str, Any]) -> str:
     lines += [
         "",
         "### 缠论日线结构与波动率风控触发归因（Model D · 6年累计）",
-        f"- 缠论中枢下沿破位止损（`ZD - 1.5×ATR14`）：**{payload['chan_stats']['chan_zs_stops']}** 次",
-        f"- 波动率自适应追踪止损（`max(2.8×ATR14, 8.5%)`）：**{payload['chan_stats']['vol_trail_stops']}** 次",
-        f"- 缠论日线卖点 / 顶背驰减仓落袋（降至 45%）：**{payload['chan_stats']['chan_div_trims']}** 次",
-        f"- 缠论日线强多结构加权（`above_ZG` / 新买点 `1.15×`）：**{payload['chan_stats']['chan_bull_boosts']}** 次",
-        f"- 止损后出现底分型/买点重新接回：**{payload['chan_stats']['chan_reentries']}** 次",
+        f"- 缠论月中宏观反转抢跑（`RISK_OFF → 转攻守平衡`）：**{payload['chan_stats'].get('chan_regime_breakouts', 0)}** 次",
+        f"- 缠论月中破位紧急避险（`RISK_ON → 转避险`）：**{payload['chan_stats'].get('chan_crash_defenses', 0)}** 次",
+        f"- 缠论日线中枢下沿破位止损（`ZD - 1.8×ATR14`）：**{payload['chan_stats']['chan_zs_stops']}** 次",
+        f"- 波动率尾部回撤止损（`max(3.5×ATR14, 12%)`）：**{payload['chan_stats']['vol_trail_stops']}** 次",
+        f"- 调仓日缠论卖点 / 顶背驰降仓（`0.65×`）：**{payload['chan_stats']['chan_div_trims']}** 次 · 强多结构加权（`1.12×`）：**{payload['chan_stats']['chan_bull_boosts']}** 次 · 站回MA20接回：**{payload['chan_stats']['chan_reentries']}** 次",
         "",
         "---",
         "",
@@ -1443,7 +1509,7 @@ function initDashboard() {{
     {{ lbl: "最大回撤 (MaxDD)", val: cv.max_drawdown_pct.toFixed(2)+"%", cls: Math.abs(cv.max_drawdown_pct) < Math.abs(bm.max_drawdown_pct) ? "pos" : "warn", delta: `沪深300ETF回撤: ${{bm.max_drawdown_pct.toFixed(2)}}%` }},
     {{ lbl: "夏普 / 卡玛比率", val: `${{cv.sharpe.toFixed(2)}} / ${{cv.calmar.toFixed(2)}}`, cls: "pos", delta: `沪深300ETF: ${{bm.sharpe.toFixed(2)}} / ${{bm.calmar.toFixed(2)}}` }},
     {{ lbl: "月度跑赢胜率 (72月)", val: cv.monthly_win_rate_vs_bench_pct.toFixed(1)+"%", cls: cv.monthly_win_rate_vs_bench_pct>=50?"pos":"warn", delta: `年化换手 ${{cv.ann_turnover_x.toFixed(1)}}× · 6年总成本 -${{cv.total_tx_cost_pct.toFixed(2)}}%` }},
-    {{ lbl: "缠论+波动风控动作", val: `${{cs.chan_zs_stops + cs.vol_trail_stops}} 止损 / ${{cs.chan_div_trims}} 减仓`, cls: "", delta: `强多加权 ${{cs.chan_bull_boosts}} 次 · 买点接回 ${{cs.chan_reentries}} 次` }},
+    {{ lbl: "缠论拐点 + 波动风控", val: `${{(cs.chan_regime_breakouts||0)}} 反转 / ${{(cs.chan_crash_defenses||0)}} 避险`, cls: "", delta: `结构止损 ${{cs.chan_zs_stops + cs.vol_trail_stops}} 次 · 卖点降仓 ${{cs.chan_div_trims}} 次 · 强多加权 ${{cs.chan_bull_boosts}} 次` }},
   ];
   document.getElementById("kpiGrid").innerHTML = kpis.map(k =>
     `<div class="kpi"><div class="lbl">${{k.lbl}}</div><div class="val ${{k.cls}}">${{k.val}}</div><div class="delta">${{k.delta}}</div></div>`
