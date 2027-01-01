@@ -570,8 +570,148 @@ def select_top3_themes(
     }
 
 
+def select_conviction_themes(
+    date_str: str,
+    feat_map: Dict[str, Dict[str, Dict[str, Any]]],
+    horizon: str = "M",
+    quarterly_active_ids: Optional[List[str]] = None,
+    max_themes: int = 3,
+    regime_override: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Select 1 to 3 high-conviction themes (NEVER forcing 3!).
+
+    Reflects A-share structural market reality: true mainlines are usually 1-2 themes;
+    a 2nd or 3rd theme is only admitted if it clears strict absolute conviction AND stays
+    close to the #1 leader's score (relative leadership gap filter). If no non-cash theme
+    passes, holds 1 theme only: 避险-国债现金 (511010).
+    """
+    regime_info = evaluate_market_regime(date_str, feat_map)
+    if regime_override is not None:
+        regime_info = dict(regime_info)
+        regime_info["regime"] = regime_override
+        regime_info["regime_cn"] = {
+            "RISK_ON": "缠论突破转进攻",
+            "NEUTRAL": "缠论反转转攻守平衡",
+            "RISK_OFF": "缠论破位紧急避险",
+        }.get(regime_override, regime_info["regime_cn"])
+    regime = regime_info["regime"]
+    bf = feat_map[BENCHMARK_ETF_CODE][date_str]
+    q_set = set(quarterly_active_ids or [])
+
+    scored: List[Dict[str, Any]] = []
+    for t in THEMES:
+        q_bonus = 0.25 if (horizon == "M" and t.theme_id in q_set) else 0.0
+        best_etf = None
+        best_score = -1e9
+        best_f = None
+        for code, etf_name in t.etfs:
+            f = feat_map.get(code, {}).get(date_str)
+            if not f or f["bars"] < MIN_ELIGIBLE_BARS:
+                continue
+            sc = score_etf_for_theme(f, bf, horizon=horizon, q_bonus=q_bonus)
+            if sc > best_score:
+                best_score = sc
+                best_etf = (code, etf_name)
+                best_f = f
+        if best_etf is None or best_f is None:
+            continue
+        scored.append({
+            "theme_id": t.theme_id,
+            "name_cn": t.name_cn,
+            "short_cn": t.short_cn,
+            "category": t.category,
+            "category_cn": t.category_cn,
+            "is_cash_like": t.is_cash_like,
+            "etf_code": best_etf[0],
+            "etf_name": best_etf[1],
+            "score": best_score,
+            "ret_20d_pct": round(best_f["ret_20d"] * 100.0, 2),
+            "ret_60d_pct": round(best_f["ret_60d"] * 100.0, 2),
+            "vol20_ann_pct": round(best_f["eff_vol20_ann"] * 100.0, 1),
+            "chan_score": best_f["chan_score"],
+            "zs_pos": best_f["zs_pos"],
+            "bsp": f"{best_f['recent_bsp_side']}:{','.join(best_f['recent_bsp_types'])}" if best_f["recent_bsp_age"] <= 15 else "none",
+            "in_quarterly": t.theme_id in q_set,
+            "_spec": t,
+            "_f": best_f,
+        })
+
+    scored.sort(key=lambda x: x["score"], reverse=True)
+    cash_item = next(x for x in scored if x["theme_id"] == "defensive_cash_bond")
+
+    # Gather strictly qualifying non-cash themes
+    qualified: List[Dict[str, Any]] = []
+    for it in scored:
+        t = it["_spec"]
+        f = it["_f"]
+        if t.is_cash_like:
+            continue
+        # Reject broken Chan downtrend
+        if f["zs_pos"] == "below_ZD" and f["last_seg_dir"] == "down" and not (f["recent_bsp_side"] == "buy" and f["recent_bsp_age"] <= 12):
+            continue
+        if regime == "RISK_OFF":
+            if t.category == "risk_off":
+                if it["score"] >= 0.55 and f["close"] > f["ma60"] and f["chan_score"] >= 0.0:
+                    qualified.append(it)
+            else:
+                # Only an extraordinary independent equity leader can enter during RISK_OFF
+                if it["score"] >= 0.95 and f["ret_60d"] > 0.05 and f["close"] > f["ma60"] and f["chan_score"] >= 0.40:
+                    qualified.append(it)
+        elif regime == "NEUTRAL":
+            if it["score"] >= 0.60 and (f["ret_60d"] > 0.01 or f["ret_20d"] > 0.025) and f["close"] > f["ma60"] * 0.99 and f["chan_score"] >= 0.0:
+                qualified.append(it)
+        else:  # RISK_ON
+            if it["score"] >= 0.55 and (f["ret_60d"] > 0.0 or f["ret_20d"] > 0.02) and f["close"] > f["ma60"] * 0.99 and f["chan_score"] >= -0.10:
+                qualified.append(it)
+
+    # Mid-month Chan breakout exception when no theme has cleared 60d MA yet
+    if regime_override == "NEUTRAL" and not qualified:
+        for it in scored:
+            t = it["_spec"]
+            f = it["_f"]
+            if (not t.is_cash_like) and f["ret_5d"] > 0.035 and f["close"] > f["ma20"]:
+                qualified.append(it)
+                if len(qualified) >= 2:
+                    break
+
+    selected: List[Dict[str, Any]] = []
+    if not qualified:
+        # Pure 1-theme defense: 100% 国债现金 (zero forced padding!)
+        selected.append(cash_item)
+    else:
+        # Slot 1: Top leader
+        leader = qualified[0]
+        selected.append(leader)
+        s1 = max(leader["score"], 0.60)
+
+        # Slot 2: Only admitted if strong conviction AND close to leader (>= 72% of leader score)
+        if len(qualified) >= 2 and max_themes >= 2:
+            c2 = qualified[1]
+            # In RISK_OFF, cap at most 1 non-defensive equity theme
+            allow_c2 = not (regime == "RISK_OFF" and leader["_spec"].category != "risk_off" and c2["_spec"].category != "risk_off")
+            if allow_c2 and c2["score"] >= max(0.68, 0.72 * s1) and c2["chan_score"] >= 0.10:
+                selected.append(c2)
+
+        # Slot 3: Rare! Only admitted in RISK_ON when 3rd theme is truly strong AND >= 78% of leader
+        if len(selected) == 2 and len(qualified) >= 3 and max_themes >= 3 and regime == "RISK_ON":
+            c3 = qualified[2]
+            if c3["score"] >= max(0.85, 0.78 * s1) and c3["chan_score"] >= 0.35:
+                selected.append(c3)
+
+    clean_picks = [{k: v for k, v in it.items() if not k.startswith("_")} for it in selected]
+
+    return {
+        "decision_date": date_str,
+        "horizon": horizon,
+        "regime": regime_info,
+        "picks": clean_picks,
+        "theme_count": len(clean_picks),
+        "unfilled_defensive_slots": max(0, max_themes - len(clean_picks)),
+    }
+
+
 # ---------------------------------------------------------------------------
-# 3. 4-Model Controlled Ablation Backtester (Next-Day OPEN Execution)
+# 3. 5-Model Controlled Ablation Backtester (Next-Day OPEN + Close Sensitivity)
 # ---------------------------------------------------------------------------
 
 def _compute_base_weights(
@@ -581,6 +721,7 @@ def _compute_base_weights(
     use_vol_parity: bool,
     target_port_vol: float = 0.15,
     max_themes: int = 3,
+    concentrated_mode: bool = False,
 ) -> Dict[str, float]:
     """Convert Top-<=3 theme selection into target ETF weights (sum = 1.0)."""
     picks = selection["picks"]
@@ -596,7 +737,20 @@ def _compute_base_weights(
             w[cash_bond_etf] += slot_w * unfilled
         return dict(w)
 
-    active_budget = len(picks) / max_themes
+    if concentrated_mode:
+        # True 1-3 dynamic conviction budget:
+        # - 1 cash theme -> 100% 511010
+        # - 1 dominant non-cash theme -> up to 72% (vol-capped) + 28%+ 511010 ballast
+        # - 2 strong themes -> up to 96% inverse-vol split (max 58% each)
+        # - 3 strong themes -> up to 100% inverse-vol split (max 48% each)
+        k = len(picks)
+        if k == 1 and picks[0]["is_cash_like"]:
+            return {cash_bond_etf: 1.0}
+        active_budget = {1: 0.72, 2: 0.96}.get(k, 1.0)
+        single_cap = {1: 0.72, 2: 0.58}.get(k, 0.48)
+    else:
+        active_budget = len(picks) / max_themes
+        single_cap = 0.55
 
     inv_vols: Dict[str, float] = {}
     for p in picks:
@@ -611,7 +765,7 @@ def _compute_base_weights(
         code = p["etf_code"]
         raw_w = active_budget * (inv_vols[code] / tot_iv)
         if not p["is_cash_like"]:
-            raw_w = min(raw_w, 0.55)
+            raw_w = min(raw_w, single_cap)
         w[code] += raw_w
 
     used = sum(w.values())
@@ -659,12 +813,10 @@ def _apply_rebalance_chan_sizing(
             adj_w[park_asset] += bw
             continue
         f = feat_map[code][date_str]
-        # Confirmed daily sell point or top MACD divergence -> start defensively at 65%
         has_top_risk = (
             (f["recent_bsp_side"] == "sell" and f["recent_bsp_age"] <= 10 and f["recent_bsp_sure"])
             or (f["bi_div_bear"] and f["close"] < f["ma10"])
         )
-        # Confirmed bullish Chan trend (above_ZG or fresh Buy BSP without divergence) -> 1.12x
         has_bull_struct = (
             (f["zs_pos"] == "above_ZG" or (f["recent_bsp_side"] == "buy" and f["recent_bsp_age"] <= 15))
             and f["close"] > f["ma20"]
@@ -726,7 +878,6 @@ def _check_midmonth_chan_stops(
         peak_tracker[code] = cur_peak
 
         if code in stopped_set:
-            # Clean re-entry only once daily trend & Chan bi turn back up above MA20
             if c > f["ma20"] and f["last_bi_dir"] == "up":
                 stopped_set.remove(code)
                 peak_tracker[code] = c
@@ -735,14 +886,12 @@ def _check_midmonth_chan_stops(
                 adj_w[code] += bw
             continue
 
-        # 1. Genuine Chan Trungshu Breakdown: close < ZD - 1.8*ATR14 AND below MA20 AND down-bi
         zs_break = (
             f["zs_zd"] is not None
             and c < f["zs_zd"] - 1.80 * atr14
             and c < f["ma20"]
             and f["last_bi_dir"] == "down"
         )
-        # 2. Catastrophic Volatility Tail-Stop: >= max(3.5*ATR14, 12%) drop from peak & below MA20
         vol_tail_hit = (cur_peak - c) >= max(3.50 * atr14, 0.12 * cur_peak) and c < f["ma20"]
 
         if zs_break or vol_tail_hit:
@@ -768,7 +917,7 @@ def run_ablation_simulation(
     start_date: str = "2021-01-01",
     end_date: str = "2026-12-31",
 ) -> Dict[str, Any]:
-    """Run all 4 strategy models + benchmarks over [start_date, end_date] with next-day OPEN fills."""
+    """Run all 5 strategy models (+ close sensitivity) & benchmarks over [start_date, end_date]."""
     sim_indices = [i for i, d in enumerate(trading_dates) if start_date <= d <= end_date]
     if not sim_indices or sim_indices[0] == 0:
         raise RuntimeError(f"Insufficient warmup before {start_date}")
@@ -786,14 +935,21 @@ def run_ablation_simulation(
         if _quarter_label(d_cur) != _quarter_label(d_nxt):
             q_end_dates.add(d_cur)
 
+    # Standard (Always-up-to-3) & Concentrated (Dynamic 1-3, never padded!) ledgers
     quarterly_ledger: List[Dict[str, Any]] = []
     monthly_ledger: List[Dict[str, Any]] = []
+    conc_quarterly_ledger: List[Dict[str, Any]] = []
+    conc_monthly_ledger: List[Dict[str, Any]] = []
 
     active_q_sel: Optional[Dict[str, Any]] = None
     active_m_sel: Optional[Dict[str, Any]] = None
+    active_cq_sel: Optional[Dict[str, Any]] = None
+    active_cm_sel: Optional[Dict[str, Any]] = None
 
     q_decision_by_exec: Dict[str, Dict[str, Any]] = {}
     m_decision_by_exec: Dict[str, Dict[str, Any]] = {}
+    cq_decision_by_exec: Dict[str, Dict[str, Any]] = {}
+    cm_decision_by_exec: Dict[str, Dict[str, Any]] = {}
 
     for i in range(init_decision_idx, sim_indices[-1]):
         d_cur = trading_dates[i]
@@ -804,6 +960,12 @@ def run_ablation_simulation(
             active_q_sel["effective_start"] = d_nxt
             q_decision_by_exec[d_nxt] = active_q_sel
             quarterly_ledger.append(active_q_sel)
+
+            active_cq_sel = select_conviction_themes(d_cur, feat_map, horizon="Q", max_themes=3)
+            active_cq_sel["effective_quarter"] = _quarter_label(d_nxt)
+            active_cq_sel["effective_start"] = d_nxt
+            cq_decision_by_exec[d_nxt] = active_cq_sel
+            conc_quarterly_ledger.append(active_cq_sel)
         if d_cur in m_end_dates:
             q_ids = [p["theme_id"] for p in active_q_sel["picks"]] if active_q_sel else []
             active_m_sel = select_top3_themes(d_cur, feat_map, horizon="M", quarterly_active_ids=q_ids, max_themes=3)
@@ -812,10 +974,17 @@ def run_ablation_simulation(
             m_decision_by_exec[d_nxt] = active_m_sel
             monthly_ledger.append(active_m_sel)
 
+            cq_ids = [p["theme_id"] for p in active_cq_sel["picks"]] if active_cq_sel else []
+            active_cm_sel = select_conviction_themes(d_cur, feat_map, horizon="M", quarterly_active_ids=cq_ids, max_themes=3)
+            active_cm_sel["effective_month"] = d_nxt[:7]
+            active_cm_sel["effective_start"] = d_nxt
+            cm_decision_by_exec[d_nxt] = active_cm_sel
+            conc_monthly_ledger.append(active_cm_sel)
+
     last_d = sim_dates[-1]
-    live_q_2027 = select_top3_themes(last_d, feat_map, horizon="Q", max_themes=3)
+    live_q_2027 = select_conviction_themes(last_d, feat_map, horizon="Q", max_themes=3)
     live_q_2027["effective_quarter"] = _next_quarter_label(last_d)
-    live_m_2027 = select_top3_themes(
+    live_m_2027 = select_conviction_themes(
         last_d,
         feat_map,
         horizon="M",
@@ -824,7 +993,14 @@ def run_ablation_simulation(
     )
     live_m_2027["effective_month"] = _next_month_label(last_d)
 
-    model_names = ["Theme-Q", "Theme-QM", "Theme-QM+Vol", "Theme-QM+Chan+Vol"]
+    model_names = [
+        "Theme-Q",
+        "Theme-QM",
+        "Theme-QM+Vol",
+        "Theme-QM+Chan+Vol",
+        "Theme-Conc1to3+Chan+Vol",
+        "Theme-Conc1to3+Chan+Vol(Close1457)",
+    ]
     state: Dict[str, Dict[str, Any]] = {}
     for m in model_names:
         state[m] = {
@@ -850,34 +1026,75 @@ def run_ablation_simulation(
             "active_regime": "NEUTRAL",
             "last_regime_switch_idx": -99,
             "pending_weights": None,
+            "close_exec": m.endswith("(Close1457)"),
         }
 
     first_d = sim_dates[0]
     d0_dec = trading_dates[init_decision_idx]
     cur_q = q_decision_by_exec[first_d]
     cur_m = m_decision_by_exec[first_d]
+    cur_cq = cq_decision_by_exec[first_d]
+    cur_cm = cm_decision_by_exec[first_d]
 
     state["Theme-Q"]["pending_weights"] = _compute_base_weights(cur_q, d0_dec, feat_map, use_vol_parity=False)
     state["Theme-QM"]["pending_weights"] = _compute_base_weights(cur_m, d0_dec, feat_map, use_vol_parity=False)
     w_vol_0 = _compute_base_weights(cur_m, d0_dec, feat_map, use_vol_parity=True)
     state["Theme-QM+Vol"]["pending_weights"] = dict(w_vol_0)
 
-    st_cv0 = state["Theme-QM+Chan+Vol"]
-    st_cv0["active_regime"] = cur_m["regime"]["regime"]
-    w_sized_0 = _apply_rebalance_chan_sizing(w_vol_0, d0_dec, feat_map, st_cv0["chan_stats"])
-    st_cv0["sized_weights"] = dict(w_sized_0)
-    st_cv0["peak_tracker"] = {c: feat_map[c][d0_dec]["close"] for c in w_sized_0 if c != CASH_KEY and c in feat_map}
-    st_cv0["pending_weights"] = dict(w_sized_0)
+    def _init_chan_model(m_key: str, sel_m: Dict[str, Any], conc: bool) -> None:
+        st_m = state[m_key]
+        w_base = _compute_base_weights(sel_m, d0_dec, feat_map, use_vol_parity=True, concentrated_mode=conc)
+        st_m["active_regime"] = sel_m["regime"]["regime"]
+        w_sz = _apply_rebalance_chan_sizing(w_base, d0_dec, feat_map, st_m["chan_stats"])
+        st_m["sized_weights"] = dict(w_sz)
+        st_m["peak_tracker"] = {c: feat_map[c][d0_dec]["close"] for c in w_sz if c != CASH_KEY and c in feat_map}
+        if st_m["close_exec"]:
+            # 14:57 close proxy executes right at d0_dec close (entering sim_dates[0] already positioned)
+            init_traded = sum(v for k, v in w_sz.items() if k != CASH_KEY)
+            init_cost = init_traded * ONE_WAY_TX_COST
+            st_m["weights"] = dict(w_sz)
+            st_m["nav"] *= (1.0 - init_cost)
+            st_m["turnover_sum"] += init_traded * 0.5
+            st_m["tx_cost_sum"] += init_cost
+            st_m["rebalance_days"] += 1
+        else:
+            st_m["pending_weights"] = dict(w_sz)
+
+    _init_chan_model("Theme-QM+Chan+Vol", cur_m, conc=False)
+    _init_chan_model("Theme-Conc1to3+Chan+Vol", cur_cm, conc=True)
+    _init_chan_model("Theme-Conc1to3+Chan+Vol(Close1457)", cur_cm, conc=True)
 
     prev_date = d0_dec
 
     for d_idx, d in enumerate(sim_dates):
-        # Step A: Morning OPEN gap on existing holdings, rebalance at OPEN (10bps/side), then OPEN->CLOSE
+        # Step A: Execute day d price moves
         for m in model_names:
             st = state[m]
             w_prev = st["weights"]
             nav_prev = st["nav"]
 
+            if st["close_exec"]:
+                # Close-to-close move on held weights, then rebalance at day d 14:57 (~close) if triggered in Step B
+                c2c_ret = 0.0
+                end_val: Dict[str, float] = {}
+                for code, wt in w_prev.items():
+                    if code == CASH_KEY:
+                        r_c = CASH_DAILY_RET
+                    else:
+                        c0 = feat_map[code][prev_date]["close"]
+                        c1 = feat_map[code][d]["close"]
+                        r_c = (c1 / c0 - 1.0) if c0 > 0 else 0.0
+                    c2c_ret += wt * r_c
+                    end_val[code] = wt * (1.0 + r_c)
+                nav_close = nav_prev * (1.0 + c2c_ret)
+                tot_end = sum(end_val.values()) or 1.0
+                st["weights"] = {k: v / tot_end for k, v in end_val.items() if v > 1e-7}
+                st["nav"] = nav_close
+                st["nav_series"].append(round(nav_close, 6))
+                st["daily_rets"].append((nav_close / nav_prev - 1.0) if nav_prev > 0 else 0.0)
+                continue
+
+            # Standard strict next-day OPEN execution:
             gap_ret = 0.0
             drifted_val: Dict[str, float] = {}
             for code, wt in w_prev.items():
@@ -911,7 +1128,7 @@ def run_ablation_simulation(
             nav_after_open = nav_open * (1.0 - tx_cost_rate)
 
             intra_ret = 0.0
-            end_val: Dict[str, float] = {}
+            end_val = {}
             for code, wt in w_after.items():
                 if code == CASH_KEY:
                     r_intra = CASH_DAILY_RET
@@ -930,7 +1147,7 @@ def run_ablation_simulation(
             st["nav_series"].append(round(nav_close, 6))
             st["daily_rets"].append(daily_r)
 
-        # Step B: After close of day d, compute causal decisions for day d+1 OPEN
+        # Step B: After close of day d, compute causal decisions for day d+1 OPEN (or day d 14:57 close for Close1457 sensitivity)
         if d_idx + 1 < len(sim_dates):
             d_next = sim_dates[d_idx + 1]
             is_q_reb = d_next in q_decision_by_exec
@@ -938,96 +1155,111 @@ def run_ablation_simulation(
 
             if is_q_reb:
                 cur_q = q_decision_by_exec[d_next]
+                cur_cq = cq_decision_by_exec[d_next]
                 state["Theme-Q"]["pending_weights"] = _compute_base_weights(cur_q, d, feat_map, use_vol_parity=False)
+
+            def _step_chan_model(m_key: str, sel_m: Dict[str, Any], sel_q: Dict[str, Any], conc: bool) -> None:
+                st_c = state[m_key]
+                new_tgt: Optional[Dict[str, Any]] = None
+                if is_m_reb:
+                    w_base = _compute_base_weights(sel_m, d, feat_map, use_vol_parity=True, concentrated_mode=conc)
+                    st_c["active_regime"] = sel_m["regime"]["regime"]
+                    st_c["stopped_set"].clear()
+                    w_sz = _apply_rebalance_chan_sizing(w_base, d, feat_map, st_c["chan_stats"])
+                    st_c["sized_weights"] = dict(w_sz)
+                    st_c["peak_tracker"] = {c: feat_map[c][d]["close"] for c in w_sz if c != CASH_KEY and c in feat_map and d in feat_map[c]}
+                    new_tgt = dict(w_sz)
+                else:
+                    bf = feat_map[BENCHMARK_ETF_CODE][d]
+                    cooldown_ok = (d_idx - st_c["last_regime_switch_idx"]) >= 10
+                    regime_switched = False
+                    sel_fn = select_conviction_themes if conc else select_top3_themes
+                    if cooldown_ok and st_c["active_regime"] == "RISK_OFF":
+                        bull_breakout = (
+                            bf["close"] > bf["ma20"] * 1.015
+                            and bf["ret_5d"] >= 0.045
+                            and (
+                                bf["last_bi_dir"] == "up"
+                                or bf["bi_div_bull"]
+                                or (bf["recent_bsp_side"] == "buy" and bf["recent_bsp_age"] <= 15)
+                            )
+                        )
+                        if bull_breakout:
+                            q_ids = [p["theme_id"] for p in sel_q["picks"]]
+                            mid_sel = sel_fn(d, feat_map, horizon="M", quarterly_active_ids=q_ids, max_themes=3, regime_override="NEUTRAL")
+                            w_mid = _compute_base_weights(mid_sel, d, feat_map, use_vol_parity=True, concentrated_mode=conc)
+                            w_sz = _apply_rebalance_chan_sizing(w_mid, d, feat_map, st_c["chan_stats"])
+                            st_c["sized_weights"] = dict(w_sz)
+                            st_c["stopped_set"].clear()
+                            st_c["peak_tracker"] = {c: feat_map[c][d]["close"] for c in w_sz if c != CASH_KEY and c in feat_map}
+                            new_tgt = dict(w_sz)
+                            st_c["active_regime"] = "NEUTRAL"
+                            st_c["last_regime_switch_idx"] = d_idx
+                            st_c["chan_stats"]["chan_regime_breakouts"] += 1
+                            regime_switched = True
+                    if (not regime_switched) and cooldown_ok and st_c["active_regime"] == "RISK_ON":
+                        crash_breakdown = (
+                            bf["zs_pos"] == "below_ZD"
+                            and bf["close"] < bf["ma60"]
+                            and bf["ret_20d"] <= -0.065
+                            and bf["eff_vol20_ann"] >= 0.24
+                        )
+                        if crash_breakdown:
+                            q_ids = [p["theme_id"] for p in sel_q["picks"]]
+                            mid_sel = sel_fn(d, feat_map, horizon="M", quarterly_active_ids=q_ids, max_themes=3, regime_override="RISK_OFF")
+                            w_mid = _compute_base_weights(mid_sel, d, feat_map, use_vol_parity=True, concentrated_mode=conc)
+                            st_c["sized_weights"] = dict(w_mid)
+                            st_c["stopped_set"].clear()
+                            st_c["peak_tracker"] = {c: feat_map[c][d]["close"] for c in w_mid if c != CASH_KEY and c in feat_map}
+                            new_tgt = dict(w_mid)
+                            st_c["active_regime"] = "RISK_OFF"
+                            st_c["last_regime_switch_idx"] = d_idx
+                            st_c["chan_stats"]["chan_crash_defenses"] += 1
+                            regime_switched = True
+                    if not regime_switched:
+                        w_cv_new, stop_changed = _check_midmonth_chan_stops(
+                            st_c["sized_weights"], d, feat_map, st_c["peak_tracker"], st_c["stopped_set"], st_c["chan_stats"]
+                        )
+                        if stop_changed:
+                            new_tgt = w_cv_new
+
+                if new_tgt is not None:
+                    if st_c["close_exec"]:
+                        cur_w = st_c["weights"]
+                        all_keys = set(cur_w.keys()) | set(new_tgt.keys())
+                        traded = sum(abs(new_tgt.get(k, 0.0) - cur_w.get(k, 0.0)) for k in all_keys if k != CASH_KEY)
+                        if traded > 0.02:
+                            cost = traded * ONE_WAY_TX_COST
+                            prev_day_nav = st_c["nav_series"][-2] if len(st_c["nav_series"]) >= 2 else 1.0
+                            st_c["nav"] *= (1.0 - cost)
+                            st_c["nav_series"][-1] = round(st_c["nav"], 6)
+                            st_c["daily_rets"][-1] = (st_c["nav"] / prev_day_nav - 1.0) if prev_day_nav > 0 else 0.0
+                            st_c["turnover_sum"] += traded * 0.5
+                            st_c["tx_cost_sum"] += cost
+                            st_c["rebalance_days"] += 1
+                            st_c["weights"] = dict(new_tgt)
+                    else:
+                        st_c["pending_weights"] = new_tgt
 
             if is_m_reb:
                 cur_m = m_decision_by_exec[d_next]
+                cur_cm = cm_decision_by_exec[d_next]
                 state["Theme-QM"]["pending_weights"] = _compute_base_weights(cur_m, d, feat_map, use_vol_parity=False)
                 w_vol_m = _compute_base_weights(cur_m, d, feat_map, use_vol_parity=True)
                 state["Theme-QM+Vol"]["pending_weights"] = dict(w_vol_m)
-
-                st_cv = state["Theme-QM+Chan+Vol"]
-                st_cv["active_regime"] = cur_m["regime"]["regime"]
-                st_cv["stopped_set"].clear()
-                w_sized = _apply_rebalance_chan_sizing(w_vol_m, d, feat_map, st_cv["chan_stats"])
-                st_cv["sized_weights"] = dict(w_sized)
-                st_cv["peak_tracker"] = {
-                    c: feat_map[c][d]["close"]
-                    for c in w_sized
-                    if c != CASH_KEY and c in feat_map and d in feat_map[c]
-                }
-                st_cv["pending_weights"] = dict(w_sized)
             else:
-                # 1. Model C mid-month volatility drift guard (only if large vol spike shifts weights >22%)
                 w_vol_check = _compute_base_weights(cur_m, d, feat_map, use_vol_parity=True)
                 cur_w_v = state["Theme-QM+Vol"]["weights"]
                 drift_v = sum(abs(w_vol_check.get(k, 0.0) - cur_w_v.get(k, 0.0)) for k in set(w_vol_check) | set(cur_w_v))
                 if drift_v >= 0.22:
                     state["Theme-QM+Vol"]["pending_weights"] = w_vol_check
 
-                # 2. Model D causal mid-month Chan Macro Turning-Point Detector + Tail-Risk Structural Stop
-                st_cv = state["Theme-QM+Chan+Vol"]
-                bf = feat_map[BENCHMARK_ETF_CODE][d]
-                cooldown_ok = (d_idx - st_cv["last_regime_switch_idx"]) >= 10
-                regime_switched = False
-
-                # 2a. Mid-month Policy/Bottom Breakout Upgrade (RISK_OFF -> NEUTRAL)
-                if cooldown_ok and st_cv["active_regime"] == "RISK_OFF":
-                    bull_breakout = (
-                        bf["close"] > bf["ma20"] * 1.015
-                        and bf["ret_5d"] >= 0.045
-                        and (
-                            bf["last_bi_dir"] == "up"
-                            or bf["bi_div_bull"]
-                            or (bf["recent_bsp_side"] == "buy" and bf["recent_bsp_age"] <= 15)
-                        )
-                    )
-                    if bull_breakout:
-                        q_ids = [p["theme_id"] for p in cur_q["picks"]]
-                        mid_sel = select_top3_themes(d, feat_map, horizon="M", quarterly_active_ids=q_ids, max_themes=3, regime_override="NEUTRAL")
-                        w_mid = _compute_base_weights(mid_sel, d, feat_map, use_vol_parity=True)
-                        w_sized = _apply_rebalance_chan_sizing(w_mid, d, feat_map, st_cv["chan_stats"])
-                        st_cv["sized_weights"] = dict(w_sized)
-                        st_cv["stopped_set"].clear()
-                        st_cv["peak_tracker"] = {c: feat_map[c][d]["close"] for c in w_sized if c != CASH_KEY and c in feat_map}
-                        st_cv["pending_weights"] = dict(w_sized)
-                        st_cv["active_regime"] = "NEUTRAL"
-                        st_cv["last_regime_switch_idx"] = d_idx
-                        st_cv["chan_stats"]["chan_regime_breakouts"] += 1
-                        regime_switched = True
-
-                # 2b. Mid-month Crash Defense Downgrade (RISK_ON -> RISK_OFF)
-                if (not regime_switched) and cooldown_ok and st_cv["active_regime"] == "RISK_ON":
-                    crash_breakdown = (
-                        bf["zs_pos"] == "below_ZD"
-                        and bf["close"] < bf["ma60"]
-                        and bf["ret_20d"] <= -0.065
-                        and bf["eff_vol20_ann"] >= 0.24
-                    )
-                    if crash_breakdown:
-                        q_ids = [p["theme_id"] for p in cur_q["picks"]]
-                        mid_sel = select_top3_themes(d, feat_map, horizon="M", quarterly_active_ids=q_ids, max_themes=3, regime_override="RISK_OFF")
-                        w_mid = _compute_base_weights(mid_sel, d, feat_map, use_vol_parity=True)
-                        st_cv["sized_weights"] = dict(w_mid)
-                        st_cv["stopped_set"].clear()
-                        st_cv["peak_tracker"] = {c: feat_map[c][d]["close"] for c in w_mid if c != CASH_KEY and c in feat_map}
-                        st_cv["pending_weights"] = dict(w_mid)
-                        st_cv["active_regime"] = "RISK_OFF"
-                        st_cv["last_regime_switch_idx"] = d_idx
-                        st_cv["chan_stats"]["chan_crash_defenses"] += 1
-                        regime_switched = True
-
-                # 2c. Single-ETF High-SNR Chan Structural Stop / Re-entry
-                if not regime_switched:
-                    w_cv_new, stop_changed = _check_midmonth_chan_stops(
-                        st_cv["sized_weights"], d, feat_map, st_cv["peak_tracker"], st_cv["stopped_set"], st_cv["chan_stats"]
-                    )
-                    if stop_changed:
-                        st_cv["pending_weights"] = w_cv_new
+            _step_chan_model("Theme-QM+Chan+Vol", cur_m, cur_q, conc=False)
+            _step_chan_model("Theme-Conc1to3+Chan+Vol", cur_cm, cur_cq, conc=True)
+            _step_chan_model("Theme-Conc1to3+Chan+Vol(Close1457)", cur_cm, cur_cq, conc=True)
 
         prev_date = d
 
-    # Build Benchmark NAV series (510300 ETF Total Return)
     b_nav0 = feat_map[BENCHMARK_ETF_CODE][d0_dec]["close"]
     bench_navs = [round(feat_map[BENCHMARK_ETF_CODE][d]["close"] / b_nav0, 6) for d in sim_dates]
     bench_rets = []
@@ -1042,8 +1274,10 @@ def run_ablation_simulation(
         "models": state,
         "bench_etf_navs": bench_navs,
         "bench_etf_rets": bench_rets,
-        "quarterly_ledger": quarterly_ledger,
-        "monthly_ledger": monthly_ledger,
+        "quarterly_ledger": conc_quarterly_ledger,
+        "monthly_ledger": conc_monthly_ledger,
+        "always3_quarterly_ledger": quarterly_ledger,
+        "always3_monthly_ledger": monthly_ledger,
         "live_2027_q": live_q_2027,
         "live_2027_m": live_m_2027,
     }
@@ -1139,6 +1373,39 @@ def calc_perf_metrics(
     }
 
 
+def slice_window_metrics(
+    dates: List[str],
+    nav_curves: Dict[str, List[float]],
+    win_start: str = "2022-01-04",
+    win_end: str = "2026-10-29",
+) -> Dict[str, Dict[str, Any]]:
+    """Compute exact aligned performance over [win_start, win_end] (e.g. ETF-main 2022-01-04~2026-10-29)."""
+    idxs = [i for i, d in enumerate(dates) if win_start <= d <= win_end]
+    if len(idxs) < 20:
+        return {}
+    i0, i1 = idxs[0], idxs[-1]
+    sub_dates = dates[i0 : i1 + 1]
+    base_i = max(0, i0 - 1)
+
+    def _reb(arr: List[float]) -> Tuple[List[float], List[float]]:
+        p0 = arr[base_i] if i0 > 0 else 1.0
+        navs = [round(v / p0, 6) for v in arr[i0 : i1 + 1]]
+        rets = []
+        pv = 1.0
+        for nv in navs:
+            rets.append(nv / pv - 1.0)
+            pv = nv
+        return navs, rets
+
+    b_navs, b_rets = _reb(nav_curves["CSI300_ETF_510300"])
+    out: Dict[str, Dict[str, Any]] = {}
+    for k, arr in nav_curves.items():
+        nv, rt = _reb(arr)
+        m = calc_perf_metrics(nv, rt, sub_dates, b_navs)
+        out[k] = {mk: mv for mk, mv in m.items() if mk not in ("dd_series", "monthly_returns_pct")}
+    return out
+
+
 def enrich_ledgers_with_realized(
     sim: Dict[str, Any],
     metrics_by_model: Dict[str, Dict[str, Any]],
@@ -1146,20 +1413,23 @@ def enrich_ledgers_with_realized(
 ) -> None:
     """Attach realized quarterly & monthly strategy vs CSI 300 returns to ledgers."""
     dates = sim["sim_dates"]
+    m_conc = metrics_by_model["Theme-Conc1to3+Chan+Vol"]["monthly_returns_pct"]
     m_full = metrics_by_model["Theme-QM+Chan+Vol"]["monthly_returns_pct"]
     m_qm = metrics_by_model["Theme-QM"]["monthly_returns_pct"]
     m_b = bench_metrics["monthly_returns_pct"]
 
     for item in sim["monthly_ledger"]:
         ym = item["effective_month"]
-        item["realized_chan_vol_pct"] = m_full.get(ym, 0.0)
+        item["realized_conc_pct"] = m_conc.get(ym, 0.0)
+        item["realized_chan_vol_pct"] = m_conc.get(ym, 0.0)
+        item["realized_always3_pct"] = m_full.get(ym, 0.0)
         item["realized_qm_pct"] = m_qm.get(ym, 0.0)
         item["realized_csi300_pct"] = m_b.get(ym, 0.0)
-        item["excess_vs_csi300_pct"] = round(item["realized_chan_vol_pct"] - item["realized_csi300_pct"], 2)
+        item["excess_vs_csi300_pct"] = round(item["realized_conc_pct"] - item["realized_csi300_pct"], 2)
 
-    # Quarterly realized returns
     nav_q = sim["models"]["Theme-Q"]["nav_series"]
-    nav_cv = sim["models"]["Theme-QM+Chan+Vol"]["nav_series"]
+    nav_conc = sim["models"]["Theme-Conc1to3+Chan+Vol"]["nav_series"]
+    nav_a3 = sim["models"]["Theme-QM+Chan+Vol"]["nav_series"]
     nav_b = sim["bench_etf_navs"]
 
     q_bounds: Dict[str, Tuple[int, int]] = {}
@@ -1175,15 +1445,19 @@ def enrich_ledgers_with_realized(
         if ql in q_bounds:
             i0, i1 = q_bounds[ql]
             p0_q = nav_q[i0 - 1] if i0 > 0 else 1.0
-            p0_cv = nav_cv[i0 - 1] if i0 > 0 else 1.0
+            p0_c = nav_conc[i0 - 1] if i0 > 0 else 1.0
+            p0_a3 = nav_a3[i0 - 1] if i0 > 0 else 1.0
             p0_b = nav_b[i0 - 1] if i0 > 0 else 1.0
             r_q = round((nav_q[i1] / p0_q - 1.0) * 100.0, 2)
-            r_cv = round((nav_cv[i1] / p0_cv - 1.0) * 100.0, 2)
+            r_c = round((nav_conc[i1] / p0_c - 1.0) * 100.0, 2)
+            r_a3 = round((nav_a3[i1] / p0_a3 - 1.0) * 100.0, 2)
             r_b = round((nav_b[i1] / p0_b - 1.0) * 100.0, 2)
             item["realized_theme_q_pct"] = r_q
-            item["realized_chan_vol_pct"] = r_cv
+            item["realized_conc_pct"] = r_c
+            item["realized_chan_vol_pct"] = r_c
+            item["realized_always3_pct"] = r_a3
             item["realized_csi300_pct"] = r_b
-            item["excess_vs_csi300_pct"] = round(r_cv - r_b, 2)
+            item["excess_vs_csi300_pct"] = round(r_c - r_b, 2)
 
 
 # ---------------------------------------------------------------------------
@@ -1195,22 +1469,23 @@ def render_markdown_report(payload: Dict[str, Any]) -> str:
     b_etf = perf["CSI300_ETF_510300"]
     b_idx = perf.get("CSI300_INDEX_000300")
     cv = perf["Theme-QM+Chan+Vol"]
+    ce = perf["Theme-Conc1to3+Chan+Vol"]
     years = sorted(b_etf["yearly_returns_pct"].keys())
+    slot_dist = payload.get("slot_distribution", {})
+    q_dist = slot_dist.get("quarterly", {})
+    m_dist = slot_dist.get("monthly", {})
 
     lines: List[str] = [
-        "# 2021–2027（6年）季度/月度主题轮动 × 缠论结构 × 波动率回测研究报告",
+        "# 2021–2027（6年）动态 1–3 主题聚焦 × 缠论结构 × 波动率回测研究报告",
         "",
         f"- **生成时间（UTC+8）**：{payload['generated_at_cst']}",
         f"- **回测区间**：`{payload['start_date']}` ~ `{payload['end_date']}`（共 **{payload['trading_days']}** 个交易日，6 个完整自然年 / 24 个季度 / 72 个月）",
-        "- **严格无未来函数与真实成本约束**：",
-        "  - 每日对全部 ETF 从零逐根喂入 `CChan(trigger_step=True)`，仅使用 `t` 日收盘前已知 K 线计算笔/段/中枢/买卖点/背驰与波动率；",
-        "  - 所有季度/月度换仓及日频缠论择时信号均在 **`t+1` 日开盘价（OPEN）** 撮合执行（不偷吃隔夜跳空）；",
-        "  - 单边交易成本 **`10 bps`（0.10%，双边 0.20%）**，闲置现金仅按保守 **`1.8%` 年化**货币收益计息；",
-        "  - 全部 ETF 与基准 `510300`（沪深300ETF）均采用**乘法总收益复权**（含分红再投资），动态过滤上市不足 60 个交易日的次新 ETF（如 `159516` 在 2023Q4 后自然纳入），零幸存者偏差。",
+        f"- **动态主题数分布（宁缺毋滥，绝不凑数）**：24 个季度中 **1 主题 {q_dist.get('1',0)} 季 / 2 主题 {q_dist.get('2',0)} 季 / 3 主题 {q_dist.get('3',0)} 季**；72 个月中 **1 主题 {m_dist.get('1',0)} 月 / 2 主题 {m_dist.get('2',0)} 月 / 3 主题 {m_dist.get('3',0)} 月**。",
+        "- **严格无未来函数与真实成本约束**：逐根 `CChan(trigger_step=True)` + `t+1` 开盘撮合（并单列 `14:57` 收盘口径压力对照以对齐 `ETF-main`）+ 单边 10bps 成本 + 乘法总收益复权。",
         "",
         "---",
         "",
-        "## 一、核心结论：能否超越沪深300基准？（四组消融实验对比）",
+        "## 一、核心结论：能否超越沪深300？（五组消融实验 + 动态 1–3 聚焦验证）",
         "",
         "| 策略 / 基准 | 6年累计收益 | 年化收益 (CAGR) | 相对510300年化超额 | 最大回撤 | 年化波动率 | 夏普比率 | 卡玛比率 | 月度跑赢胜率 | 年化换手 / 成本损耗 |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -1222,7 +1497,9 @@ def render_markdown_report(payload: Dict[str, Any]) -> str:
         ("Theme-Q", "Model A: 纯季度 Top-3 主题轮动（等权）"),
         ("Theme-QM", "Model B: 季度+月度 Top-3 主题轮动（等权）"),
         ("Theme-QM+Vol", "Model C: 主题轮动 + 反波动率 + 15%目标波幅"),
-        ("Theme-QM+Chan+Vol", "**Model D: 完整版（主题 + 缠论拐点/结构择时 + 波动率）**"),
+        ("Theme-QM+Chan+Vol", "Model D: 满额 3 主题 + 缠论拐点/结构 + 波动率"),
+        ("Theme-Conc1to3+Chan+Vol", "**Model E: 动态 1–3 聚焦（宁缺毋滥）+ 缠论 + 波动率 [T+1开盘]**"),
+        ("Theme-Conc1to3+Chan+Vol(Close1457)", "Model E (14:57 近收盘代理对照 · 对齐 ETF-main 口径)"),
     ]
     for key, label in order:
         if key not in perf:
@@ -1237,69 +1514,99 @@ def render_markdown_report(payload: Dict[str, Any]) -> str:
             f"`{p['calmar']:.2f}` | `{m_win}` | `{turn_str}` |"
         )
 
+    # Aligned window vs ETF-main (2022-01-04 ~ 2026-10-29)
+    etf_win = payload.get("etf_main_aligned_2022_2026_10", {})
+    if etf_win:
+        lines += [
+            "",
+            "---",
+            "",
+            "## 二、同窗对齐对比：本策略 vs 另一个 ETF 项目 (`ETF-main`: `dyn_pct_env` / `DME-2` / `B1`)",
+            "",
+            "> 对齐窗口：**`2022-01-04 ~ 2026-10-29`**（与 `ETF-main` `BULL_STATE_RESEARCH.md` / `B1_ATTRIBUTION.md` 完全一致的 1166 交易日窗口）",
+            "",
+            "| 体系 / 策略 | 标的池 & 频率 | 执行口径 | 区间累计收益 | 最大回撤 | 夏普比率 | 备注 |",
+            "| --- | --- | --- | ---: | ---: | ---: | --- |",
+        ]
+        for k, nm, pool, ex_m, note in [
+            ("CSI300_ETF_510300", "沪深300ETF全收益 (510300)", "宽基买入持有", "—", "同窗基准"),
+            ("Theme-QM+Chan+Vol", "本分支 Model D（满额3主题）", "12主题/18 ETF · 月+拐点", "T+1 开盘", "严格无隔夜"),
+            ("Theme-Conc1to3+Chan+Vol", "**本分支 Model E（动态1–3主题）**", "12主题/18 ETF · 月+拐点", "T+1 开盘", "宁缺毋滥聚焦"),
+            ("Theme-Conc1to3+Chan+Vol(Close1457)", "本分支 Model E（14:57收盘代理）", "12主题/18 ETF · 月+拐点", "14:57 收盘", "对齐ETF-main主口径"),
+        ]:
+            if k in etf_win:
+                w = etf_win[k]
+                lines.append(
+                    f"| {nm} | {pool} | `{ex_m}` | `{w['total_return_pct']:+.2f}%` | `{w['max_drawdown_pct']:.2f}%` | `{w['sharpe']:.2f}` | {note} |"
+                )
+        lines += [
+            "| `ETF-main` **DME-2 (压力边界)** | 75只细分子行业ETF · 周频W-FRI | `T+1 开盘` | `+150.60%` | `-21.60%` | `0.98` | 2022-01~2026-08-14 实测 |",
+            "| `ETF-main` **GB-SCE-5 (旧生产)** | 75只细分子行业ETF · 周频W-FRI | `14:57 收盘` | `+161.90%` | `-20.60%` | `1.13` | 四折 expanding WFO |",
+            "| `ETF-main` **DME-2 (主口径)** | 75只细分子行业ETF · 周频W-FRI | `14:57 收盘` | `+207.20%` | `-21.50%` | `1.18` | 2022-01~2026-08-14 实测 |",
+            "| `ETF-main` **dyn_pct_env + B1 (现生产)** | 75只细分子行业ETF · 周频W-FRI | `14:57 收盘` | **`+334.55%`** | **`-18.11%`** | **`1.61`** | 2022-01~2026-10-29 Rust replay |",
+        ]
+
     lines += [
         "",
-        "### 缠论日线结构与波动率风控触发归因（Model D · 6年累计）",
+        "### 缠论日线结构与波动率风控触发归因（Model E · 6年累计）",
         f"- 缠论月中宏观反转抢跑（`RISK_OFF → 转攻守平衡`）：**{payload['chan_stats'].get('chan_regime_breakouts', 0)}** 次",
         f"- 缠论月中破位紧急避险（`RISK_ON → 转避险`）：**{payload['chan_stats'].get('chan_crash_defenses', 0)}** 次",
-        f"- 缠论日线中枢下沿破位止损（`ZD - 1.8×ATR14`）：**{payload['chan_stats']['chan_zs_stops']}** 次",
-        f"- 波动率尾部回撤止损（`max(3.5×ATR14, 12%)`）：**{payload['chan_stats']['vol_trail_stops']}** 次",
-        f"- 调仓日缠论卖点 / 顶背驰降仓（`0.65×`）：**{payload['chan_stats']['chan_div_trims']}** 次 · 强多结构加权（`1.12×`）：**{payload['chan_stats']['chan_bull_boosts']}** 次 · 站回MA20接回：**{payload['chan_stats']['chan_reentries']}** 次",
+        f"- 缠论日线中枢下沿破位止损（`ZD - 1.8×ATR14`）：**{payload['chan_stats']['chan_zs_stops']}** 次 · 波动率尾部回撤止损：**{payload['chan_stats']['vol_trail_stops']}** 次",
+        f"- 调仓日缠论卖点/顶背驰降仓（`0.65×`）：**{payload['chan_stats']['chan_div_trims']}** 次 · 强多结构加权（`1.12×`）：**{payload['chan_stats']['chan_bull_boosts']}** 次",
         "",
         "---",
         "",
-        "## 二、逐年收益表现拆解（2021–2026）",
+        "## 三、逐年收益表现拆解（2021–2026）",
         "",
-        "| 年份 | 沪深300指数 | 沪深300ETF (510300) | Theme-Q | Theme-QM | Theme-QM+Vol | **Theme-QM+Chan+Vol** | **完整版年超额(vs 510300)** |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| 年份 | 沪深300指数 | 510300全收益 | Model D (满额3主题) | **Model E (动态1–3聚焦)** | **Model E 年超额** | `ETF-main` B1参考(14:57) |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
+    etf_main_yr = {"2021": "—", "2022": "+16.17%", "2023": "+14.93%", "2024": "+8.36%", "2025": "+62.16%", "2026": "+74.27%~+81.2%"}
     for y in years:
         bi = b_idx["yearly_returns_pct"].get(y, 0.0) if b_idx else 0.0
         be = b_etf["yearly_returns_pct"].get(y, 0.0)
-        rq = perf["Theme-Q"]["yearly_returns_pct"].get(y, 0.0)
-        rqm = perf["Theme-QM"]["yearly_returns_pct"].get(y, 0.0)
-        rv = perf["Theme-QM+Vol"]["yearly_returns_pct"].get(y, 0.0)
-        rcv = cv["yearly_returns_pct"].get(y, 0.0)
-        ex = rcv - be
+        rd = cv["yearly_returns_pct"].get(y, 0.0)
+        re_ = ce["yearly_returns_pct"].get(y, 0.0)
+        ex = re_ - be
         mark = "✅" if ex > 0 else "⚠️"
         lines.append(
-            f"| **{y}** | `{bi:+.2f}%` | `{be:+.2f}%` | `{rq:+.2f}%` | `{rqm:+.2f}%` | `{rv:+.2f}%` | **`{rcv:+.2f}%`** | {mark} `{ex:+.2f}%` |"
+            f"| **{y}** | `{bi:+.2f}%` | `{be:+.2f}%` | `{rd:+.2f}%` | **`{re_:+.2f}%`** | {mark} `{ex:+.2f}%` | `{etf_main_yr.get(y, '—')}` |"
         )
 
     lines += [
         "",
         "---",
         "",
-        "## 三、2021Q1–2026Q4 季度战略主线台账（每季最多 3 个主题）",
+        "## 四、2021Q1–2026Q4 季度战略主线台账（动态 1–3 主题，绝不凑数）",
         "",
-        "| 季度 | 决策日宏观体制 | 季度 Top-≤3 主题（映射ETF） | Theme-Q 收益 | 完整版收益 | 510300 基准 | 完整版超额 |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: |",
+        "| 季度 | 主题数 | 决策日宏观体制 | 入选高置信主题（映射ETF） | Model E 收益 | 510300 基准 | 超额收益 |",
+        "| --- | :---: | --- | --- | ---: | ---: | ---: |",
     ]
     for q in payload["quarterly_ledger"]:
         picks_str = " / ".join(f"{p['short_cn']}({p['etf_code']})" for p in q["picks"])
         ex = q.get("excess_vs_csi300_pct", 0.0)
         lines.append(
-            f"| `{q['effective_quarter']}` | {q['regime']['regime_cn']} | {picks_str} | "
-            f"`{q.get('realized_theme_q_pct', 0.0):+.2f}%` | `{q.get('realized_chan_vol_pct', 0.0):+.2f}%` | "
-            f"`{q.get('realized_csi300_pct', 0.0):+.2f}%` | `{'✅' if ex >= 0 else '⚠️'} {ex:+.2f}%` |"
+            f"| `{q['effective_quarter']}` | **{len(q['picks'])}** | {q['regime']['regime_cn']} | {picks_str} | "
+            f"`{q.get('realized_conc_pct', 0.0):+.2f}%` | `{q.get('realized_csi300_pct', 0.0):+.2f}%` | `{'✅' if ex >= 0 else '⚠️'} {ex:+.2f}%` |"
         )
 
-    # Live 2027Q1 & 2027-01 forecast
     lq = payload["live_2027_q"]
     lm = payload["live_2027_m"]
     lines += [
         "",
         "---",
         "",
-        f"## 四、迈入 2027 实盘展望（截至 `{payload['end_date']}` 收盘无未来数据推演）",
+        f"## 五、迈入 2027 实盘展望（量化动态 1–3 筛选 · 截至 `{payload['end_date']}` 收盘）",
         "",
-        f"- **2027 Q1 季度战略主线（{lq['regime']['regime_cn']}，市场宽度 {lq['regime']['equity_breadth']*100:.0f}%）**：",
+        f"> 注：配合大模型精读十大券商研报与中央经济工作会议后的完整定性+定量联合研判见 `reports/theme_research/2027Q1_llm_narrative_report.md`。",
+        "",
+        f"- **2027 Q1 季度战略主线（入选 {len(lq['picks'])} 个，{lq['regime']['regime_cn']}，市场宽度 {lq['regime']['equity_breadth']*100:.0f}%）**：",
     ]
     for idx, p in enumerate(lq["picks"], 1):
         lines.append(
             f"  {idx}. **{p['name_cn']}** → `{p['etf_code']} {p['etf_name']}`（综合分 `{p['score']:+.2f}`，60日 `{p['ret_60d_pct']:+.1f}%`，年化波幅 `{p['vol20_ann_pct']:.1f}%`，日线缠论 `{p['zs_pos']}` / 分 `{p['chan_score']:+.2f}`）"
         )
-    lines.append(f"- **2027-01 月度战术精选（锚定 Q1 主线 + 月度动量/缠论校准）**：")
+    lines.append(f"- **2027-01 月度战术精选（入选 {len(lm['picks'])} 个，宁缺毋滥）**：")
     for idx, p in enumerate(lm["picks"], 1):
         lines.append(
             f"  {idx}. **{p['name_cn']}** → `{p['etf_code']} {p['etf_name']}`（综合分 `{p['score']:+.2f}`，20日 `{p['ret_20d_pct']:+.1f}%`，60日 `{p['ret_60d_pct']:+.1f}%`，缠论 `{p['zs_pos']}` / BSP `{p['bsp']}`）"
@@ -1309,7 +1616,7 @@ def render_markdown_report(payload: Dict[str, Any]) -> str:
         "",
         "---",
         "",
-        "## 五、数据源与复权完整性审计",
+        "## 六、数据源与复权完整性审计",
         "",
         "| 代码 | 来源 | 复权 | 首日 ~ 末日 | K线数 | 校验 |",
         "| --- | --- | --- | --- | ---: | --- |",
@@ -1342,6 +1649,8 @@ def render_html_dashboard(payload: Dict[str, Any]) -> str:
         "live_2027_q": payload["live_2027_q"],
         "live_2027_m": payload["live_2027_m"],
         "chan_stats": payload["chan_stats"],
+        "slot_distribution": payload.get("slot_distribution", {}),
+        "etf_main_aligned": payload.get("etf_main_aligned_2022_2026_10", {}),
         "themes": [
             {"id": t.theme_id, "name": t.name_cn, "short": t.short_cn, "cat": t.category_cn, "color": t.color}
             for t in THEMES
@@ -1360,7 +1669,7 @@ def render_html_dashboard(payload: Dict[str, Any]) -> str:
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>2021–2027 主题轮动 × 缠论结构 × 波动率回测看板</title>
+<title>2021–2027 动态 1–3 主题聚焦 × 缠论结构 × 波动率回测看板</title>
 <style>
   :root {{
     --bg: #0b1120; --panel: #111827; --panel2: #1e293b; --border: #263248;
@@ -1396,6 +1705,9 @@ def render_html_dashboard(payload: Dict[str, Any]) -> str:
   .reg-RISK_ON {{ background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }}
   .reg-NEUTRAL {{ background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }}
   .reg-RISK_OFF {{ background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }}
+  .cnt-1 {{ background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }}
+  .cnt-2 {{ background: rgba(56,189,248,0.18); color: #38bdf8; border: 1px solid rgba(56,189,248,0.4); }}
+  .cnt-3 {{ background: rgba(168,85,247,0.18); color: #c084fc; border: 1px solid rgba(168,85,247,0.4); }}
   .two-col {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }}
   @media (max-width: 960px) {{ .two-col {{ grid-template-columns: 1fr; }} }}
   .scroll-box {{ max-height: 430px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }}
@@ -1411,13 +1723,13 @@ def render_html_dashboard(payload: Dict[str, Any]) -> str:
 <div class="wrap">
   <div class="header">
     <div>
-      <h1>2021–2027（6年）季度/月度主题轮动 × 缠论结构 × 波动率回测看板</h1>
+      <h1>2021–2027（6年）动态 1–3 主题聚焦 × 缠论结构 × 波动率回测看板</h1>
       <div class="sub" id="metaSub"></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="pill">动态 1–3 主题 · 宁缺毋滥</span>
       <span class="pill">零未来函数 · 逐根 CChan</span>
-      <span class="pill">次日开盘撮合 · 单边 10bps</span>
-      <span class="pill">全收益复权 vs 沪深300</span>
+      <span class="pill">次日开盘 vs 14:57 对照</span>
     </div>
   </div>
 
@@ -1439,23 +1751,41 @@ def render_html_dashboard(payload: Dict[str, Any]) -> str:
 
   <div class="two-col">
     <div class="card">
-      <div class="card-head"><div class="card-title">二、四组消融实验核心指标对比</div></div>
+      <div class="card-head"><div class="card-title">二、五组消融实验核心指标对比（满额3主题 vs 动态1–3聚焦）</div></div>
       <div style="overflow-x:auto"><table id="ablationTable"></table></div>
     </div>
     <div class="card">
-      <div class="card-head"><div class="card-title">三、逐年收益对比（2021–2026）</div></div>
+      <div class="card-head">
+        <div class="card-title">三、逐年收益对比（2021–2026）</div>
+        <div class="legend" style="margin:0">
+          <span class="leg-item"><span class="leg-dot" style="background:#94a3b8"></span>510300</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#22c55e"></span>Model D (满额3)</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#38bdf8"></span>Model E (动态1–3)</span>
+        </div>
+      </div>
       <canvas id="yearCanvas" height="250"></canvas>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-head"><div class="card-title">四、迈入 2027 实盘前瞻：2027Q1 季度主线 & 2027-01 月度精选（无未来数据）</div></div>
+    <div class="card-head">
+      <div class="card-title">四、同窗对齐对比：本策略 vs 另一个 ETF 项目 (`ETF-main` · 2022-01-04 ~ 2026-10-29)</div>
+      <span class="pill">1166 交易日同窗对照</span>
+    </div>
+    <div style="overflow-x:auto"><table id="etfMainTable"></table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">五、迈入 2027 实盘前瞻：2027Q1 季度主线 & 2027-01 月度精选（量化动态 1–3 · 配套大模型研报分析）</div></div>
     <div class="live-box" id="live2027"></div>
   </div>
 
   <div class="card">
     <div class="card-head">
-      <div class="card-title">五、2021–2026 季度 / 月度 Top-3 主题轮动台账</div>
+      <div>
+        <div class="card-title">六、2021–2026 动态 1–3 主题轮动台账（宁缺毋滥，绝不凑数）</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:3px" id="slotDistSub"></div>
+      </div>
       <div class="controls">
         <button class="btn active" id="btnTabQ" onclick="switchLedger('Q')">24 个季度主线</button>
         <button class="btn" id="btnTabM" onclick="switchLedger('M')">72 个月度精选</button>
@@ -1475,19 +1805,20 @@ def render_html_dashboard(payload: Dict[str, Any]) -> str:
 const DATA = {json_str};
 
 const SERIES_META = [
-  {{ key: "Theme-QM+Chan+Vol", label: "完整版: 主题+缠论+波动率", color: "#38bdf8", width: 2.6 }},
-  {{ key: "Theme-QM+Vol", label: "主题+波动率(无缠论)", color: "#a855f7", width: 1.9 }},
-  {{ key: "Theme-QM", label: "季+月主题轮动(等权)", color: "#22c55e", width: 1.6 }},
-  {{ key: "Theme-Q", label: "纯季度主题轮动(等权)", color: "#f59e0b", width: 1.5 }},
+  {{ key: "Theme-Conc1to3+Chan+Vol", label: "Model E: 动态1-3聚焦+缠论+波动率 (T+1开盘)", color: "#38bdf8", width: 2.8 }},
+  {{ key: "Theme-Conc1to3+Chan+Vol(Close1457)", label: "Model E (14:57近收盘代理)", color: "#ec4899", width: 1.7, dash: [4, 3] }},
+  {{ key: "Theme-QM+Chan+Vol", label: "Model D: 满额3主题+缠论+波动率", color: "#22c55e", width: 1.9 }},
+  {{ key: "Theme-QM+Vol", label: "Model C: 主题+波动率(无缠论)", color: "#a855f7", width: 1.5 }},
+  {{ key: "Theme-QM", label: "Model B: 季+月主题轮动(等权)", color: "#f59e0b", width: 1.4 }},
   {{ key: "CSI300_ETF_510300", label: "沪深300ETF (510300·全收益)", color: "#94a3b8", width: 2.0, dash: [6, 4] }},
-  {{ key: "CSI300_INDEX_000300", label: "沪深300价格指数 (000300)", color: "#64748b", width: 1.4, dash: [3, 3] }},
+  {{ key: "CSI300_INDEX_000300", label: "沪深300价格指数 (000300)", color: "#64748b", width: 1.3, dash: [3, 3] }},
 ];
 
 const THEME_COLOR = {{}};
 DATA.themes.forEach(t => THEME_COLOR[t.id] = t.color);
 
 let scaleMode = "linear";
-let hiddenSeries = new Set(["CSI300_INDEX_000300"]);
+let hiddenSeries = new Set(["CSI300_INDEX_000300", "Theme-QM"]);
 let ledgerMode = "Q";
 
 function fmtPct(v) {{
@@ -1496,20 +1827,25 @@ function fmtPct(v) {{
 }}
 
 function initDashboard() {{
+  const sd = DATA.slot_distribution || {{}};
+  const qd = sd.quarterly || {{}};
+  const md = sd.monthly || {{}};
   document.getElementById("metaSub").textContent =
     `区间: ${{DATA.meta.start_date}} ~ ${{DATA.meta.end_date}} (${{DATA.meta.trading_days}} 交易日) · 生成时间: ${{DATA.meta.generated_at}} CST`;
+  document.getElementById("slotDistSub").textContent =
+    `真实主题数分布 — 24季: 1主题 ${{qd['1']||0}}季 / 2主题 ${{qd['2']||0}}季 / 3主题 ${{qd['3']||0}}季 · 72月: 1主题 ${{md['1']||0}}月 / 2主题 ${{md['2']||0}}月 / 3主题 ${{md['3']||0}}月`;
 
-  // KPI cards
-  const cv = DATA.performance["Theme-QM+Chan+Vol"];
+  // KPI cards (Model E: Dynamic 1-3 Conviction)
+  const cv = DATA.performance["Theme-Conc1to3+Chan+Vol"] || DATA.performance["Theme-QM+Chan+Vol"];
   const bm = DATA.performance["CSI300_ETF_510300"];
   const cs = DATA.chan_stats;
   const kpis = [
-    {{ lbl: "完整版 6 年累计收益", val: (cv.total_return_pct>=0?"+":"")+cv.total_return_pct.toFixed(2)+"%", cls: cv.total_return_pct>=0?"pos":"neg", delta: `沪深300ETF: ${{bm.total_return_pct>=0?"+":""}}${{bm.total_return_pct.toFixed(2)}}% · 超额 ${{(cv.excess_total_pct>=0?"+":"")+cv.excess_total_pct.toFixed(2)}}%` }},
+    {{ lbl: "动态1-3聚焦版 6年收益", val: (cv.total_return_pct>=0?"+":"")+cv.total_return_pct.toFixed(2)+"%", cls: cv.total_return_pct>=0?"pos":"neg", delta: `沪深300ETF: ${{bm.total_return_pct>=0?"+":""}}${{bm.total_return_pct.toFixed(2)}}% · 超额 ${{(cv.excess_total_pct>=0?"+":"")+cv.excess_total_pct.toFixed(2)}}%` }},
     {{ lbl: "年化收益 (CAGR)", val: (cv.cagr_pct>=0?"+":"")+cv.cagr_pct.toFixed(2)+"%", cls: cv.cagr_pct>=0?"pos":"neg", delta: `年化超额 vs 510300: ${{(cv.excess_cagr_pct>=0?"+":"")+cv.excess_cagr_pct.toFixed(2)}}%` }},
     {{ lbl: "最大回撤 (MaxDD)", val: cv.max_drawdown_pct.toFixed(2)+"%", cls: Math.abs(cv.max_drawdown_pct) < Math.abs(bm.max_drawdown_pct) ? "pos" : "warn", delta: `沪深300ETF回撤: ${{bm.max_drawdown_pct.toFixed(2)}}%` }},
     {{ lbl: "夏普 / 卡玛比率", val: `${{cv.sharpe.toFixed(2)}} / ${{cv.calmar.toFixed(2)}}`, cls: "pos", delta: `沪深300ETF: ${{bm.sharpe.toFixed(2)}} / ${{bm.calmar.toFixed(2)}}` }},
     {{ lbl: "月度跑赢胜率 (72月)", val: cv.monthly_win_rate_vs_bench_pct.toFixed(1)+"%", cls: cv.monthly_win_rate_vs_bench_pct>=50?"pos":"warn", delta: `年化换手 ${{cv.ann_turnover_x.toFixed(1)}}× · 6年总成本 -${{cv.total_tx_cost_pct.toFixed(2)}}%` }},
-    {{ lbl: "缠论拐点 + 波动风控", val: `${{(cs.chan_regime_breakouts||0)}} 反转 / ${{(cs.chan_crash_defenses||0)}} 避险`, cls: "", delta: `结构止损 ${{cs.chan_zs_stops + cs.vol_trail_stops}} 次 · 卖点降仓 ${{cs.chan_div_trims}} 次 · 强多加权 ${{cs.chan_bull_boosts}} 次` }},
+    {{ lbl: "动态主题数 (72月)", val: `1主:${{md['1']||0}} / 2主:${{md['2']||0}} / 3主:${{md['3']||0}}`, cls: "", delta: `缠论拐点 ${{cs.chan_regime_breakouts||0}}反转/${{cs.chan_crash_defenses||0}}避险 · 止损 ${{cs.chan_zs_stops + cs.vol_trail_stops}}次` }},
   ];
   document.getElementById("kpiGrid").innerHTML = kpis.map(k =>
     `<div class="kpi"><div class="lbl">${{k.lbl}}</div><div class="val ${{k.cls}}">${{k.val}}</div><div class="delta">${{k.delta}}</div></div>`
@@ -1525,7 +1861,7 @@ function initDashboard() {{
   // Ablation table
   const rows = SERIES_META.filter(s => DATA.performance[s.key]).map(s => {{
     const p = DATA.performance[s.key];
-    const hl = s.key === "Theme-QM+Chan+Vol" ? "highlight" : "";
+    const hl = s.key === "Theme-Conc1to3+Chan+Vol" ? "highlight" : "";
     return `<tr class="${{hl}}">
       <td><span class="leg-dot" style="background:${{s.color}};display:inline-block;margin-right:6px"></span>${{s.label}}</td>
       <td>${{fmtPct(p.total_return_pct)}}</td>
@@ -1539,7 +1875,24 @@ function initDashboard() {{
   document.getElementById("ablationTable").innerHTML =
     `<thead><tr><th>模型 / 基准</th><th>6年收益</th><th>CAGR</th><th>最大回撤</th><th>波动率</th><th>夏普</th><th>卡玛</th></tr></thead><tbody>${{rows}}</tbody>`;
 
-  // Live 2027
+  // ETF-main aligned window table
+  const ew = DATA.etf_main_aligned || {{}};
+  const compRows = [
+    ["沪深300ETF全收益 (510300)", "宽基基准", "—", ew["CSI300_ETF_510300"], false],
+    ["本分支 Model D (满额3主题)", "12主题/18ETF · 月+拐点", "T+1开盘", ew["Theme-QM+Chan+Vol"], false],
+    ["本分支 Model E (动态1-3聚焦)", "12主题/18ETF · 月+拐点", "T+1开盘", ew["Theme-Conc1to3+Chan+Vol"], true],
+    ["本分支 Model E (14:57代理)", "12主题/18ETF · 月+拐点", "14:57收盘", ew["Theme-Conc1to3+Chan+Vol(Close1457)"], false],
+    ["ETF-main DME-2 (压力边界)", "75只细分子行业ETF · 周频", "T+1开盘", {{ total_return_pct: 150.60, max_drawdown_pct: -21.60, sharpe: 0.98 }}, false],
+    ["ETF-main GB-SCE-5 (旧生产)", "75只细分子行业ETF · 周频", "14:57收盘", {{ total_return_pct: 161.90, max_drawdown_pct: -20.60, sharpe: 1.13 }}, false],
+    ["ETF-main DME-2 (主口径)", "75只细分子行业ETF · 周频", "14:57收盘", {{ total_return_pct: 207.20, max_drawdown_pct: -21.50, sharpe: 1.18 }}, false],
+    ["ETF-main dyn_pct_env + B1 (现生产)", "75只细分子行业ETF · 周频", "14:57收盘", {{ total_return_pct: 334.55, max_drawdown_pct: -18.11, sharpe: 1.61 }}, false],
+  ].filter(r => r[3]).map(([nm, pool, exm, m, hl]) => `<tr class="${{hl?'highlight':''}}">
+    <td>${{nm}}</td><td style="text-align:left;color:#94a3b8">${{pool}}</td><td><code>${{exm}}</code></td>
+    <td>${{fmtPct(m.total_return_pct)}}</td><td class="neg">${{m.max_drawdown_pct.toFixed(2)}}%</td><td>${{m.sharpe.toFixed(2)}}</td>
+  </tr>`).join("");
+  document.getElementById("etfMainTable").innerHTML =
+    `<thead><tr><th>体系 / 模型</th><th style="text-align:left">标的池与调仓频率</th><th>执行口径</th><th>2022–2026.10 收益</th><th>最大回撤</th><th>夏普</th></tr></thead><tbody>${{compRows}}</tbody>`;
+
   renderLive2027();
   renderCharts();
   renderYearlyBars();
@@ -1566,6 +1919,7 @@ function renderLive2027() {{
   ];
   document.getElementById("live2027").innerHTML = cards.map(c => {{
     const r = c.data.regime;
+    const cnt = c.data.picks.length;
     const picks = c.data.picks.map((p, i) => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(148,163,184,0.12);">
         <div>
@@ -1577,8 +1931,8 @@ function renderLive2027() {{
         </div>
       </div>`).join("");
     return `<div class="live-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong>${{c.title}}</strong>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+        <div><strong>${{c.title}}</strong> <span class="badge cnt-${{cnt}}">精选 ${{cnt}} 主题</span></div>
         <span class="badge reg-${{r.regime}}">${{r.regime_cn}} (宽度 ${{Math.round(r.equity_breadth*100)}}%)</span>
       </div>
       ${{picks}}
@@ -1602,7 +1956,6 @@ function renderCharts() {{
   const pad = {{ l: 56, r: 18, t: 16, b: 26 }};
   const cw = W - pad.l - pad.r, ch = 330 - pad.t - pad.b;
 
-  // Min/Max NAV
   let ymin = Infinity, ymax = -Infinity;
   active.forEach(s => {{
     DATA.navs[s.key].forEach(v => {{
@@ -1621,7 +1974,6 @@ function renderCharts() {{
   }};
 
   ctx.clearRect(0, 0, W, 330);
-  // Grid lines
   ctx.strokeStyle = "rgba(148,163,184,0.12)"; ctx.lineWidth = 1; ctx.font = "11px monospace"; ctx.fillStyle = "#94a3b8";
   for (let g = 0; g <= 5; g++) {{
     const yv = ymin + (ymax - ymin) * (g / 5);
@@ -1630,7 +1982,6 @@ function renderCharts() {{
     const disp = scaleMode === "log" ? Math.exp(yv) : yv;
     ctx.fillText(disp.toFixed(2), 8, py + 4);
   }}
-  // Year markers
   let lastY = "";
   for (let i = 0; i < N; i++) {{
     const y = DATA.dates[i].slice(0, 4);
@@ -1641,7 +1992,6 @@ function renderCharts() {{
       lastY = y;
     }}
   }}
-  // Plot NAV lines
   active.forEach(s => {{
     const arr = DATA.navs[s.key];
     ctx.save();
@@ -1656,7 +2006,6 @@ function renderCharts() {{
     ctx.restore();
   }});
 
-  // Drawdown chart
   const dh = 140 - 16 - 20;
   let ddMin = -5;
   active.forEach(s => {{
@@ -1674,7 +2023,7 @@ function renderCharts() {{
   active.forEach(s => {{
     const arr = DATA.dds[s.key] || [];
     dctx.save();
-    dctx.strokeStyle = s.color; dctx.lineWidth = s.key === "Theme-QM+Chan+Vol" ? 2.0 : 1.3;
+    dctx.strokeStyle = s.color; dctx.lineWidth = s.key === "Theme-Conc1to3+Chan+Vol" ? 2.1 : 1.3;
     if (s.dash) dctx.setLineDash(s.dash);
     dctx.beginPath();
     for (let i = 0; i < arr.length; i++) {{
@@ -1696,9 +2045,9 @@ function renderYearlyBars() {{
   const years = Object.keys(DATA.performance["CSI300_ETF_510300"].yearly_returns_pct).sort();
   const keys = [
     {{ k: "CSI300_ETF_510300", color: "#94a3b8", lbl: "510300" }},
-    {{ k: "Theme-QM", color: "#22c55e", lbl: "Theme-QM" }},
-    {{ k: "Theme-QM+Chan+Vol", color: "#38bdf8", lbl: "完整版" }},
-  ];
+    {{ k: "Theme-QM+Chan+Vol", color: "#22c55e", lbl: "满额3" }},
+    {{ k: "Theme-Conc1to3+Chan+Vol", color: "#38bdf8", lbl: "动态1-3" }},
+  ].filter(s => DATA.performance[s.k]);
   let vmin = -10, vmax = 10;
   years.forEach(y => keys.forEach(s => {{
     const v = DATA.performance[s.k].yearly_returns_pct[y] || 0;
@@ -1748,15 +2097,17 @@ function renderLedger() {{
   const rows = filtered.map(r => {{
     const period = ledgerMode === "Q" ? r.effective_quarter : r.effective_month;
     const reg = r.regime;
+    const cnt = r.picks.length;
     const badges = r.picks.map(p => {{
       const col = THEME_COLOR[p.theme_id] || "#38bdf8";
       return `<span class="badge" style="background:${{col}}20;color:${{col}};border:1px solid ${{col}}55">${{p.short_cn}} · ${{p.etf_code}}</span>`;
     }}).join("");
-    const stratR = r.realized_chan_vol_pct ?? 0;
+    const stratR = r.realized_conc_pct ?? r.realized_chan_vol_pct ?? 0;
     const benchR = r.realized_csi300_pct ?? 0;
     const exR = r.excess_vs_csi300_pct ?? 0;
     return `<tr>
       <td><strong>${{period}}</strong></td>
+      <td style="text-align:center"><span class="badge cnt-${{cnt}}">${{cnt}}主题</span></td>
       <td style="text-align:left"><span class="badge reg-${{reg.regime}}">${{reg.regime_cn}}</span></td>
       <td style="text-align:left">${{badges}}</td>
       <td>${{fmtPct(stratR)}}</td>
@@ -1765,7 +2116,7 @@ function renderLedger() {{
     </tr>`;
   }}).join("");
   document.getElementById("ledgerTable").innerHTML =
-    `<thead><tr><th>周期</th><th style="text-align:left">宏观体制</th><th style="text-align:left">入选 Top-≤3 主题与 ETF</th><th>完整版收益</th><th>510300基准</th><th>超额收益</th></tr></thead><tbody>${{rows}}</tbody>`;
+    `<thead><tr><th>周期</th><th style="text-align:center">主题数</th><th style="text-align:left">宏观体制</th><th style="text-align:left">入选高置信主题与 ETF</th><th>Model E收益</th><th>510300基准</th><th>超额收益</th></tr></thead><tbody>${{rows}}</tbody>`;
 }}
 
 window.addEventListener("resize", () => {{ renderCharts(); renderYearlyBars(); }});
@@ -1885,6 +2236,11 @@ def main() -> None:
 
     enrich_ledgers_with_realized(sim, performance, performance["CSI300_ETF_510300"])
 
+    from collections import Counter
+    q_cnt = Counter(str(len(q["picks"])) for q in sim["quarterly_ledger"])
+    m_cnt = Counter(str(len(m["picks"])) for m in sim["monthly_ledger"])
+    etf_aligned = slice_window_metrics(sim_dates, nav_curves, "2022-01-04", "2026-10-29")
+
     payload = {
         "generated_at_cst": datetime.now(CST).strftime("%Y-%m-%d %H:%M:%S"),
         "start_date": sim_dates[0],
@@ -1895,7 +2251,10 @@ def main() -> None:
         "dates": sim_dates,
         "nav_curves": nav_curves,
         "performance": performance,
-        "chan_stats": sim["models"]["Theme-QM+Chan+Vol"]["chan_stats"],
+        "slot_distribution": {"quarterly": dict(q_cnt), "monthly": dict(m_cnt)},
+        "etf_main_aligned_2022_2026_10": etf_aligned,
+        "chan_stats": sim["models"]["Theme-Conc1to3+Chan+Vol"]["chan_stats"],
+        "chan_stats_always3": sim["models"]["Theme-QM+Chan+Vol"]["chan_stats"],
         "quarterly_ledger": sim["quarterly_ledger"],
         "monthly_ledger": sim["monthly_ledger"],
         "live_2027_q": sim["live_2027_q"],
@@ -1908,16 +2267,33 @@ def main() -> None:
     (out_dir / "theme_backtest_report.md").write_text(render_markdown_report(payload), encoding="utf-8")
     (out_dir / "theme_backtest_dashboard.html").write_text(render_html_dashboard(payload), encoding="utf-8")
 
-    # Print quick stdout summary
-    print(f"\nDONE in {time.time()-t0:.1f}s!", flush=True)
-    for k in ("CSI300_INDEX_000300", "CSI300_ETF_510300", "Theme-Q", "Theme-QM", "Theme-QM+Vol", "Theme-QM+Chan+Vol"):
+    print(f"\nDONE in {time.time()-t0:.1f}s! Slot dist Q={dict(q_cnt)} M={dict(m_cnt)}", flush=True)
+    for k in (
+        "CSI300_INDEX_000300",
+        "CSI300_ETF_510300",
+        "Theme-Q",
+        "Theme-QM",
+        "Theme-QM+Vol",
+        "Theme-QM+Chan+Vol",
+        "Theme-Conc1to3+Chan+Vol",
+        "Theme-Conc1to3+Chan+Vol(Close1457)",
+    ):
         if k in performance:
             p = performance[k]
             print(
-                f"  {k:20s} | Total={p['total_return_pct']:+6.2f}% | CAGR={p['cagr_pct']:+5.2f}% | "
+                f"  {k:36s} | Total={p['total_return_pct']:+6.2f}% | CAGR={p['cagr_pct']:+5.2f}% | "
                 f"MaxDD={p['max_drawdown_pct']:6.2f}% | Sharpe={p['sharpe']:4.2f} | Calmar={p['calmar']:4.2f}",
                 flush=True,
             )
+    if etf_aligned:
+        print("\n=== Aligned Window 2022-01-04 ~ 2026-10-29 (vs ETF-main) ===", flush=True)
+        for k in ("CSI300_ETF_510300", "Theme-QM+Chan+Vol", "Theme-Conc1to3+Chan+Vol", "Theme-Conc1to3+Chan+Vol(Close1457)"):
+            if k in etf_aligned:
+                w = etf_aligned[k]
+                print(
+                    f"  {k:36s} | Total={w['total_return_pct']:+6.2f}% | MaxDD={w['max_drawdown_pct']:6.2f}% | Sharpe={w['sharpe']:4.2f}",
+                    flush=True,
+                )
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ on:
     paths:
       - 'scripts/theme_universe.py'
       - 'scripts/theme_chan_backtest.py'
+      - 'scripts/theme_narrative_llm.py'
       - '.github/workflows/theme-backtest.yml'
   workflow_dispatch:
     inputs:
@@ -51,6 +52,17 @@ jobs:
             --end-date "${{ inputs.end_date || '2026-12-31' }}" \
             --warmup-start "2019-06-01" \
             --out reports/theme_research
+
+      - name: Collect live broker research & news evidence pack (and run LLM if configured)
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+        run: |
+          python3 scripts/theme_narrative_llm.py \
+            --period 2027Q1 \
+            --horizon Q \
+            --out reports/theme_research || true
 
       - name: Commit research outputs to branch
         run: |
