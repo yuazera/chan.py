@@ -1,0 +1,59 @@
+name: ETF-main x Chan Fusion WFO Backtest
+
+on:
+  push:
+    branches:
+      - 'feat/**'
+    paths:
+      - 'scripts/etf_chan_fusion_backtest.py'
+      - 'data/etf_main_snapshot.tar.gz'
+      - '.github/workflows/etf-chan-fusion.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fusion-wfo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install --no-input numpy pandas pywavelets
+
+      - name: Run ETF-main x chan.py Fusion Backtest & 3-Fold Expanding WFO
+        run: |
+          python3 scripts/etf_chan_fusion_backtest.py \
+            --snapshot data/etf_main_snapshot.tar.gz \
+            --out reports/etf_chan_fusion
+
+      - name: Commit fusion research outputs to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/etf_chan_fusion
+          if git diff --cached --quiet; then
+            echo "No changes in reports/etf_chan_fusion"
+          else
+            git commit -m "chore(etf-fusion): update ETF-main x chan.py fusion WFO results [skip ci]"
+            git push origin "${GITHUB_REF_NAME}"
+          fi
+
+      - name: Upload fusion research bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: etf-chan-fusion-wfo-${{ github.run_id }}
+          path: reports/etf_chan_fusion/
+          retention-days: 30
