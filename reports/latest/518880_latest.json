@@ -3,7 +3,7 @@
   "display_name": "黄金ETF (518880)",
   "asset_type": "etf",
   "mode": "daily_15m",
-  "generated_at_cst": "2027-01-01 16:25:56",
+  "generated_at_cst": "2027-01-01 16:27:57",
   "fallback_used": false,
   "fallback_warning": "",
   "latest_price": 7.297,
@@ -7254,7 +7254,7 @@
     }
   },
   "macro_events": {
-    "fetched_at_cst": "2027-01-01 16:25:56",
+    "fetched_at_cst": "2027-01-01 16:27:57",
     "window_days": 2,
     "calendar_status": "ok",
     "events": [
@@ -7315,7 +7315,7 @@
     ]
   },
   "us_overnight": {
-    "fetched_at_cst": "2027-01-01 16:25:56",
+    "fetched_at_cst": "2027-01-01 16:27:57",
     "relevant_quotes": [
       {
         "symbol": "GC=F",
@@ -7602,7 +7602,7 @@
     },
     "sizing": {
       "vol_size_mult": 1.15,
-      "vol_size_note_cn": "低波收敛（预期日波幅仅 1.14%），日内利润空间紧凑，做T目标须落在核心波幅带内、切忌幻想多日远端目标"
+      "vol_size_note_cn": "绝对波幅偏窄（预期日波幅 1.14%），日内利润空间紧凑，做T目标须落在核心波幅带内、切忌幻想多日远端目标"
     },
     "intraday_path": {
       "archetype_code": "expansion_bear_test",
@@ -7714,7 +7714,7 @@
         "event": "当日波动率体制：扩波趋势态（预期振幅 1.14% / 1×走廊 [7.223~7.371]）",
         "direction": "ATR5/20=0.84 · 60日分位 42%",
         "affected_scenarios": "波动率放大，趋势延展与破位尾部概率上升；突破/破位后顺势跟随效率提高，高抛低吸需待5m清晰背驰确认。",
-        "adjustment": "防5m毛刺最小止损≥0.008(0.11%)；低波收敛（预期日波幅仅 1.14%），日内利润空间紧凑，做T目标须落在核心波幅带内、切忌幻想多日远端目标"
+        "adjustment": "防5m毛刺最小止损≥0.008(0.11%)；绝对波幅偏窄（预期日波幅 1.14%），日内利润空间紧凑，做T目标须落在核心波幅带内、切忌幻想多日远端目标"
       }
     ],
     "scenarios": {

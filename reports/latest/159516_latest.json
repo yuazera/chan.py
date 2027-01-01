@@ -3,7 +3,7 @@
   "display_name": "半导体设备ETF (159516)",
   "asset_type": "etf",
   "mode": "daily_15m",
-  "generated_at_cst": "2027-01-01 16:25:56",
+  "generated_at_cst": "2027-01-01 16:27:57",
   "fallback_used": false,
   "fallback_warning": "",
   "latest_price": 0.517,
@@ -7168,8 +7168,8 @@
           "target_vol_ratio": 0.08,
           "tier": "normal",
           "tier_cn": "正常可达·1×日波幅内",
-          "hit_prob_pct": 35,
-          "tag_cn": "距锚点 +3.68%（0.81×日波幅 · 正常可达·1×日波幅内 · 触达率~35%）"
+          "hit_prob_pct": 34,
+          "tag_cn": "距锚点 +3.68%（0.81×日波幅 · 正常可达·1×日波幅内 · 触达率~34%）"
         },
         "prob_pct": 56,
         "prob_rank_cn": "🥇 主概率路径 (56%)",
@@ -7270,7 +7270,7 @@
     }
   },
   "macro_events": {
-    "fetched_at_cst": "2027-01-01 16:25:56",
+    "fetched_at_cst": "2027-01-01 16:27:57",
     "window_days": 2,
     "calendar_status": "ok",
     "events": [
@@ -7331,7 +7331,7 @@
     ]
   },
   "us_overnight": {
-    "fetched_at_cst": "2027-01-01 16:25:56",
+    "fetched_at_cst": "2027-01-01 16:27:57",
     "relevant_quotes": [
       {
         "symbol": "SOXX",
@@ -7403,10 +7403,10 @@
         "label_cn": "科磊(KLAC)",
         "kind": "price",
         "ok": true,
-        "price": 134.29,
+        "price": 134.18,
         "prev_close": 137.29,
-        "change": -3.0,
-        "change_pct": -2.19,
+        "change": -3.11,
+        "change_pct": -2.27,
         "change_bp": null,
         "latest_time_cst": "2027-01-01 04:45",
         "error": ""
@@ -7438,7 +7438,7 @@
         "error": ""
       }
     ],
-    "summary_cn": "SOXX -1.77% ｜ SMH -1.56% ｜ ASML -0.96% ｜ AMAT -1.66% ｜ LRCX -2.02% ｜ KLAC -2.19% ｜ 纳指 -0.93%",
+    "summary_cn": "SOXX -1.77% ｜ SMH -1.56% ｜ ASML -0.96% ｜ AMAT -1.66% ｜ LRCX -2.02% ｜ KLAC -2.27% ｜ 纳指 -0.93%",
     "breaking_news": [
       {
         "bucket": "geopolitics",
@@ -7462,7 +7462,7 @@
         "time_cst": "2027-01-01 02:08",
         "title": "My 2027 Semiconductor Equipment Forecast: The $59 Billion Surge Before the Memory Slowdown",
         "source": "24/7 Wall St.",
-        "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPTUc0UnZ1THdFOVNWMlJUZ293M2R0UHFCS0I1d2RwclhNOTktVEZGc2M4VHk0SmJ2TFNrY043aFZ2MHRnZmdSSFk3VTlaU3lfZ3ByQnF6UWpGNjBMTHZOcVRJcWQ0LUdWNXRLdGtrSTZIaWdqMmEyMU94NmdlQnVoS2JObDBPQmhaaDFEMXF2QVcwUDlTMll3SGF3bXNmMHZIalBiRHhLaTY4djJ0c1Y0Tjg0dUtXcTI1Vk9zM0xGajhLNTNGRXRQQmZZMlI?oc=5"
+        "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxNU1hIRjFzb3dUeVRGQ1Iwam8wT0E5ejRXS3JVRHhjVXgwWV9IRm5NUFREcm9YcWt5enowMXl0VXBIbVZGZC0xUTJzNVdZZUZ3MWlnQlNVTUFmWGVoSFlCLUhXaWZJajhiTVA3SF9oNEJsalZWaUJIM0pJaFlIdEhVcVFnMHQzWXNsUjlTbE1sWEZJcjhfU2JSdFdhV29TQ0sxUHljTTZ3WEJGdVNtUzZkSTNVdmN4blBPY1pqR0ZFaV9aZXl0bFZZVjk5VWRidHJ0aVBPc2VKS1Ffam5jeE9UZ3BjRGlteTJ4UWtvLXdIOVNqNjZFQ3ZZenVaYw?oc=5"
       },
       {
         "bucket": "geopolitics",
@@ -7518,12 +7518,12 @@
     "triggered": true,
     "severity": "medium",
     "direction": "us_selloff",
-    "semi_avg_pct": -1.69,
-    "equip_avg_pct": -1.71,
+    "semi_avg_pct": -1.71,
+    "equip_avg_pct": -1.73,
     "soxx_pct": -1.77,
     "smh_pct": -1.56,
-    "headline_cn": "⚠️ 美盘半导体联动预警：美股设备股均值 -1.71% / SOXX -1.77% / SMH -1.56%，159516 早盘承压波动放大；警惕早盘情绪低开考验15m/60m支撑，严格等开盘前15m承接与5m底分型确认（T+1底仓做T）。",
-    "us_drivers_cn": "SOXX -1.77% ｜ SMH -1.56% ｜ ASML -0.96% ｜ AMAT -1.66% ｜ LRCX -2.02% ｜ KLAC -2.19% ｜ 纳指 -0.93%",
+    "headline_cn": "⚠️ 美盘半导体联动预警：美股设备股均值 -1.73% / SOXX -1.77% / SMH -1.56%，159516 早盘承压波动放大；警惕早盘情绪低开考验15m/60m支撑，严格等开盘前15m承接与5m底分型确认（T+1底仓做T）。",
+    "us_drivers_cn": "SOXX -1.77% ｜ SMH -1.56% ｜ ASML -0.96% ｜ AMAT -1.66% ｜ LRCX -2.02% ｜ KLAC -2.27% ｜ 纳指 -0.93%",
     "breaking_catalysts": [
       "[突发地缘] International Oil Prices Surge Nearly 6% on Fears of Renewed US-Iran Conflict…Trump Says \"No Decision Yet\"",
       "[芯片/半导体] My 2027 Semiconductor Equipment Forecast: The $59 Billion Surge Before the Memory Slowdown"
@@ -7569,7 +7569,7 @@
     "expected_range": {
       "event_vol_mult": 1.16,
       "mult_reasons": [
-        "美股半导体设备大波动-1.71%(+18%)",
+        "美股半导体设备大波动-1.73%(+18%)",
         "突发地缘催化(+10%)",
         "节假日前夕/休市流动性收缩(-12%)"
       ],
@@ -7641,12 +7641,12 @@
     ],
     "primary_scenario": "B",
     "secondary_scenario": "C_down",
-    "verdict_cn": "综合缠论结构(-3.2) + 美盘/汇率(-2.4) + 事件催化(-0.9) = 净偏向 -6.5，叠加当日波动率体制「缩波遇催化（蓄势变盘警惕）」（预期振幅 4.38%，1×走廊 [0.493~0.541]）：主概率路径为 **场景B · 冲高高抛（56%）**，次概率路径为 **场景C下 · 破位防守（23%）**；预计日内演绎形态：**缩波遇催化 · 先窄幅蓄势后警惕方向变盘**。",
+    "verdict_cn": "综合缠论结构(-3.2) + 美盘/汇率(-2.5) + 事件催化(-0.9) = 净偏向 -6.6，叠加当日波动率体制「缩波遇催化（蓄势变盘警惕）」（预期振幅 4.38%，1×走廊 [0.493~0.541]）：主概率路径为 **场景B · 冲高高抛（56%）**，次概率路径为 **场景C下 · 破位防守（23%）**；预计日内演绎形态：**缩波遇催化 · 先窄幅蓄势后警惕方向变盘**。",
     "score_breakdown": {
       "structure_score": -3.2,
-      "us_linkage_score": -2.44,
+      "us_linkage_score": -2.46,
       "event_score": -0.9,
-      "net_bias": -6.54,
+      "net_bias": -6.56,
       "volatility_regime": "compression_catalyst",
       "volatility_regime_cn": "缩波遇催化（蓄势变盘警惕）",
       "expected_intraday_range_pct": 4.38,
@@ -7657,7 +7657,7 @@
         "日线向下笔(-0.8)"
       ],
       "us_reasons": [
-        "美股半导体设备均值-1.71%(-1.97)",
+        "美股半导体设备均值-1.73%(-1.99)",
         "纳指-0.93%(-0.47)"
       ],
       "event_reasons": [
@@ -7751,8 +7751,8 @@
           "target_vol_ratio": 0.08,
           "tier": "normal",
           "tier_cn": "正常可达·1×日波幅内",
-          "hit_prob_pct": 35,
-          "tag_cn": "距锚点 +3.68%（0.81×日波幅 · 正常可达·1×日波幅内 · 触达率~35%）"
+          "hit_prob_pct": 34,
+          "tag_cn": "距锚点 +3.68%（0.81×日波幅 · 正常可达·1×日波幅内 · 触达率~34%）"
         },
         "prob_pct": 56,
         "prob_rank_cn": "🥇 主概率路径 (56%)",
