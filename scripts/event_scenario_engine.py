@@ -159,9 +159,11 @@ def _score_chan_structure(report: Dict[str, Any]) -> Tuple[float, Dict[str, Any]
     # 5m interval-nesting BSP
     bsp5 = (m5.get("recent_bsp") or [])[-1] if m5.get("recent_bsp") else None
     m5_side = None
+    m5_is_sure = False
     if bsp5:
         m5_side = bsp5.get("side")
-        wt = 1.2 if bsp5.get("is_sure") else 0.7
+        m5_is_sure = bool(bsp5.get("is_sure"))
+        wt = 1.2 if m5_is_sure else 0.7
         if m5_side == "buy":
             score += wt
             reasons.append(f"5m出现{'/'.join(bsp5.get('types', []))}买(+{wt})")
@@ -184,6 +186,7 @@ def _score_chan_structure(report: Dict[str, Any]) -> Tuple[float, Dict[str, Any]
         "has_bottom_div": has_bottom_div,
         "has_top_div": has_top_div,
         "m5_side": m5_side,
+        "m5_is_sure": m5_is_sure,
         "reasons": reasons,
     }
 
@@ -481,35 +484,72 @@ def evaluate_event_driven_plan(
     vol_budget = vol_profile["budget"]
     vol_sizing = vol_profile["sizing"]
 
-    # Base interpretable scenario logits from net directional bias + structural/event regime:
-    # - A (low-buy / stabilization bounce): thrives on bottom divergence, policy floor, or oversold gap test
-    # - B (rally-fade / high-sell at resistance): thrives when below_ZD / gap_down + macro headwind (sell-the-rip)
-    # - C_up (strong breakout / full gap-fill reversal): requires positive bias + clean liquidity
-    # - C_down (breakdown below hard invalidation): thrives when bearish bias + hawkish shock + breakdown momentum
+    # V2.1 Symmetric interpretable scenario logits (eliminating static below_ZD double-counting on B):
+    # - A (low-buy / stabilization bounce): thrives on above_ZG 3-buy, bottom divergence, 5m buy, or oversold stretch
+    # - B (rally-fade / high-sell at resistance): thrives on below_ZD 3-sell, top divergence, 5m sell, or overbought stretch
+    # - C_up / C_down: driven by strong net directional bias + volatility expansion / breakout reachability
     logits: Dict[str, float] = {
-        "A": 0.25 + (0.55 if has_bdiv else 0.0) + (0.35 if (is_semi and flags["cn_state_support"]) else 0.0) + _clamp(net_bias * 0.06, -0.45, 0.55),
-        "B": 0.25 + (0.55 if (gap_down or struct_meta["focus_pos"] == "below_ZD") else 0.0) + (0.45 if has_tdiv else 0.0) + (0.30 if flags["hawkish_fed"] else 0.0) + (0.20 if is_holiday else 0.0) - _clamp(net_bias * 0.05, -0.45, 0.45),
-        "C_up": -0.55 + _clamp(net_bias * 0.16, -1.1, 1.2) - (0.35 if is_holiday else 0.0) - (0.40 if gap_down else 0.0) + (0.35 if gap_up else 0.0),
-        "C_down": -0.35 - _clamp(net_bias * 0.14, -1.1, 1.2) + (0.25 if gap_down else 0.0) - (0.30 if has_bdiv else 0.0) - (0.25 if (is_semi and flags["cn_state_support"]) else 0.0),
+        "A": (
+            0.25
+            + (0.20 if struct_meta["focus_pos"] == "above_ZG" else 0.0)
+            + (0.50 if has_bdiv else 0.0)
+            + (0.30 if (is_semi and flags["cn_state_support"]) else 0.0)
+            + _clamp(net_bias * 0.06, -0.40, 0.45)
+        ),
+        "B": (
+            0.25
+            + (0.20 if struct_meta["focus_pos"] == "below_ZD" else 0.0)
+            + (0.18 if gap_down else 0.0)
+            + (0.50 if has_tdiv else 0.0)
+            + (0.22 if flags["hawkish_fed"] else 0.0)
+            + (0.12 if is_holiday else 0.0)
+            - _clamp(net_bias * 0.05, -0.40, 0.40)
+        ),
+        "C_up": -0.55 + _clamp(net_bias * 0.16, -1.1, 1.2) - (0.30 if is_holiday else 0.0) - (0.35 if gap_down else 0.0) + (0.35 if gap_up else 0.0),
+        "C_down": -0.40 - _clamp(net_bias * 0.14, -1.1, 1.2) + (0.25 if gap_down else 0.0) - (0.30 if has_bdiv else 0.0) - (0.25 if (is_semi and flags["cn_state_support"]) else 0.0),
     }
 
-    # Volatility Regime & Consumed Budget Modulation on Logits
+    # Symmetric 5m interval-nesting BSP alignment (Chan 区间套 confirmation)
+    m5_side = struct_meta.get("m5_side")
+    m5_sure = bool(struct_meta.get("m5_is_sure"))
+    if m5_side == "buy":
+        boost = 0.35 if m5_sure else 0.18
+        logits["A"] += boost
+        logits["B"] -= round(boost * 0.35, 3)
+    elif m5_side == "sell":
+        boost = 0.35 if m5_sure else 0.18
+        logits["B"] += boost
+        logits["A"] -= round(boost * 0.35, 3)
+
+    # Volatility Regime, Multi-Day Stretch Mean-Reversion, & Consumed Budget Modulation
     vol_reasons: List[str] = [
         f"预期日内波幅{vol_er['expected_intraday_range_pct']:.2f}%(60日分位{vol_dm['vol_percentile_60d']}%,ATR5/20={vol_dm['atr_ratio_5_20']:.2f})"
     ]
+    stretch_z = float(vol_dm.get("stretch_z", 0.0))
+    if stretch_z <= -0.75:
+        mr = round(_clamp((-stretch_z - 0.45) * 0.38, 0.0, 0.55), 3)
+        logits["A"] += mr
+        logits["B"] -= round(mr * 0.65, 3)
+        vol_reasons.append(f"5日波幅偏离Z={stretch_z:+.2f}超跌·抬升A低吸反弹弹性")
+    elif stretch_z >= 0.75:
+        mr = round(_clamp((stretch_z - 0.45) * 0.38, 0.0, 0.55), 3)
+        logits["B"] += mr
+        logits["A"] -= round(mr * 0.65, 3)
+        vol_reasons.append(f"5日波幅偏离Z={stretch_z:+.2f}超买·抬升B高抛回吐弹性")
+
     softmax_temp = 1.65
     if vol_regime == "compression":
-        logits["A"] += 0.22
-        logits["B"] += 0.26
-        logits["C_up"] -= 0.35
-        logits["C_down"] -= 0.30
+        logits["A"] += 0.24
+        logits["B"] += 0.24
+        logits["C_up"] -= 0.32
+        logits["C_down"] -= 0.32
         softmax_temp = 1.55
         vol_reasons.append("缩波收敛抬升箱体A/B并压缩单边C突破/破位")
     elif vol_regime == "compression_catalyst":
-        logits["A"] += 0.05
-        logits["B"] += 0.10
-        logits["C_up"] += 0.12
-        logits["C_down"] += 0.18
+        logits["A"] += 0.06
+        logits["B"] += 0.06
+        logits["C_up"] += 0.14
+        logits["C_down"] += 0.16
         softmax_temp = 1.65
         vol_reasons.append("缩波遇外部催化·小幅抬升变盘扩波尾部权重")
     elif vol_regime == "expansion":
@@ -530,11 +570,11 @@ def evaluate_event_driven_plan(
     # Overnight gap volatility exhaustion modulation
     if float(vol_budget["consumed_ratio_pct"]) >= 65.0:
         if gap_down:
-            logits["A"] += 0.20
+            logits["A"] += 0.22
             logits["C_down"] -= 0.18
             vol_reasons.append(f"跳空已耗{vol_budget['consumed_ratio_pct']:.0f}%日波幅·防空头竭尽反抽")
         elif gap_up:
-            logits["B"] += 0.20
+            logits["B"] += 0.22
             logits["C_up"] -= 0.18
             vol_reasons.append(f"跳空已耗{vol_budget['consumed_ratio_pct']:.0f}%日波幅·防多头竭尽回吐")
 

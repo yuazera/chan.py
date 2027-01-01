@@ -280,7 +280,7 @@ def compute_volatility_profile(
     elif (not is_semi) and us_watch:
         gmap = {q["symbol"]: q for q in us_watch.get("gold_quotes", [])}
         gc_chg = gmap.get("GC=F", {}).get("change_pct")
-        if gc_chg is not None and abs(float(gc_chg)) >= 1.3 and abs(overnight_gap_pct) < 0.7:
+        if (not fut.get("has_night_lead")) and gc_chg is not None and abs(float(gc_chg)) >= 1.3 and abs(overnight_gap_pct) < 0.7:
             event_vol_mult += 0.14
             mult_reasons.append(f"外盘COMEX金异动{float(gc_chg):+.2f}%(+14%)")
 
@@ -297,12 +297,11 @@ def compute_volatility_profile(
     event_vol_mult = round(_clamp(event_vol_mult, 0.78, 1.45), 2)
 
     # --- 5. Expected Intraday Range & Volatility Envelope Bands ---
-    # Parkinson sigma * sqrt(8/pi) (~1.5958) gives theoretical expected H-L range
+    # Pure intraday range estimators (avoid overnight-gap atr5 contamination of daytime range)
     parkinson_range_pct = parkinson_10d_pct * 1.5958
     base_intraday_hl_pct = (
-        0.48 * intraday_hl_med_pct
-        + 0.30 * (parkinson_range_pct if parkinson_range_pct > 0 else intraday_hl_med_pct)
-        + 0.22 * (atr5_pct if atr5_pct > 0 else atr14_pct)
+        0.62 * intraday_hl_med_pct
+        + 0.38 * (parkinson_range_pct if parkinson_range_pct > 0 else intraday_hl_med_pct)
     )
     if base_intraday_hl_pct <= 0:
         base_intraday_hl_pct = max(atr14_pct, 1.0)
@@ -312,6 +311,12 @@ def compute_volatility_profile(
 
     expected_daily_tr_pct = round(max(atr14_pct, atr5_pct, expected_intraday_range_pct) * max(1.0, event_vol_mult), 2)
     expected_daily_tr_abs = _round_p(anchor_price * expected_daily_tr_pct / 100.0, sym, anchor_price)
+
+    # Multi-day volatility-normalized displacement (stretch_z = (anchor - SMA5) / ATR14)
+    # Negative stretch_z <= -0.8 signals short-term oversold elasticity; positive >= +0.8 signals overbought fade elasticity
+    recent_d1_closes = [float(b["c"]) for b in d1_bars[-5:] if float(b["c"]) > 0]
+    sma5_close = (sum(recent_d1_closes) / len(recent_d1_closes)) if recent_d1_closes else anchor_price
+    stretch_z = round((anchor_price - sma5_close) / max(atr14, _min_tick(sym, anchor_price) * 3), 2) if atr14 > 0 else 0.0
 
     # Single-side expected reach from open (Brownian single-side + empirical excursion quantiles)
     core_half_pct = round(
@@ -332,8 +337,6 @@ def compute_volatility_profile(
     extreme_half_abs = anchor_price * extreme_half_pct / 100.0
 
     # Diffusion sigma_abs calibrated so P(hit full_half_abs) ~ 0.32 (1 sigma single-side)
-    # Wait: erfc(1.0 / sqrt(2)) = 0.3173 -> setting sigma_eff = full_half_abs gives:
-    #   at 0.5x full_half -> 62% hit prob; at 1.0x -> 32%; at 1.5x -> 13%; at 2.0x -> 4.5%
     sigma_eff_abs = max(full_half_abs, _min_tick(sym, anchor_price) * 3)
 
     core_band = [
@@ -349,12 +352,12 @@ def compute_volatility_profile(
         _round_p(anchor_price + extreme_half_abs, sym, anchor_price),
     ]
 
-    # Noise-aware minimum stop buffer from 5m / 15m ATR
+    # V2.1 Noise-aware minimum stop buffer: >= 1.50x 5m ATR / 0.72x 15m ATR / 22% core half-width
     mt = _min_tick(sym, anchor_price)
-    raw_noise_buf = max(1.05 * atr_5m_14, 0.48 * atr_15m_14, mt * 2)
-    # Cap stop buffer so it never swallows more than 45% of a single-side full intraday move
-    min_noise_stop_abs = _round_p(min(raw_noise_buf, max(mt * 2, full_half_abs * 0.45)), sym, anchor_price)
-    min_noise_stop_abs = max(min_noise_stop_abs, mt * 2)
+    raw_noise_buf = max(1.50 * atr_5m_14, 0.72 * atr_15m_14, 0.22 * core_half_abs, mt * 3)
+    # Cap stop buffer so it never swallows more than 50% of a single-side full intraday move
+    min_noise_stop_abs = _round_p(min(raw_noise_buf, max(mt * 3, full_half_abs * 0.50)), sym, anchor_price)
+    min_noise_stop_abs = max(min_noise_stop_abs, mt * 3)
     min_noise_stop_pct = round(min_noise_stop_abs / anchor_price * 100.0, 2)
 
     # --- 6. Volatility Regime Classification ---
@@ -446,6 +449,8 @@ def compute_volatility_profile(
             "dn_excursion_p68_pct": round(dn_p68_pct, 2),
             "up_excursion_p85_pct": round(up_p85_pct, 2),
             "dn_excursion_p85_pct": round(dn_p85_pct, 2),
+            "sma5_close": _round_p(sma5_close, sym, anchor_price),
+            "stretch_z": stretch_z,
         },
         "intraday_micro": {
             "atr_15m_14": _round_p(atr_15m_14, sym, anchor_price),
@@ -625,7 +630,10 @@ def calibrate_scenarios_with_volatility(
                 b_item["structural_ref_zone"] = [orig_b_lo, orig_b_hi]
                 b_item["trigger_low"] = new_b_lo
                 b_item["trigger_high"] = new_b_hi
-                b_item["trigger_text"] = f"冲高 [{new_b_lo} ~ {new_b_hi}]（{src_lbl}）出现5m顶分型/红柱缩短"
+                b_item["trigger_text"] = (
+                    f"冲高 [{new_b_lo} ~ {new_b_hi}]（{src_lbl}）出现5m顶分型/红柱缩短"
+                    f"（若15m放量阳线实体>{micro['atr_15m_14']}则放弃逆势高抛）"
+                )
                 b_item["target1"] = new_b_t1
                 b_item["invalidation"] = new_b_inv
                 b_item["invalidation_text"] = f"放量站稳 {new_b_inv} 上方取消日内高抛防守（远端15m结构压力参考 [{orig_b_lo}~{orig_b_hi}]）"

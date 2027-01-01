@@ -460,8 +460,15 @@ def simulate_plan_on_5m(
     ranked_order: List[str],
     bars_5m: List[Dict[str, Any]],
     ground_truth: str,
+    require_5m_confirm: bool = False,
+    atr_15m: float = 0.0,
 ) -> Dict[str, Any]:
-    """Chronological 5m bar-by-bar simulation of Scenarios A, B, C_up, C_down."""
+    """Chronological 5m bar-by-bar simulation of Scenarios A, B, C_up, C_down.
+
+    When require_5m_confirm=True, enforces the published Chan + volatility execution discipline:
+      - Wait for a 5m stabilization/rejection close inside the trigger band before entering at bar close.
+      - Filter out impulsive breakout/breakdown freight-train bars whose body exceeds 0.90 * atr_15m.
+    """
     a_sc = scenarios["A"]
     b_sc = scenarios["B"]
     cu_sc = scenarios["C_up"]
@@ -470,6 +477,7 @@ def simulate_plan_on_5m(
     day_close = bars_5m[-1]["c"]
     day_high = max(b["h"] for b in bars_5m)
     day_low = min(b["l"] for b in bars_5m)
+    impulse_thresh = (0.90 * atr_15m) if atr_15m > 0 else 1e9
 
     # --- Simulate Scenario A (Pullback Long / Positive-T) ---
     a_lo = float(a_sc["trigger_low"])
@@ -487,42 +495,63 @@ def simulate_plan_on_5m(
         "pnl_pct": 0.0,
         "false_wick_out": False,
     }
+    a_touched = False
     for i, b in enumerate(bars_5m[:-1]):
-        # Enter if bar reaches trigger band while staying above invalidation at open
-        if b["o"] > a_inv and b["l"] <= a_hi and b["h"] >= a_lo * 0.995:
-            # Conservative entry inside band (if gap open already in band, fill at open; else at a_hi)
-            entry_p = min(b["o"], a_hi)
-            if entry_p <= a_inv:
+        if require_5m_confirm:
+            # Skip if already broken below invalidation before confirmation
+            if b["c"] <= a_inv + 1e-6:
+                a_touched = False
                 continue
-            a_res["triggered"] = True
-            a_res["entry_price"] = round(entry_p, 4)
-            a_res["entry_time"] = b["t"]
-            # Check remaining bars chronologically (conservative: check stop before target on same bar)
-            exited = False
-            for j in range(i + 1, len(bars_5m)):
-                bj = bars_5m[j]
-                if bj["l"] <= a_inv:
-                    a_res["exit_price"] = round(a_inv, 4)
-                    a_res["exit_time"] = bj["t"]
-                    a_res["outcome"] = "stop_loss"
-                    # Check if later bars reversed and would have reached target1 (noise wick-out!)
-                    later_hi = max((x["h"] for x in bars_5m[j + 1:]), default=0.0)
-                    if later_hi >= a_t1:
-                        a_res["false_wick_out"] = True
-                    exited = True
-                    break
-                if bj["h"] >= a_t1:
-                    a_res["exit_price"] = round(a_t1, 4)
-                    a_res["exit_time"] = bj["t"]
-                    a_res["outcome"] = "target1_hit"
-                    exited = True
-                    break
-            if not exited:
-                a_res["exit_price"] = round(day_close, 4)
-                a_res["exit_time"] = bars_5m[-1]["t"]
-                a_res["outcome"] = "eod_close"
-            a_res["pnl_pct"] = round(((a_res["exit_price"] - entry_p) / entry_p) * 100.0, 3)
-            break
+            if b["l"] <= a_hi and b["h"] >= a_lo * 0.995:
+                a_touched = True
+            if not a_touched:
+                continue
+            # Reject falling-knife bearish impulse bar
+            if (b["o"] - b["c"]) > impulse_thresh:
+                continue
+            rng = max(b["h"] - b["l"], 1e-9)
+            lower_wick_ratio = (min(b["o"], b["c"]) - b["l"]) / rng
+            is_confirm = (b["c"] >= b["o"]) or (lower_wick_ratio >= 0.45)
+            if not is_confirm or b["c"] <= a_inv + 1e-6 or b["c"] >= a_t1:
+                continue
+            entry_p = b["c"]
+        else:
+            if b["o"] <= a_inv + 1e-6:
+                continue
+            if not (b["l"] <= a_hi and b["h"] >= a_lo * 0.995):
+                continue
+            entry_p = min(b["o"], a_hi)
+            if entry_p <= a_inv + 1e-6:
+                continue
+
+        a_res["triggered"] = True
+        a_res["entry_price"] = round(entry_p, 4)
+        a_res["entry_time"] = b["t"]
+        # Check remaining bars chronologically (conservative: check stop before target on same bar)
+        exited = False
+        for j in range(i + 1, len(bars_5m)):
+            bj = bars_5m[j]
+            if bj["l"] <= a_inv:
+                a_res["exit_price"] = round(a_inv, 4)
+                a_res["exit_time"] = bj["t"]
+                a_res["outcome"] = "stop_loss"
+                later_hi = max((x["h"] for x in bars_5m[j + 1:]), default=0.0)
+                if later_hi >= a_t1:
+                    a_res["false_wick_out"] = True
+                exited = True
+                break
+            if bj["h"] >= a_t1:
+                a_res["exit_price"] = round(a_t1, 4)
+                a_res["exit_time"] = bj["t"]
+                a_res["outcome"] = "target1_hit"
+                exited = True
+                break
+        if not exited:
+            a_res["exit_price"] = round(day_close, 4)
+            a_res["exit_time"] = bars_5m[-1]["t"]
+            a_res["outcome"] = "eod_close"
+        a_res["pnl_pct"] = round(((a_res["exit_price"] - entry_p) / entry_p) * 100.0, 3)
+        break
 
     # --- Simulate Scenario B (Rally High-Sell / Reverse-T) ---
     b_lo = float(b_sc["trigger_low"])
@@ -540,38 +569,61 @@ def simulate_plan_on_5m(
         "pnl_pct": 0.0,
         "false_wick_out": False,
     }
+    b_touched = False
     for i, b in enumerate(bars_5m[:-1]):
-        if b["o"] < b_inv and b["h"] >= b_lo and b["l"] <= b_hi * 1.005:
-            entry_p = max(b["o"], b_lo)
-            if entry_p >= b_inv:
+        if require_5m_confirm:
+            if b["c"] >= b_inv - 1e-6:
+                b_touched = False
                 continue
-            b_res["triggered"] = True
-            b_res["entry_price"] = round(entry_p, 4)
-            b_res["entry_time"] = b["t"]
-            exited = False
-            for j in range(i + 1, len(bars_5m)):
-                bj = bars_5m[j]
-                if bj["h"] >= b_inv:
-                    b_res["exit_price"] = round(b_inv, 4)
-                    b_res["exit_time"] = bj["t"]
-                    b_res["outcome"] = "stop_loss"
-                    later_lo = min((x["l"] for x in bars_5m[j + 1:]), default=1e9)
-                    if later_lo <= b_t1:
-                        b_res["false_wick_out"] = True
-                    exited = True
-                    break
-                if bj["l"] <= b_t1:
-                    b_res["exit_price"] = round(b_t1, 4)
-                    b_res["exit_time"] = bj["t"]
-                    b_res["outcome"] = "target1_hit"
-                    exited = True
-                    break
-            if not exited:
-                b_res["exit_price"] = round(day_close, 4)
-                b_res["exit_time"] = bars_5m[-1]["t"]
-                b_res["outcome"] = "eod_close"
-            b_res["pnl_pct"] = round(((entry_p - b_res["exit_price"]) / entry_p) * 100.0, 3)
-            break
+            if b["h"] >= b_lo and b["l"] <= b_hi * 1.005:
+                b_touched = True
+            if not b_touched:
+                continue
+            # Reject bullish breakout freight-train bar (momentum guard!)
+            if (b["c"] - b["o"]) > impulse_thresh:
+                continue
+            rng = max(b["h"] - b["l"], 1e-9)
+            upper_wick_ratio = (b["h"] - max(b["o"], b["c"])) / rng
+            is_confirm = (b["c"] <= b["o"]) or (upper_wick_ratio >= 0.45)
+            if not is_confirm or b["c"] >= b_inv - 1e-6 or b["c"] <= b_t1:
+                continue
+            entry_p = b["c"]
+        else:
+            if b["o"] >= b_inv - 1e-6:
+                continue
+            if not (b["h"] >= b_lo and b["l"] <= b_hi * 1.005):
+                continue
+            entry_p = max(b["o"], b_lo)
+            if entry_p >= b_inv - 1e-6:
+                continue
+
+        b_res["triggered"] = True
+        b_res["entry_price"] = round(entry_p, 4)
+        b_res["entry_time"] = b["t"]
+        exited = False
+        for j in range(i + 1, len(bars_5m)):
+            bj = bars_5m[j]
+            if bj["h"] >= b_inv:
+                b_res["exit_price"] = round(b_inv, 4)
+                b_res["exit_time"] = bj["t"]
+                b_res["outcome"] = "stop_loss"
+                later_lo = min((x["l"] for x in bars_5m[j + 1:]), default=1e9)
+                if later_lo <= b_t1:
+                    b_res["false_wick_out"] = True
+                exited = True
+                break
+            if bj["l"] <= b_t1:
+                b_res["exit_price"] = round(b_t1, 4)
+                b_res["exit_time"] = bj["t"]
+                b_res["outcome"] = "target1_hit"
+                exited = True
+                break
+        if not exited:
+            b_res["exit_price"] = round(day_close, 4)
+            b_res["exit_time"] = bars_5m[-1]["t"]
+            b_res["outcome"] = "eod_close"
+        b_res["pnl_pct"] = round(((entry_p - b_res["exit_price"]) / entry_p) * 100.0, 3)
+        break
 
     # --- Check C_up / C_down breakout/breakdown trigger touch ---
     cu_trig = float(cu_sc["trigger"])
@@ -591,18 +643,14 @@ def simulate_plan_on_5m(
     # Brier Score against objective ground_truth (lower is better; range [0, 2])
     brier = sum(((probs[k] / 100.0) - (1.0 if k == ground_truth else 0.0)) ** 2 for k in ("A", "B", "C_up", "C_down"))
 
-    # Aggregate intraday T trades (A and/or B triggered)
     trades: List[Dict[str, Any]] = []
     if a_res["triggered"]:
         trades.append({"side": "A", "prob_pct": probs["A"], **a_res})
     if b_res["triggered"]:
         trades.append({"side": "B", "prob_pct": probs["B"], **b_res})
 
-    # Probability-weighted daily T return (allocating proportional weight to A vs B)
     w_sum = sum(t["prob_pct"] for t in trades)
     weighted_pnl = sum(t["pnl_pct"] * (t["prob_pct"] / w_sum) for t in trades) if w_sum > 0 else 0.0
-
-    # Purely Top-1 trade PnL (if top1 is A or B and gets triggered)
     top1_pnl = a_res["pnl_pct"] if (top1 == "A" and a_res["triggered"]) else (b_res["pnl_pct"] if (top1 == "B" and b_res["triggered"]) else 0.0)
 
     return {
@@ -686,11 +734,18 @@ def aggregate_metrics(rows: List[Dict[str, Any]], ver_key: str) -> Dict[str, Any
 
 def render_backtest_markdown(payload: Dict[str, Any]) -> str:
     week_dates = payload["week_dates"]
+    earlier_dates = payload.get("earlier_dates", [])
     ext_dates = payload["extended_dates"]
     wk_v1 = payload["summary"]["week"]["v1"]
     wk_v2 = payload["summary"]["week"]["v2"]
+    ea_v1 = payload["summary"].get("earlier", {}).get("v1", {})
+    ea_v2 = payload["summary"].get("earlier", {}).get("v2", {})
     ex_v1 = payload["summary"]["extended"]["v1"]
     ex_v2 = payload["summary"]["extended"]["v2"]
+    ex_v1_5m = payload["summary"].get("extended_5m_confirm", {}).get("v1_5m", {})
+    ex_v2_5m = payload["summary"].get("extended_5m_confirm", {}).get("v2_5m", {})
+    wk_v1_5m = payload["summary"].get("week_5m_confirm", {}).get("v1_5m", {})
+    wk_v2_5m = payload["summary"].get("week_5m_confirm", {}).get("v2_5m", {})
     by_sym = payload["summary"]["extended_by_symbol"]
 
     def _delta(v2_val: float, v1_val: float, lower_better: bool = False, unit: str = "") -> str:
@@ -699,63 +754,93 @@ def render_backtest_markdown(payload: Dict[str, Any]) -> str:
         mark = "✅" if good else ("➖" if d == 0 else "⚠️")
         return f"{mark} `{d:+g}{unit}`"
 
+    def _scorecard_rows(m1: Dict[str, Any], m2: Dict[str, Any], include_vol: bool = False) -> List[str]:
+        if not m1 or not m2:
+            return ["- 无样本数据"]
+        rows = [
+            "| 核心指标 | V1（改动前·纯结构+事件） | V2.1（改动后·波动率+对称均值回归+防毛刺） | 改动变化 |",
+            "| --- | --- | --- | --- |",
+            f"| 主概率路径（Top-1）日内触达率 | `{m1['top1_trigger_rate_pct']}%` | `{m2['top1_trigger_rate_pct']}%` | {_delta(m2['top1_trigger_rate_pct'], m1['top1_trigger_rate_pct'], unit='%')} |",
+            f"| A/B 日内可操作触发率 | `{m1['any_ab_trigger_rate_pct']}%` | `{m2['any_ab_trigger_rate_pct']}%` | {_delta(m2['any_ab_trigger_rate_pct'], m1['any_ab_trigger_rate_pct'], unit='%')} |",
+            f"| 触发交易笔数（A / B） | `{m1['total_trades']}` ({m1['a_trigger_count']}/{m1['b_trigger_count']}) | `{m2['total_trades']}` ({m2['a_trigger_count']}/{m2['b_trigger_count']}) | `{m2['total_trades'] - m1['total_trades']:+d}` |",
+            f"| 第一目标（Target1）当日兑现率 | `{m1['target1_hit_rate_pct']}%` | `{m2['target1_hit_rate_pct']}%` | {_delta(m2['target1_hit_rate_pct'], m1['target1_hit_rate_pct'], unit='%')} |",
+            f"| 日内做T胜率 | `{m1['win_rate_pct']}%` | `{m2['win_rate_pct']}%` | {_delta(m2['win_rate_pct'], m1['win_rate_pct'], unit='%')} |",
+            f"| 假破位毛刺扫损次数 | `{m1['false_wick_out_count']}` | `{m2['false_wick_out_count']}` | {_delta(m2['false_wick_out_count'], m1['false_wick_out_count'], lower_better=True)} |",
+            f"| 单笔平均做T收益 | `{m1['avg_trade_pnl_pct']:+.3f}%` | `{m2['avg_trade_pnl_pct']:+.3f}%` | {_delta(m2['avg_trade_pnl_pct'], m1['avg_trade_pnl_pct'], unit='%')} |",
+            f"| 累计概率加权模拟做T收益 | `{m1['cum_weighted_pnl_pct']:+.3f}%` | `{m2['cum_weighted_pnl_pct']:+.3f}%` | {_delta(m2['cum_weighted_pnl_pct'], m1['cum_weighted_pnl_pct'], unit='%')} |",
+            f"| 概率校准 Brier Score（越低越准） | `{m1['avg_brier_score']:.4f}` | `{m2['avg_brier_score']:.4f}` | {_delta(m2['avg_brier_score'], m1['avg_brier_score'], lower_better=True)} |",
+            f"| Top-1 / Top-2 走势形态命中率 | `{m1['top1_regime_hit_pct']}% / {m1['top2_regime_hit_pct']}%` | `{m2['top1_regime_hit_pct']}% / {m2['top2_regime_hit_pct']}%` | {_delta(m2['top1_regime_hit_pct'], m1['top1_regime_hit_pct'], unit='%')} |",
+        ]
+        if include_vol:
+            rows.append(
+                f"| 波动率 1×走廊收盘覆盖率 / 全天极值包络率 | N/A | `{m2.get('close_in_normal_band_pct', 0)}% / {m2.get('normal_band_both_contained_pct', 0)}%` | 实测/预期振幅中位比 `{m2.get('vol_ratio_med', 0)}×`（MAE `{m2.get('vol_range_mae_pct', 0)}%`） |"
+            )
+        return rows
+
     lines = [
-        "# 无未来数据本周汇报重跑 & 波动率引擎 A/B 回测报告",
+        "# 无未来数据本周汇报重跑 & 波动率引擎 V2.1 交叉验证 A/B 回测报告",
         "",
         f"- **回测生成时间（UTC+8）**：{payload['generated_at_cst']}",
         f"- **本周完整重跑交易日**：{', '.join(week_dates)}（共 {len(week_dates)} 个交易日，已重新生成每日 `AU0`/`518880`/`159516` JSON/MD/HTML/SUMMARY）",
-        f"- **扩大样本滚动回测区间**：{ext_dates[0]} ~ {ext_dates[-1]}（共 {len(ext_dates)} 个交易日，{ex_v2.get('symbol_days', 0)} 个标的·交易日样本）",
+        f"- **扩大样本交叉验证区间**：{ext_dates[0]} ~ {ext_dates[-1]}（共 {len(ext_dates)} 个交易日，{ex_v2.get('symbol_days', 0)} 个标的·交易日样本；拆分为较早样本 `{earlier_dates[0] if earlier_dates else '-'} ~ {earlier_dates[-1] if earlier_dates else '-'}` 与本周 `{week_dates[0]} ~ {week_dates[-1]}` 独立核验防过拟合）",
         "- **严格无未来函数校验（Zero Look-Ahead）**：",
         "  - 每日模拟 `T 08:00 CST`（A 股开盘前）截断数据：`1d` 严格 `< T`，分钟级严格 `< T 08:00`（ETF 截至 `T-1 15:00`，`AU0` 截至夜盘 `T 02:30`）；",
         "  - 每日对截断后的 K 线从零重跑 `CChan`（笔/段/中枢/买卖点与 `is_sure` 均为当刻实时状态）；",
         "  - 美盘联动仅取 `< T` 已收盘日线，历史新闻 RSS 强制置空杜绝未来快讯泄露；",
-        "  - 真实盘中成交与止损校验严格按日内 `5m` K 线逐根顺序推演（同根先判止损、保守成交）。",
+        "  - 同时跑两套严格因果的 `5m` 撮合口径：① **纯触及挂单口径**（无过滤）；② **5m 分型确认 + 15m ATR 冲破过滤口径**（遵循报告纪律，等 5m 止跌/滞涨收盘且避开 `>0.9×15m ATR` 单边爆破K线）。",
         "",
         "---",
         "",
-        "## 一、核心回测结论（改动前 V1 vs 改动后 V2）",
+        "## 一、核心回测结论（改动前 V1 vs 改动后 V2.1）",
         "",
-        "### 1. 本周 4 个交易日（`12/28 ~ 12/31`）A/B 对比",
-        "| 核心指标 | V1（改动前·纯结构+事件） | V2（改动后·融合波动率） | 改动变化 |",
-        "| --- | --- | --- | --- |",
-        f"| 主概率路径（Top-1）日内触达率 | `{wk_v1['top1_trigger_rate_pct']}%` | `{wk_v2['top1_trigger_rate_pct']}%` | {_delta(wk_v2['top1_trigger_rate_pct'], wk_v1['top1_trigger_rate_pct'], unit='%')} |",
-        f"| A/B 日内可操作触发率 | `{wk_v1['any_ab_trigger_rate_pct']}%` | `{wk_v2['any_ab_trigger_rate_pct']}%` | {_delta(wk_v2['any_ab_trigger_rate_pct'], wk_v1['any_ab_trigger_rate_pct'], unit='%')} |",
-        f"| 触发交易笔数（A / B） | `{wk_v1['total_trades']}` ({wk_v1['a_trigger_count']}/{wk_v1['b_trigger_count']}) | `{wk_v2['total_trades']}` ({wk_v2['a_trigger_count']}/{wk_v2['b_trigger_count']}) | `{wk_v2['total_trades'] - wk_v1['total_trades']:+d}` |",
-        f"| 第一目标（Target1）当日兑现率 | `{wk_v1['target1_hit_rate_pct']}%` | `{wk_v2['target1_hit_rate_pct']}%` | {_delta(wk_v2['target1_hit_rate_pct'], wk_v1['target1_hit_rate_pct'], unit='%')} |",
-        f"| 日内做T胜率 | `{wk_v1['win_rate_pct']}%` | `{wk_v2['win_rate_pct']}%` | {_delta(wk_v2['win_rate_pct'], wk_v1['win_rate_pct'], unit='%')} |",
-        f"| 假破位毛刺扫损次数 | `{wk_v1['false_wick_out_count']}` | `{wk_v2['false_wick_out_count']}` | {_delta(wk_v2['false_wick_out_count'], wk_v1['false_wick_out_count'], lower_better=True)} |",
-        f"| 累计概率加权模拟做T收益 | `{wk_v1['cum_weighted_pnl_pct']:+.3f}%` | `{wk_v2['cum_weighted_pnl_pct']:+.3f}%` | {_delta(wk_v2['cum_weighted_pnl_pct'], wk_v1['cum_weighted_pnl_pct'], unit='%')} |",
-        f"| 概率校准 Brier Score（越低越准） | `{wk_v1['avg_brier_score']:.4f}` | `{wk_v2['avg_brier_score']:.4f}` | {_delta(wk_v2['avg_brier_score'], wk_v1['avg_brier_score'], lower_better=True)} |",
-        f"| Top-1 / Top-2 走势形态命中率 | `{wk_v1['top1_regime_hit_pct']}% / {wk_v1['top2_regime_hit_pct']}%` | `{wk_v2['top1_regime_hit_pct']}% / {wk_v2['top2_regime_hit_pct']}%` | {_delta(wk_v2['top1_regime_hit_pct'], wk_v1['top1_regime_hit_pct'], unit='%')} |",
+        f"### 1. 全样本扩大周期（{ext_dates[0]} ~ {ext_dates[-1]}，共 {ex_v2.get('symbol_days', 0)} 个标的·日 · 纯触及口径）",
+    ]
+    lines += _scorecard_rows(ex_v1, ex_v2, include_vol=True)
+
+    lines += [
         "",
-        f"### 2. 扩大样本滚动回测（{ext_dates[0]} ~ {ext_dates[-1]}，共 {ex_v2.get('symbol_days', 0)} 个标的·日）",
-        "| 核心指标 | V1（改动前） | V2（改动后） | 改动变化 |",
-        "| --- | --- | --- | --- |",
-        f"| 主概率路径（Top-1）日内触达率 | `{ex_v1['top1_trigger_rate_pct']}%` | `{ex_v2['top1_trigger_rate_pct']}%` | {_delta(ex_v2['top1_trigger_rate_pct'], ex_v1['top1_trigger_rate_pct'], unit='%')} |",
-        f"| A/B 日内可操作触发率 | `{ex_v1['any_ab_trigger_rate_pct']}%` | `{ex_v2['any_ab_trigger_rate_pct']}%` | {_delta(ex_v2['any_ab_trigger_rate_pct'], ex_v1['any_ab_trigger_rate_pct'], unit='%')} |",
-        f"| 触发交易笔数（A / B） | `{ex_v1['total_trades']}` ({ex_v1['a_trigger_count']}/{ex_v1['b_trigger_count']}) | `{ex_v2['total_trades']}` ({ex_v2['a_trigger_count']}/{ex_v2['b_trigger_count']}) | `{ex_v2['total_trades'] - ex_v1['total_trades']:+d}` |",
-        f"| 第一目标（Target1）当日兑现率 | `{ex_v1['target1_hit_rate_pct']}%` | `{ex_v2['target1_hit_rate_pct']}%` | {_delta(ex_v2['target1_hit_rate_pct'], ex_v1['target1_hit_rate_pct'], unit='%')} |",
-        f"| 日内做T胜率 | `{ex_v1['win_rate_pct']}%` | `{ex_v2['win_rate_pct']}%` | {_delta(ex_v2['win_rate_pct'], ex_v1['win_rate_pct'], unit='%')} |",
-        f"| 假破位毛刺扫损次数 | `{ex_v1['false_wick_out_count']}` | `{ex_v2['false_wick_out_count']}` | {_delta(ex_v2['false_wick_out_count'], ex_v1['false_wick_out_count'], lower_better=True)} |",
-        f"| 单笔平均做T收益 | `{ex_v1['avg_trade_pnl_pct']:+.3f}%` | `{ex_v2['avg_trade_pnl_pct']:+.3f}%` | {_delta(ex_v2['avg_trade_pnl_pct'], ex_v1['avg_trade_pnl_pct'], unit='%')} |",
-        f"| 累计概率加权模拟做T收益 | `{ex_v1['cum_weighted_pnl_pct']:+.3f}%` | `{ex_v2['cum_weighted_pnl_pct']:+.3f}%` | {_delta(ex_v2['cum_weighted_pnl_pct'], ex_v1['cum_weighted_pnl_pct'], unit='%')} |",
-        f"| 概率校准 Brier Score（越低越准） | `{ex_v1['avg_brier_score']:.4f}` | `{ex_v2['avg_brier_score']:.4f}` | {_delta(ex_v2['avg_brier_score'], ex_v1['avg_brier_score'], lower_better=True)} |",
-        f"| 波动率 1×走廊收盘覆盖率 / 全天极值包络率 | N/A | `{ex_v2.get('close_in_normal_band_pct', 0)}% / {ex_v2.get('normal_band_both_contained_pct', 0)}%` | 预期/实测振幅中位比 `{ex_v2.get('vol_ratio_med', 0)}×`（MAE `{ex_v2.get('vol_range_mae_pct', 0)}%`） |",
+        f"### 2. 全样本扩大周期 · 严格遵循 5m 分型确认 + 15m ATR 动量过滤口径（{ex_v2_5m.get('symbol_days', 0)} 个标的·日）",
+    ]
+    lines += _scorecard_rows(ex_v1_5m, ex_v2_5m, include_vol=False)
+
+    if ea_v1 and ea_v2:
+        lines += [
+            "",
+            f"### 3. 防过拟合拆分核验 A：较早独立期（{earlier_dates[0]} ~ {earlier_dates[-1]}，共 {ea_v2.get('symbol_days', 0)} 个标的·日 · 纯触及口径）",
+        ]
+        lines += _scorecard_rows(ea_v1, ea_v2, include_vol=True)
+
+    lines += [
         "",
-        "### 3. 分标的扩大样本表现（V1 vs V2）",
-        "| 标的 | 样本日数 | Top-1触达率 (V1→V2) | Target1兑现率 (V1→V2) | 胜率 (V1→V2) | 累计加权做T收益 (V1→V2) | Brier Score (V1→V2) | 1×走廊收盘覆盖 |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        f"### 4. 防过拟合拆分核验 B：本周 4 个交易日（{week_dates[0]} ~ {week_dates[-1]}，共 {wk_v2.get('symbol_days', 0)} 个标的·日 · 纯触及口径）",
+    ]
+    lines += _scorecard_rows(wk_v1, wk_v2, include_vol=True)
+
+    if wk_v1_5m and wk_v2_5m:
+        lines += [
+            "",
+            f"### 5. 本周 4 个交易日 · 5m 分型确认 + 15m ATR 动量过滤口径",
+        ]
+        lines += _scorecard_rows(wk_v1_5m, wk_v2_5m, include_vol=False)
+
+    lines += [
+        "",
+        "### 6. 分标的扩大样本表现（V1 vs V2.1 · 纯触及口径 / 5m 确认口径收益）",
+        "| 标的 | 样本日数 | Top-1触达率 (V1→V2.1) | Target1兑现率 (V1→V2.1) | 胜率 (V1→V2.1) | 累计加权收益·纯触及 (V1→V2.1) | 累计加权收益·5m确认 (V1→V2.1) | Brier Score (V1→V2.1) | Top-1形态命中 (V1→V2.1) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
 
     for sym, sdata in by_sym.items():
         s1, s2 = sdata["v1"], sdata["v2"]
+        s1_5, s2_5 = sdata["v1_5m"], sdata["v2_5m"]
         lines.append(
             f"| `{sym}` | {s2['symbol_days']} | `{s1['top1_trigger_rate_pct']}% → {s2['top1_trigger_rate_pct']}%` | "
             f"`{s1['target1_hit_rate_pct']}% → {s2['target1_hit_rate_pct']}%` | "
             f"`{s1['win_rate_pct']}% → {s2['win_rate_pct']}%` | "
             f"`{s1['cum_weighted_pnl_pct']:+.2f}% → {s2['cum_weighted_pnl_pct']:+.2f}%` | "
+            f"`{s1_5['cum_weighted_pnl_pct']:+.2f}% → {s2_5['cum_weighted_pnl_pct']:+.2f}%` | "
             f"`{s1['avg_brier_score']:.4f} → {s2['avg_brier_score']:.4f}` | "
-            f"`{s2.get('close_in_normal_band_pct', 0)}%` |"
+            f"`{s1['top1_regime_hit_pct']}% → {s2['top1_regime_hit_pct']}%` |"
         )
 
     lines += [
@@ -764,8 +849,8 @@ def render_backtest_markdown(payload: Dict[str, Any]) -> str:
         "",
         "## 二、本周逐日无未来函数复盘明细（`2026-12-28` ~ `2026-12-31`）",
         "",
-        "| 日期 | 标的 | 当日实盘(O/H/L/C · 振幅) | 预期日振幅 & 1×走廊 | 实际形态 | V1 Top1 / A·B结果 | V2 Top1 / A·B结果 | V2波动校准动作 |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| 日期 | 标的 | 当日实盘(O/H/L/C · 振幅) | 预期日振幅 & 1×走廊 | 实际形态 | V1 Top1 / A·B(纯触及) | V2.1 Top1 / A·B(纯触及) | V2.1 5m确认口径 | V2.1波动校准动作 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
 
     for r in payload["week_rows"]:
@@ -773,6 +858,7 @@ def render_backtest_markdown(payload: Dict[str, Any]) -> str:
         ve = r["v2_vol_eval"]
         v1 = r["v1"]
         v2 = r["v2"]
+        v2_5 = r["v2_5m"]
 
         def _fmt_ab(vx: Dict[str, Any]) -> str:
             parts = []
@@ -780,18 +866,18 @@ def render_backtest_markdown(payload: Dict[str, Any]) -> str:
                 if vx[side]["triggered"]:
                     parts.append(f"{side}:{vx[side]['outcome']}({vx[side]['pnl_pct']:+.2f}%)")
             ab_txt = ", ".join(parts) if parts else "均未触发"
-            return f"`{vx['top1']}`({vx['top1_triggered'] and '触' or '未'}) · {ab_txt}"
+            return f"`{vx['top1']}`({'触' if vx['top1_triggered'] else '未'}) · {ab_txt}"
 
         cal_s = "；".join(ve.get("calibration_notes", [])) or "原位可达/无需重锚"
         lines.append(
             f"| {r['date']} | `{r['symbol']}` | `{rl['open']}/{rl['high']}/{rl['low']}/{rl['close']}` (`{rl['realized_hl_pct']}%`) | "
             f"`{ve['exp_hl_pct']}%` `[{ve['normal_band'][0]}~{ve['normal_band'][1]}]` | {rl['ground_truth_cn']} | "
-            f"{_fmt_ab(v1)} | {_fmt_ab(v2)} | {cal_s} |"
+            f"{_fmt_ab(v1)} | {_fmt_ab(v2)} | {_fmt_ab(v2_5)} | {cal_s} |"
         )
 
     lines += [
         "",
-        "## 三、本周重跑产物清单（严格零未来数据）",
+        "## 三、本周重跑产物清单（严格零未来数据 · V2.1）",
     ]
     for arch in payload["regenerated_archives"]:
         lines.append(f"- `{arch['folder']}`（截至 `{arch['cutoff_cst']}` · 模式 `{arch['mode']}` · 文件数 `{arch['file_count']}`）")
@@ -910,11 +996,14 @@ def main() -> int:
             vp = rep_v2["volatility_profile"]
             er = vp["expected_range"]
             atr14_pct = float(vp["daily_metrics"]["atr14_pct"])
+            atr_15m_val = float(vp["intraday_micro"]["atr_15m_14"])
             prev_close = float(rep_v2["latest_price"])
             realized = classify_objective_ground_truth(bars_5m_t, prev_close, atr14_pct)
 
-            sim_v1 = simulate_plan_on_5m(ev_v1["scenarios"], ev_v1["probabilities"], ev_v1["ranked_order"], bars_5m_t, realized["ground_truth"])
-            sim_v2 = simulate_plan_on_5m(ev_v2["scenarios"], ev_v2["probabilities"], ev_v2["ranked_order"], bars_5m_t, realized["ground_truth"])
+            sim_v1 = simulate_plan_on_5m(ev_v1["scenarios"], ev_v1["probabilities"], ev_v1["ranked_order"], bars_5m_t, realized["ground_truth"], require_5m_confirm=False)
+            sim_v2 = simulate_plan_on_5m(ev_v2["scenarios"], ev_v2["probabilities"], ev_v2["ranked_order"], bars_5m_t, realized["ground_truth"], require_5m_confirm=False)
+            sim_v1_5m = simulate_plan_on_5m(ev_v1["scenarios"], ev_v1["probabilities"], ev_v1["ranked_order"], bars_5m_t, realized["ground_truth"], require_5m_confirm=True, atr_15m=atr_15m_val)
+            sim_v2_5m = simulate_plan_on_5m(ev_v2["scenarios"], ev_v2["probabilities"], ev_v2["ranked_order"], bars_5m_t, realized["ground_truth"], require_5m_confirm=True, atr_15m=atr_15m_val)
 
             nb = er["normal_band"]
             cb = er["core_band"]
@@ -924,6 +1013,7 @@ def main() -> int:
                 "regime": vp["regime"],
                 "regime_cn": vp["regime_cn"],
                 "anchor": vp["anchor_price"],
+                "stretch_z": vp["daily_metrics"].get("stretch_z", 0.0),
                 "exp_hl_pct": exp_hl,
                 "real_hl_pct": real_hl,
                 "real_to_exp_ratio": round(real_hl / max(0.05, exp_hl), 2),
@@ -947,6 +1037,8 @@ def main() -> int:
                 "v2_probs": ev_v2["probabilities"],
                 "v1": sim_v1,
                 "v2": sim_v2,
+                "v1_5m": sim_v1_5m,
+                "v2_5m": sim_v2_5m,
                 "v2_vol_eval": v2_vol_eval,
                 "v1_levels": {
                     "A": [ev_v1["scenarios"]["A"]["trigger_low"], ev_v1["scenarios"]["A"]["trigger_high"], ev_v1["scenarios"]["A"]["target1"], ev_v1["scenarios"]["A"]["invalidation"]],
@@ -961,7 +1053,7 @@ def main() -> int:
             print(
                 f"[bt] {d_str} {clean_sym:6s} | real={realized['ground_truth']:6s} HL={real_hl:4.2f}% (exp {exp_hl:4.2f}%) "
                 f"| V1 top={sim_v1['top1']}({sim_v1['top1_triggered']}) pnl={sim_v1['weighted_pnl_pct']:+.2f}% brier={sim_v1['brier_score']:.3f} "
-                f"| V2 top={sim_v2['top1']}({sim_v2['top1_triggered']}) pnl={sim_v2['weighted_pnl_pct']:+.2f}% brier={sim_v2['brier_score']:.3f}"
+                f"| V2.1 top={sim_v2['top1']}({sim_v2['top1_triggered']}) pnl={sim_v2['weighted_pnl_pct']:+.2f}% (5m:{sim_v2_5m['weighted_pnl_pct']:+.2f}%) brier={sim_v2['brier_score']:.3f}"
             )
 
         # Regenerate complete zero-lookahead reports for THIS WEEK's dates!
@@ -1062,6 +1154,8 @@ def main() -> int:
             print(f"[replay] Regenerated zero-lookahead archive: {arch_dir} ({len(manifest['files'])} files)")
 
     week_rows = [r for r in all_rows if r["is_week"]]
+    earlier_rows = [r for r in all_rows if not r["is_week"]]
+    earlier_dates = sorted({r["date"] for r in earlier_rows})
     ext_by_sym: Dict[str, Any] = {}
     for sym in symbols:
         cs = classify_symbol(sym)[0]
@@ -1070,22 +1164,37 @@ def main() -> int:
             ext_by_sym[cs] = {
                 "v1": aggregate_metrics(srows, "v1"),
                 "v2": aggregate_metrics(srows, "v2"),
+                "v1_5m": aggregate_metrics(srows, "v1_5m"),
+                "v2_5m": aggregate_metrics(srows, "v2_5m"),
             }
 
     payload = {
         "generated_at_cst": datetime.now(CST).strftime("%Y-%m-%d %H:%M:%S"),
         "zero_lookahead_verified": True,
         "week_dates": [d.isoformat() for d in week_dates],
+        "earlier_dates": earlier_dates,
         "extended_dates": [d.isoformat() for d in extended_dates],
         "regenerated_archives": regenerated_archives,
         "summary": {
+            "earlier": {
+                "v1": aggregate_metrics(earlier_rows, "v1"),
+                "v2": aggregate_metrics(earlier_rows, "v2"),
+            },
             "week": {
                 "v1": aggregate_metrics(week_rows, "v1"),
                 "v2": aggregate_metrics(week_rows, "v2"),
             },
+            "week_5m_confirm": {
+                "v1_5m": aggregate_metrics(week_rows, "v1_5m"),
+                "v2_5m": aggregate_metrics(week_rows, "v2_5m"),
+            },
             "extended": {
                 "v1": aggregate_metrics(all_rows, "v1"),
                 "v2": aggregate_metrics(all_rows, "v2"),
+            },
+            "extended_5m_confirm": {
+                "v1_5m": aggregate_metrics(all_rows, "v1_5m"),
+                "v2_5m": aggregate_metrics(all_rows, "v2_5m"),
             },
             "extended_by_symbol": ext_by_sym,
         },
