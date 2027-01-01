@@ -12,6 +12,7 @@ Outputs (NO HTML):
 from __future__ import annotations
 
 import argparse
+import faulthandler
 import json
 import math
 import os
@@ -21,10 +22,11 @@ import tarfile
 import tempfile
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+faulthandler.enable()
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -90,60 +92,61 @@ def _fetch_one_etf_tail(code: str, existing_tail: pd.DataFrame) -> Tuple[str, Op
     src = "none"
 
     # 1. Try Sina first (fastest & most reliable on overseas GitHub runners)
-    try:
-        sraw = ak.fund_etf_hist_sina(symbol=msym)
-        if sraw is not None and not sraw.empty:
-            sdf = pd.DataFrame()
-            sdf["dt"] = pd.to_datetime(sraw["date"], errors="coerce")
-            for k in ("open", "high", "low", "close"):
-                sdf[k] = pd.to_numeric(sraw[k], errors="coerce")
-            sdf["volume"] = pd.to_numeric(sraw["volume"], errors="coerce") if "volume" in sraw.columns else 0.0
-            has_amt = "amount" in sraw.columns
-            if has_amt:
-                sdf["amount"] = pd.to_numeric(sraw["amount"], errors="coerce")
-            else:
-                sdf["amount"] = sdf["close"] * sdf["volume"]
-            sdf = sdf.dropna(subset=["dt", "open", "high", "low", "close"])
-            sdf = sdf[sdf["close"] > 0].sort_values("dt").drop_duplicates("dt", keep="last").reset_index(drop=True)
+    for attempt in range(2):
+        try:
+            sraw = ak.fund_etf_hist_sina(symbol=msym)
+            if sraw is not None and not sraw.empty:
+                sdf = pd.DataFrame()
+                sdf["dt"] = pd.to_datetime(sraw["date"], errors="coerce")
+                for k in ("open", "high", "low", "close"):
+                    sdf[k] = pd.to_numeric(sraw[k], errors="coerce")
+                sdf["volume"] = pd.to_numeric(sraw["volume"], errors="coerce") if "volume" in sraw.columns else 0.0
+                has_amt = "amount" in sraw.columns
+                if has_amt:
+                    amt_s = pd.to_numeric(sraw["amount"], errors="coerce")
+                    sdf["amount"] = amt_s.where(amt_s.notna() & (amt_s > 0), sdf["close"] * sdf["volume"])
+                else:
+                    sdf["amount"] = sdf["close"] * sdf["volume"]
+                sdf = sdf.dropna(subset=["dt", "open", "high", "low", "close"])
+                sdf = sdf[sdf["close"] > 0].sort_values("dt").drop_duplicates("dt", keep="last").reset_index(drop=True)
 
-            # Save raw prices for output schema, compute qfq-adjusted pct_chg for split/dividend purity
-            raw_keep = sdf[["dt", "open", "high", "low", "close", "volume", "amount"]].copy()
-            adj_df, adj_mode = _apply_sina_multiplicative_adj(
-                sdf[["dt", "open", "high", "low", "close", "volume"]].copy(), msym
-            )
-            raw_keep["pct_chg"] = adj_df["close"].pct_change() * 100.0
-            raw_keep["date"] = raw_keep["dt"].dt.strftime("%Y-%m-%d")
-            raw_keep = raw_keep[(raw_keep["date"] >= FETCH_START) & (raw_keep["date"] <= NEW_END)].reset_index(drop=True)
-            if not raw_keep.empty and raw_keep["date"].max() >= "2026-12-25":
-                raw_df = raw_keep
-                src = f"sina({adj_mode})"
-    except Exception:
-        pass
+                # Save raw prices for output schema, compute qfq-adjusted pct_chg for split/dividend purity
+                raw_keep = sdf[["dt", "open", "high", "low", "close", "volume", "amount"]].copy()
+                adj_df, adj_mode = _apply_sina_multiplicative_adj(
+                    sdf[["dt", "open", "high", "low", "close", "volume"]].copy(), msym
+                )
+                raw_keep["pct_chg"] = adj_df["close"].pct_change() * 100.0
+                raw_keep["date"] = raw_keep["dt"].dt.strftime("%Y-%m-%d")
+                raw_keep = raw_keep[(raw_keep["date"] >= FETCH_START) & (raw_keep["date"] <= NEW_END)].reset_index(drop=True)
+                if not raw_keep.empty and raw_keep["date"].max() >= "2026-12-25":
+                    raw_df = raw_keep
+                    src = f"sina({adj_mode})"
+                    break
+        except Exception:
+            time.sleep(0.5 * (attempt + 1))
 
     # 2. Fallback to Eastmoney unadjusted (gets exchange amount & pct_chg) if Sina failed/stale
     if raw_df is None or raw_df.empty or raw_df["date"].max() < "2026-12-25":
-        for attempt in range(2):
-            try:
-                eraw = ak.fund_etf_hist_em(
-                    symbol=code, period="daily", start_date=start_c, end_date=end_c, adjust=""
-                )
-                if eraw is not None and not eraw.empty:
-                    edf = pd.DataFrame()
-                    edf["date"] = pd.to_datetime(eraw["日期"], errors="coerce").dt.strftime("%Y-%m-%d")
-                    edf["open"] = pd.to_numeric(eraw["开盘"], errors="coerce")
-                    edf["high"] = pd.to_numeric(eraw["最高"], errors="coerce")
-                    edf["low"] = pd.to_numeric(eraw["最低"], errors="coerce")
-                    edf["close"] = pd.to_numeric(eraw["收盘"], errors="coerce")
-                    edf["volume"] = pd.to_numeric(eraw["成交量"], errors="coerce") * 100.0
-                    edf["amount"] = pd.to_numeric(eraw["成交额"], errors="coerce")
-                    edf["pct_chg"] = pd.to_numeric(eraw["涨跌幅"], errors="coerce")
-                    edf = edf.dropna(subset=["date", "open", "high", "low", "close"]).sort_values("date").reset_index(drop=True)
-                    if not edf.empty and edf["date"].max() >= "2026-12-25":
-                        raw_df = edf
-                        src = "eastmoney(raw)"
-                        break
-            except Exception:
-                time.sleep(1.0 * (attempt + 1))
+        try:
+            eraw = ak.fund_etf_hist_em(
+                symbol=code, period="daily", start_date=start_c, end_date=end_c, adjust=""
+            )
+            if eraw is not None and not eraw.empty:
+                edf = pd.DataFrame()
+                edf["date"] = pd.to_datetime(eraw["日期"], errors="coerce").dt.strftime("%Y-%m-%d")
+                edf["open"] = pd.to_numeric(eraw["开盘"], errors="coerce")
+                edf["high"] = pd.to_numeric(eraw["最高"], errors="coerce")
+                edf["low"] = pd.to_numeric(eraw["最低"], errors="coerce")
+                edf["close"] = pd.to_numeric(eraw["收盘"], errors="coerce")
+                edf["volume"] = pd.to_numeric(eraw["成交量"], errors="coerce") * 100.0
+                edf["amount"] = pd.to_numeric(eraw["成交额"], errors="coerce")
+                edf["pct_chg"] = pd.to_numeric(eraw["涨跌幅"], errors="coerce")
+                edf = edf.dropna(subset=["date", "open", "high", "low", "close"]).sort_values("date").reset_index(drop=True)
+                if not edf.empty and edf["date"].max() >= "2026-12-25":
+                    raw_df = edf
+                    src = "eastmoney(raw)"
+        except Exception:
+            pass
 
     if raw_df is None or raw_df.empty:
         return code, None, "failed", {"max_date": "", "new_rows": 0, "overlap_max_diff": None}
@@ -213,7 +216,7 @@ def refresh_snapshot(root_dir: Path) -> Dict[str, Any]:
         for c in codes
     }
 
-    print(f"[1/6] Refreshing {len(codes)} ETFs from {OLD_CUTOFF} -> {NEW_END}...", flush=True)
+    print(f"[1/6] Refreshing {len(codes)} ETFs sequentially from {OLD_CUTOFF} -> {NEW_END}...", flush=True)
     appended_frames: List[pd.DataFrame] = []
     src_counter: Counter[str] = Counter()
     failed: List[str] = []
@@ -221,21 +224,25 @@ def refresh_snapshot(root_dir: Path) -> Dict[str, Any]:
     ov_maxs: List[float] = []
     max_dates: List[str] = []
 
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        futs = {ex.submit(_fetch_one_etf_tail, c, tails[c]): c for c in codes}
-        for fut in as_completed(futs):
-            c, new_df, src, aud = fut.result()
-            if new_df is None or new_df.empty:
-                failed.append(c)
-                print(f"  WARN {c} failed/no new rows (src={src}, max_date={aud.get('max_date')})", flush=True)
-            else:
-                appended_frames.append(new_df)
-                src_counter[src] += 1
-                max_dates.append(aud["max_date"])
-                if aud.get("overlap_med_diff") is not None:
-                    ov_meds.append(aud["overlap_med_diff"])
-                if aud.get("overlap_max_diff") is not None:
-                    ov_maxs.append(aud["overlap_max_diff"])
+    for idx, c in enumerate(codes, 1):
+        code, new_df, src, aud = _fetch_one_etf_tail(c, tails[c])
+        if new_df is None or new_df.empty:
+            failed.append(code)
+            print(f"  [{idx:2d}/{len(codes)}] WARN {code} failed/no new rows (src={src}, max_date={aud.get('max_date')})", flush=True)
+        else:
+            appended_frames.append(new_df)
+            src_counter[src] += 1
+            max_dates.append(aud["max_date"])
+            if aud.get("overlap_med_diff") is not None:
+                ov_meds.append(aud["overlap_med_diff"])
+            if aud.get("overlap_max_diff") is not None:
+                ov_maxs.append(aud["overlap_max_diff"])
+            if idx % 10 == 0 or idx == len(codes) or idx <= 3:
+                print(
+                    f"  [{idx:2d}/{len(codes)}] OK {code} (+{aud['new_rows']} rows -> {aud['max_date']}) via {src}",
+                    flush=True,
+                )
+        time.sleep(0.08)
 
     ok_count = len(appended_frames)
     print(f"  Refreshed {ok_count}/{len(codes)} ETFs | sources={dict(src_counter)} | failed={failed}", flush=True)
@@ -1030,7 +1037,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root_dir = Path(tmp)
         with tarfile.open(snap_path, "r:gz") as tf:
-            tf.extractall(root_dir)
+            tf.extractall(root_dir, filter="data")
 
         refresh_audit = refresh_snapshot(root_dir)
         new_end = refresh_audit["new_max_date"]
