@@ -3,7 +3,7 @@
   "display_name": "半导体设备ETF (159516)",
   "asset_type": "etf",
   "mode": "daily_15m",
-  "generated_at_cst": "2027-01-01 12:19:04",
+  "generated_at_cst": "2027-01-01 16:25:56",
   "fallback_used": false,
   "fallback_warning": "",
   "latest_price": 0.517,
@@ -7130,14 +7130,25 @@
         "action_text": "低吸底仓的20%–30%机动仓",
         "target1": 0.536,
         "target2": 0.547,
-        "invalidation": 0.494,
-        "invalidation_text": "有效跌破 0.494 止损退出",
-        "prob_pct": 14,
-        "prob_rank_cn": "🥉 备选路径 (14%)",
+        "invalidation": 0.493,
+        "invalidation_text": "有效跌破 0.493 止损退出（原 0.494，已按5m/15m ATR防毛刺放宽）",
+        "vol_calibration_cn": "止损缓冲按 5m/15m ATR(0.003) 由 0.494 放宽至 0.493 防噪点扫损",
+        "vol_reach": {
+          "trigger_ref": 0.5,
+          "dist_pct": -3.29,
+          "vol_ratio": 0.72,
+          "target_vol_ratio": 0.81,
+          "tier": "high",
+          "tier_cn": "高可达·日内核心带",
+          "hit_prob_pct": 58,
+          "tag_cn": "距锚点 -3.29%（0.72×日波幅 · 高可达·日内核心带 · 触达率~58%）"
+        },
+        "prob_pct": 15,
+        "prob_rank_cn": "🥉 备选路径 (15%)",
         "event_driver_cn": "15m底背驰叠加60m中枢下沿支撑，具备超跌修复动能",
-        "event_adjustment_cn": "事件修正：09:30官方PMI落地后观察15m承接（09:45确认），不破 0.494 可利用底仓做正T，第一目标先看 0.536；节前不新增追高仓位。",
+        "event_adjustment_cn": "事件修正：09:30官方PMI落地后观察15m承接（09:45确认），不破 0.493 可利用底仓做正T，第一目标先看 0.536；节前不新增追高仓位。",
         "conditional_shift_cn": "若09:30官方制造业PMI ≥ 50.0（重返扩张）→ 场景A概率上调+10%主导盘面；若PMI ≤ 49.2 → 削减A仓位改防C下。",
-        "position_cap_cn": "轻仓试探 ≤10%–15%（鹰派冲击+节前无夜盘减半，仅日内做T不隔节）｜T+1优先底仓正T"
+        "position_cap_cn": "轻仓试探 ≤10%–15%（鹰派冲击+节前无夜盘减半，仅日内做T不隔节）｜T+1优先底仓正T｜高波折仓×0.45"
       },
       "B": {
         "name": "场景B · 冲高高抛",
@@ -7147,10 +7158,21 @@
         "action_text": "高抛兑现做T仓位/减持机动仓",
         "target1": 0.515,
         "target2": 0.496,
-        "invalidation": 0.54,
-        "invalidation_text": "放量站稳 0.54 上方取消防守/切换顺势",
-        "prob_pct": 57,
-        "prob_rank_cn": "🥇 主概率路径 (57%)",
+        "invalidation": 0.541,
+        "invalidation_text": "放量站稳 0.541 上方取消防守（原 0.54，已按5m/15m ATR防毛刺放宽）",
+        "vol_calibration_cn": "高抛失效位按 5m/15m ATR(0.003) 由 0.54 放宽至 0.541 防毛刺",
+        "vol_reach": {
+          "trigger_ref": 0.536,
+          "dist_pct": 3.68,
+          "vol_ratio": 0.81,
+          "target_vol_ratio": 0.08,
+          "tier": "normal",
+          "tier_cn": "正常可达·1×日波幅内",
+          "hit_prob_pct": 35,
+          "tag_cn": "距锚点 +3.68%（0.81×日波幅 · 正常可达·1×日波幅内 · 触达率~35%）"
+        },
+        "prob_pct": 56,
+        "prob_rank_cn": "🥇 主概率路径 (56%)",
         "event_driver_cn": "外盘美股半导体设备大跌（SOXX/LRCX/AMAT承压）+ 美债5%压制成长股估值 + 节前兑现意愿 → 脉冲反抽至前高/压力区易遇阻回落",
         "event_adjustment_cn": "事件修正：若早盘借国产替代消息脉冲拉升，严禁T+1追高，优先用老底仓在压力区做反T，回补看 0.515。",
         "conditional_shift_cn": "若PMI符合预期(49.5左右)且成交量萎缩 → 走势大概率收敛为 A低吸—B高抛 的窄幅箱体震荡。",
@@ -7162,12 +7184,22 @@
         "target": 0.547,
         "invalidation": 0.536,
         "text": "放量突破 0.538 后回踩不破 0.536 → 顺势跟随，目标 0.547",
+        "vol_reach": {
+          "trigger_ref": 0.538,
+          "dist_pct": 4.06,
+          "vol_ratio": 0.89,
+          "target_vol_ratio": 1.27,
+          "tier": "normal",
+          "tier_cn": "正常可达·1×日波幅内",
+          "hit_prob_pct": 30,
+          "tag_cn": "距锚点 +4.06%（0.89×日波幅 · 正常可达·1×日波幅内 · 触达率~30%）"
+        },
         "prob_pct": 6,
         "prob_rank_cn": "⚠️ 低概率尾部 (6%)",
         "event_driver_cn": "需PMI超预期回升至50上方 + 国产替代板块放量领涨，才能克服美股芯片股大跌与节前缩量的双重阻力",
         "event_adjustment_cn": "事件修正：节前缩量环境突破假动作多，须放量站稳 0.538 后回踩确认再看波段延展。",
         "conditional_shift_cn": "若PMI ≥ 50.2 且科创50/半导体设备成交显著放量 → C上 概率上调+10%。",
-        "position_cap_cn": "观察为主，仅放量站稳后轻仓 ≤10% 跟随"
+        "position_cap_cn": "观察为主，仅放量站稳后轻仓 ≤10% 跟随｜高波折仓×0.45"
       },
       "C_down": {
         "name": "场景C下 · 破位防守",
@@ -7175,6 +7207,16 @@
         "target": 0.489,
         "invalidation": 0.498,
         "text": "有效跌破 0.496 且反抽不过 0.498 → 放弃抄底，下看 0.489",
+        "vol_reach": {
+          "trigger_ref": 0.496,
+          "dist_pct": -4.06,
+          "vol_ratio": 0.89,
+          "target_vol_ratio": 1.19,
+          "tier": "normal",
+          "tier_cn": "正常可达·1×日波幅内",
+          "hit_prob_pct": 47,
+          "tag_cn": "距锚点 -4.06%（0.89×日波幅 · 正常可达·1×日波幅内 · 触达率~47%）"
+        },
         "prob_pct": 23,
         "prob_rank_cn": "🥈 次概率路径 (23%)",
         "event_driver_cn": "美股半导体设备连续杀跌（均值约-1.8%~-2.0%）+ FOMC鹰派利空全球科技股 → 若国内PMI偏弱将触发补跌破位",
@@ -7187,10 +7229,48 @@
       "当日15m主控：T+1（需底仓正T/反T）；开盘前15分钟先观察缺口与量能是否站稳 0.581/0.563，无底仓不盲目追高。",
       "5m区间套确认：价格进入A/B触发带后，须待5m底/顶分型或MACD柱缩短再动手，严禁提前接飞刀。",
       "T+1风控：当日新买份额需次日方可卖出，优先利用已有底仓高抛低吸；有效跌破硬失效位按纪律止损。"
-    ]
+    ],
+    "static_chan_scenarios": {
+      "A": {
+        "name": "场景A · 回踩低吸",
+        "trigger_low": 0.496,
+        "trigger_high": 0.5,
+        "trigger_text": "回踩 [0.496 ~ 0.5] 出现5m底分型/绿柱缩短",
+        "action_text": "低吸底仓的20%–30%机动仓",
+        "target1": 0.536,
+        "target2": 0.547,
+        "invalidation": 0.494,
+        "invalidation_text": "有效跌破 0.494 止损退出"
+      },
+      "B": {
+        "name": "场景B · 冲高高抛",
+        "trigger_low": 0.536,
+        "trigger_high": 0.538,
+        "trigger_text": "冲高 [0.536 ~ 0.538] 出现5m顶分型/红柱缩短",
+        "action_text": "高抛兑现做T仓位/减持机动仓",
+        "target1": 0.515,
+        "target2": 0.496,
+        "invalidation": 0.54,
+        "invalidation_text": "放量站稳 0.54 上方取消防守/切换顺势"
+      },
+      "C_up": {
+        "name": "场景C上 · 突破三买",
+        "trigger": 0.538,
+        "target": 0.547,
+        "invalidation": 0.536,
+        "text": "放量突破 0.538 后回踩不破 0.536 → 顺势跟随，目标 0.547"
+      },
+      "C_down": {
+        "name": "场景C下 · 破位防守",
+        "trigger": 0.496,
+        "target": 0.489,
+        "invalidation": 0.498,
+        "text": "有效跌破 0.496 且反抽不过 0.498 → 放弃抄底，下看 0.489"
+      }
+    }
   },
   "macro_events": {
-    "fetched_at_cst": "2027-01-01 12:19:04",
+    "fetched_at_cst": "2027-01-01 16:25:56",
     "window_days": 2,
     "calendar_status": "ok",
     "events": [
@@ -7251,7 +7331,7 @@
     ]
   },
   "us_overnight": {
-    "fetched_at_cst": "2027-01-01 12:19:04",
+    "fetched_at_cst": "2027-01-01 16:25:56",
     "relevant_quotes": [
       {
         "symbol": "SOXX",
@@ -7323,10 +7403,10 @@
         "label_cn": "科磊(KLAC)",
         "kind": "price",
         "ok": true,
-        "price": 134.18,
+        "price": 134.29,
         "prev_close": 137.29,
-        "change": -3.11,
-        "change_pct": -2.27,
+        "change": -3.0,
+        "change_pct": -2.19,
         "change_bp": null,
         "latest_time_cst": "2027-01-01 04:45",
         "error": ""
@@ -7358,7 +7438,7 @@
         "error": ""
       }
     ],
-    "summary_cn": "SOXX -1.77% ｜ SMH -1.56% ｜ ASML -0.96% ｜ AMAT -1.66% ｜ LRCX -2.02% ｜ KLAC -2.27% ｜ 纳指 -0.93%",
+    "summary_cn": "SOXX -1.77% ｜ SMH -1.56% ｜ ASML -0.96% ｜ AMAT -1.66% ｜ LRCX -2.02% ｜ KLAC -2.19% ｜ 纳指 -0.93%",
     "breaking_news": [
       {
         "bucket": "geopolitics",
@@ -7367,10 +7447,10 @@
           "突发地缘"
         ],
         "score": 4,
-        "time_cst": "2027-01-01 12:15",
-        "title": "Trump Signals No Immediate Iran Strikes, But Issues Fresh Warning as Tehran Threatens Retaliation; Oil Prices Surge",
-        "source": "Dynamite News",
-        "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQR3dTTUxLbTdqcEpGZE5YR2xGUzF2bldyWkZEZ1NzRGxyQll4M1BlWkozYTRmM2JUUlRLTFlJSDI3ZTFiTEppU1g4eDQyWG1TNllwdEZvMi10QzVFWkpHVnBYVmhFZ1NtaG5ZbUEwSWFrSkZGeFNqU0xISFNOLW5DUUFuUlJXSlNDRlljQ1hUNlpKVEdUa1UzVWtwSTJ6aHZkdFQyZNIBqgFBVV95cUxPUTVzR1l5dTIyRkxqZmhROWl6a2hUQjlzV2tUU2dubWswaF9xWWUya0Rjbmx5QkNZUGJ1MDF1NmdWTVpIWnoxanQyNXBuaUd1a3N0dUhvY0tVVmZRbkdxeEtxbjFnclhNUXJKSHBxQnk0Q2JZUDdjc2xNU3dROThTbjdhSGZjZ0RUc3dvcmEyN05QMDJlak8wZ09SZ3dwdUdqTk0wOVozSjdkdw?oc=5"
+        "time_cst": "2027-01-01 02:35",
+        "title": "International Oil Prices Surge Nearly 6% on Fears of Renewed US-Iran Conflict…Trump Says \"No Decision Yet\"",
+        "source": "BigGo Finance",
+        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE54bjNJVEtFZEVxRW5jckJHdTdBcUdtRDNrbWk0cTNTNWNpTnFsRGpSdWdtRFQ5c0xGX2NkY1hFOXJ5Q0lZbGtjc0RKeEhCQTU4cDg5QXpPLUp3UzJRVDJYaWMydE51UTF6a3VvOERnaEVTTDhxVXc?oc=5"
       },
       {
         "bucket": "semiconductor",
@@ -7438,22 +7518,118 @@
     "triggered": true,
     "severity": "medium",
     "direction": "us_selloff",
-    "semi_avg_pct": -1.71,
-    "equip_avg_pct": -1.73,
+    "semi_avg_pct": -1.69,
+    "equip_avg_pct": -1.71,
     "soxx_pct": -1.77,
     "smh_pct": -1.56,
-    "headline_cn": "⚠️ 美盘半导体联动预警：美股设备股均值 -1.73% / SOXX -1.77% / SMH -1.56%，159516 早盘承压波动放大；警惕早盘情绪低开考验15m/60m支撑，严格等开盘前15m承接与5m底分型确认（T+1底仓做T）。",
-    "us_drivers_cn": "SOXX -1.77% ｜ SMH -1.56% ｜ ASML -0.96% ｜ AMAT -1.66% ｜ LRCX -2.02% ｜ KLAC -2.27% ｜ 纳指 -0.93%",
+    "headline_cn": "⚠️ 美盘半导体联动预警：美股设备股均值 -1.71% / SOXX -1.77% / SMH -1.56%，159516 早盘承压波动放大；警惕早盘情绪低开考验15m/60m支撑，严格等开盘前15m承接与5m底分型确认（T+1底仓做T）。",
+    "us_drivers_cn": "SOXX -1.77% ｜ SMH -1.56% ｜ ASML -0.96% ｜ AMAT -1.66% ｜ LRCX -2.02% ｜ KLAC -2.19% ｜ 纳指 -0.93%",
     "breaking_catalysts": [
-      "[突发地缘] Trump Signals No Immediate Iran Strikes, But Issues Fresh Warning as Tehran Threatens Retaliation; Oil Prices Surge",
+      "[突发地缘] International Oil Prices Surge Nearly 6% on Fears of Renewed US-Iran Conflict…Trump Says \"No Decision Yet\"",
       "[芯片/半导体] My 2027 Semiconductor Equipment Forecast: The $59 Billion Surge Before the Memory Slowdown"
+    ]
+  },
+  "volatility_profile": {
+    "anchor_price": 0.517,
+    "anchor_source": "latest_close",
+    "overnight_gap_pct": 0.0,
+    "regime": "compression_catalyst",
+    "regime_cn": "缩波遇催化（蓄势变盘警惕）",
+    "regime_behavior_cn": "近期波幅处于收缩区间但遭遇外部催化，极易在开盘首小时或数据节点触发「缩波转扩波」方向选择，盯紧首15m放量突破/破位信号。",
+    "daily_metrics": {
+      "atr5": 0.02,
+      "atr5_pct": 3.91,
+      "atr14": 0.022,
+      "atr14_pct": 4.28,
+      "atr20": 0.026,
+      "atr20_pct": 5.07,
+      "atr_ratio_5_20": 0.77,
+      "vol_percentile_60d": 22,
+      "parkinson_10d_pct": 2.47,
+      "rv10_daily_pct": 2.51,
+      "rv20_annual_pct": 39.8,
+      "intraday_hl_med_pct": 3.61,
+      "intraday_hl_p75_pct": 4.89,
+      "last_day_hl_pct": 3.54,
+      "up_excursion_p68_pct": 3.14,
+      "dn_excursion_p68_pct": 2.67,
+      "up_excursion_p85_pct": 5.12,
+      "dn_excursion_p85_pct": 3.96
+    },
+    "intraday_micro": {
+      "atr_15m_14": 0.005,
+      "atr_15m_pct": 0.97,
+      "atr_5m_14": 0.003,
+      "atr_5m_pct": 0.55,
+      "min_noise_stop_abs": 0.003,
+      "min_noise_stop_pct": 0.58,
+      "open_15m_share_pct": 36.6,
+      "open_1h_share_pct": 44.4
+    },
+    "expected_range": {
+      "event_vol_mult": 1.16,
+      "mult_reasons": [
+        "美股半导体设备大波动-1.71%(+18%)",
+        "突发地缘催化(+10%)",
+        "节假日前夕/休市流动性收缩(-12%)"
+      ],
+      "expected_intraday_range_pct": 4.38,
+      "expected_intraday_range_abs": 0.023,
+      "expected_daily_tr_pct": 5.08,
+      "expected_daily_tr_abs": 0.026,
+      "core_half_pct": 2.96,
+      "full_half_pct": 4.56,
+      "extreme_half_pct": 6.48,
+      "sigma_eff_abs": 0.024,
+      "core_band": [
+        0.502,
+        0.532
+      ],
+      "normal_band": [
+        0.493,
+        0.541
+      ],
+      "extreme_band": [
+        0.483,
+        0.551
+      ]
+    },
+    "budget": {
+      "is_live_session": false,
+      "consumed_ratio_pct": 0.0,
+      "remaining_range_pct": 4.38,
+      "budget_note_cn": "盘前波幅预算 100% 未消耗（上一日振幅 3.54%）；开盘首15m通常释放全天 ~37%、首小时释放 ~44% 波幅"
+    },
+    "sizing": {
+      "vol_size_mult": 0.45,
+      "vol_size_note_cn": "高波品种（预期日波幅 4.38% ≈ 黄金ETF的3倍+），单笔仓位建议按常规 45% 折算，止损须 ≥0.003（0.58%）防5m毛刺"
+    },
+    "intraday_path": {
+      "archetype_code": "squeeze_breakout_watch",
+      "archetype_cn": "缩波遇催化 · 先窄幅蓄势后警惕方向变盘",
+      "primary_scenario": "B",
+      "expected_sequence_cn": "① 近期波动率收敛但外部催化临近，早盘先观察核心带 [0.502~0.532] 内量价承接；② 重点盯紧首小时（~44%波幅）与关键数据节点：放量跌破 0.496 或站稳 0.538 将触发缩波转扩波；③ 若无增量资金，走势将收敛为「反抽 [0.536~0.538] 遇阻 → 回踩 [0.496~0.5]」的箱体拉锯。",
+      "regime_shift_trigger_cn": "变盘扩波临界：放量突破 0.538（上沿扩波）或有效跌破 0.496（下沿扩波），且单根15m实体 > 0.005（1.0×15m ATR）时，由震荡切换为单边趋势跟随。",
+      "walk_boundaries": {
+        "anchor": 0.517,
+        "core_low": 0.502,
+        "core_high": 0.532,
+        "normal_low": 0.493,
+        "normal_high": 0.541,
+        "extreme_low": 0.483,
+        "extreme_high": 0.551
+      }
+    },
+    "calibration_notes": [
+      "A止损 0.494→0.493(防5m毛刺)",
+      "B失效 0.54→0.541(防5m毛刺)"
     ]
   },
   "scenario_evaluation": {
     "using_recalibrated_base": false,
     "probabilities": {
-      "A": 14,
-      "B": 57,
+      "A": 15,
+      "B": 56,
       "C_up": 6,
       "C_down": 23
     },
@@ -7465,12 +7641,15 @@
     ],
     "primary_scenario": "B",
     "secondary_scenario": "C_down",
-    "verdict_cn": "综合缠论结构(-3.2) + 美盘/汇率(-2.5) + 事件催化(-0.9) = 净偏向 -6.6：主概率路径为 **场景B · 冲高高抛（57%）**，次概率路径为 **场景C下 · 破位防守（23%）**。",
+    "verdict_cn": "综合缠论结构(-3.2) + 美盘/汇率(-2.4) + 事件催化(-0.9) = 净偏向 -6.5，叠加当日波动率体制「缩波遇催化（蓄势变盘警惕）」（预期振幅 4.38%，1×走廊 [0.493~0.541]）：主概率路径为 **场景B · 冲高高抛（56%）**，次概率路径为 **场景C下 · 破位防守（23%）**；预计日内演绎形态：**缩波遇催化 · 先窄幅蓄势后警惕方向变盘**。",
     "score_breakdown": {
       "structure_score": -3.2,
-      "us_linkage_score": -2.46,
+      "us_linkage_score": -2.44,
       "event_score": -0.9,
-      "net_bias": -6.56,
+      "net_bias": -6.54,
+      "volatility_regime": "compression_catalyst",
+      "volatility_regime_cn": "缩波遇催化（蓄势变盘警惕）",
+      "expected_intraday_range_pct": 4.38,
       "structure_reasons": [
         "15m位于中枢下方(-2.2)",
         "15m顶背驰警示(-1.4)",
@@ -7478,19 +7657,32 @@
         "日线向下笔(-0.8)"
       ],
       "us_reasons": [
-        "美股半导体设备均值-1.73%(-1.99)",
+        "美股半导体设备均值-1.71%(-1.97)",
         "纳指-0.93%(-0.47)"
       ],
       "event_reasons": [
         "FOMC鹰派纪要压制全球科技估值(-0.9)"
-      ]
+      ],
+      "volatility_reasons": [
+        "预期日内波幅4.38%(60日分位22%,ATR5/20=0.77)",
+        "缩波遇外部催化·小幅抬升变盘扩波尾部权重",
+        "A止损 0.494→0.493(防5m毛刺)",
+        "B失效 0.54→0.541(防5m毛刺)"
+      ],
+      "reachability_adjustments": {
+        "A": 0.18,
+        "B": 0.05,
+        "C_up": 0.05,
+        "C_down": 0.05
+      }
     },
     "regime_flags": {
       "hawkish_fed": true,
       "holiday_window": true,
       "pmi_imminent": false,
       "cn_state_support": false,
-      "chip_export_curb": false
+      "chip_export_curb": false,
+      "volatility_regime": "compression_catalyst"
     },
     "event_impact_matrix": [
       {
@@ -7504,6 +7696,12 @@
         "direction": "流动性收缩 · 节间外盘跳空风险",
         "affected_scenarios": "压缩 C上（单边突破）概率，强化区间收敛与节前兑现（B/防御）",
         "adjustment": "机动仓位上限压缩至常规50%（≤10%–15%）；T+0标的14:30前了结日内机动仓、严禁重仓隔节；T+1标的不留追高浮亏新仓过节。"
+      },
+      {
+        "event": "当日波动率体制：缩波遇催化（蓄势变盘警惕）（预期振幅 4.38% / 1×走廊 [0.493~0.541]）",
+        "direction": "ATR5/20=0.77 · 60日分位 22%",
+        "affected_scenarios": "近期波幅处于收缩区间但遭遇外部催化，极易在开盘首小时或数据节点触发「缩波转扩波」方向选择，盯紧首15m放量突破/破位信号。",
+        "adjustment": "防5m毛刺最小止损≥0.003(0.58%)；高波品种（预期日波幅 4.38% ≈ 黄金ETF的3倍+），单笔仓位建议按常规 45% 折算，止损须 ≥0.003（0.58%）防5m毛刺"
       }
     ],
     "scenarios": {
@@ -7515,14 +7713,25 @@
         "action_text": "低吸底仓的20%–30%机动仓",
         "target1": 0.536,
         "target2": 0.547,
-        "invalidation": 0.494,
-        "invalidation_text": "有效跌破 0.494 止损退出",
-        "prob_pct": 14,
-        "prob_rank_cn": "🥉 备选路径 (14%)",
+        "invalidation": 0.493,
+        "invalidation_text": "有效跌破 0.493 止损退出（原 0.494，已按5m/15m ATR防毛刺放宽）",
+        "vol_calibration_cn": "止损缓冲按 5m/15m ATR(0.003) 由 0.494 放宽至 0.493 防噪点扫损",
+        "vol_reach": {
+          "trigger_ref": 0.5,
+          "dist_pct": -3.29,
+          "vol_ratio": 0.72,
+          "target_vol_ratio": 0.81,
+          "tier": "high",
+          "tier_cn": "高可达·日内核心带",
+          "hit_prob_pct": 58,
+          "tag_cn": "距锚点 -3.29%（0.72×日波幅 · 高可达·日内核心带 · 触达率~58%）"
+        },
+        "prob_pct": 15,
+        "prob_rank_cn": "🥉 备选路径 (15%)",
         "event_driver_cn": "15m底背驰叠加60m中枢下沿支撑，具备超跌修复动能",
-        "event_adjustment_cn": "事件修正：09:30官方PMI落地后观察15m承接（09:45确认），不破 0.494 可利用底仓做正T，第一目标先看 0.536；节前不新增追高仓位。",
+        "event_adjustment_cn": "事件修正：09:30官方PMI落地后观察15m承接（09:45确认），不破 0.493 可利用底仓做正T，第一目标先看 0.536；节前不新增追高仓位。",
         "conditional_shift_cn": "若09:30官方制造业PMI ≥ 50.0（重返扩张）→ 场景A概率上调+10%主导盘面；若PMI ≤ 49.2 → 削减A仓位改防C下。",
-        "position_cap_cn": "轻仓试探 ≤10%–15%（鹰派冲击+节前无夜盘减半，仅日内做T不隔节）｜T+1优先底仓正T"
+        "position_cap_cn": "轻仓试探 ≤10%–15%（鹰派冲击+节前无夜盘减半，仅日内做T不隔节）｜T+1优先底仓正T｜高波折仓×0.45"
       },
       "B": {
         "name": "场景B · 冲高高抛",
@@ -7532,10 +7741,21 @@
         "action_text": "高抛兑现做T仓位/减持机动仓",
         "target1": 0.515,
         "target2": 0.496,
-        "invalidation": 0.54,
-        "invalidation_text": "放量站稳 0.54 上方取消防守/切换顺势",
-        "prob_pct": 57,
-        "prob_rank_cn": "🥇 主概率路径 (57%)",
+        "invalidation": 0.541,
+        "invalidation_text": "放量站稳 0.541 上方取消防守（原 0.54，已按5m/15m ATR防毛刺放宽）",
+        "vol_calibration_cn": "高抛失效位按 5m/15m ATR(0.003) 由 0.54 放宽至 0.541 防毛刺",
+        "vol_reach": {
+          "trigger_ref": 0.536,
+          "dist_pct": 3.68,
+          "vol_ratio": 0.81,
+          "target_vol_ratio": 0.08,
+          "tier": "normal",
+          "tier_cn": "正常可达·1×日波幅内",
+          "hit_prob_pct": 35,
+          "tag_cn": "距锚点 +3.68%（0.81×日波幅 · 正常可达·1×日波幅内 · 触达率~35%）"
+        },
+        "prob_pct": 56,
+        "prob_rank_cn": "🥇 主概率路径 (56%)",
         "event_driver_cn": "外盘美股半导体设备大跌（SOXX/LRCX/AMAT承压）+ 美债5%压制成长股估值 + 节前兑现意愿 → 脉冲反抽至前高/压力区易遇阻回落",
         "event_adjustment_cn": "事件修正：若早盘借国产替代消息脉冲拉升，严禁T+1追高，优先用老底仓在压力区做反T，回补看 0.515。",
         "conditional_shift_cn": "若PMI符合预期(49.5左右)且成交量萎缩 → 走势大概率收敛为 A低吸—B高抛 的窄幅箱体震荡。",
@@ -7547,12 +7767,22 @@
         "target": 0.547,
         "invalidation": 0.536,
         "text": "放量突破 0.538 后回踩不破 0.536 → 顺势跟随，目标 0.547",
+        "vol_reach": {
+          "trigger_ref": 0.538,
+          "dist_pct": 4.06,
+          "vol_ratio": 0.89,
+          "target_vol_ratio": 1.27,
+          "tier": "normal",
+          "tier_cn": "正常可达·1×日波幅内",
+          "hit_prob_pct": 30,
+          "tag_cn": "距锚点 +4.06%（0.89×日波幅 · 正常可达·1×日波幅内 · 触达率~30%）"
+        },
         "prob_pct": 6,
         "prob_rank_cn": "⚠️ 低概率尾部 (6%)",
         "event_driver_cn": "需PMI超预期回升至50上方 + 国产替代板块放量领涨，才能克服美股芯片股大跌与节前缩量的双重阻力",
         "event_adjustment_cn": "事件修正：节前缩量环境突破假动作多，须放量站稳 0.538 后回踩确认再看波段延展。",
         "conditional_shift_cn": "若PMI ≥ 50.2 且科创50/半导体设备成交显著放量 → C上 概率上调+10%。",
-        "position_cap_cn": "观察为主，仅放量站稳后轻仓 ≤10% 跟随"
+        "position_cap_cn": "观察为主，仅放量站稳后轻仓 ≤10% 跟随｜高波折仓×0.45"
       },
       "C_down": {
         "name": "场景C下 · 破位防守",
@@ -7560,6 +7790,16 @@
         "target": 0.489,
         "invalidation": 0.498,
         "text": "有效跌破 0.496 且反抽不过 0.498 → 放弃抄底，下看 0.489",
+        "vol_reach": {
+          "trigger_ref": 0.496,
+          "dist_pct": -4.06,
+          "vol_ratio": 0.89,
+          "target_vol_ratio": 1.19,
+          "tier": "normal",
+          "tier_cn": "正常可达·1×日波幅内",
+          "hit_prob_pct": 47,
+          "tag_cn": "距锚点 -4.06%（0.89×日波幅 · 正常可达·1×日波幅内 · 触达率~47%）"
+        },
         "prob_pct": 23,
         "prob_rank_cn": "🥈 次概率路径 (23%)",
         "event_driver_cn": "美股半导体设备连续杀跌（均值约-1.8%~-2.0%）+ FOMC鹰派利空全球科技股 → 若国内PMI偏弱将触发补跌破位",

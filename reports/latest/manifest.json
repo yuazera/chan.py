@@ -1,6 +1,6 @@
 {
   "mode": "daily_15m",
-  "generated_at_cst": "2027-01-01 12:19:04",
+  "generated_at_cst": "2027-01-01 16:25:56",
   "symbols_ok": [
     "AU0",
     "518880",
@@ -12,26 +12,70 @@
   "us_watch_ok": true,
   "breaking_news_count": 8,
   "gap_alerts": {
-    "159516": "⚠️ 美盘半导体联动预警：美股设备股均值 -1.73% / SOXX -1.77% / SMH -1.56%，159516 早盘承压波动放大；警惕早盘情绪低开考验15m/60m支撑，严格等开盘前15m承接与5m底分型确认（T+1底仓做T）。"
+    "159516": "⚠️ 美盘半导体联动预警：美股设备股均值 -1.71% / SOXX -1.77% / SMH -1.56%，159516 早盘承压波动放大；警惕早盘情绪低开考验15m/60m支撑，严格等开盘前15m承接与5m底分型确认（T+1底仓做T）。"
   },
   "scenario_probabilities": {
     "AU0": {
-      "A": 20,
-      "B": 49,
-      "C_up": 8,
+      "A": 22,
+      "B": 48,
+      "C_up": 7,
       "C_down": 23
     },
     "518880": {
-      "A": 20,
-      "B": 49,
-      "C_up": 8,
-      "C_down": 23
+      "A": 21,
+      "B": 46,
+      "C_up": 9,
+      "C_down": 24
     },
     "159516": {
-      "A": 14,
-      "B": 57,
+      "A": 15,
+      "B": 56,
       "C_up": 6,
       "C_down": 23
+    }
+  },
+  "volatility_summary": {
+    "AU0": {
+      "regime": "compression_catalyst",
+      "regime_cn": "缩波遇催化（蓄势变盘警惕）",
+      "expected_intraday_range_pct": 1.87,
+      "core_band": [
+        760.79,
+        778.81
+      ],
+      "normal_band": [
+        756.41,
+        783.19
+      ],
+      "archetype_cn": "缩波遇催化 · 先窄幅蓄势后警惕方向变盘"
+    },
+    "518880": {
+      "regime": "expansion",
+      "regime_cn": "扩波趋势态",
+      "expected_intraday_range_pct": 1.14,
+      "core_band": [
+        7.249,
+        7.345
+      ],
+      "normal_band": [
+        7.223,
+        7.371
+      ],
+      "archetype_cn": "高波偏空 · 宽幅下探测试支撑（防反抽遇阻二次杀跌）"
+    },
+    "159516": {
+      "regime": "compression_catalyst",
+      "regime_cn": "缩波遇催化（蓄势变盘警惕）",
+      "expected_intraday_range_pct": 4.38,
+      "core_band": [
+        0.502,
+        0.532
+      ],
+      "normal_band": [
+        0.493,
+        0.541
+      ],
+      "archetype_cn": "缩波遇催化 · 先窄幅蓄势后警惕方向变盘"
     }
   },
   "files": [
