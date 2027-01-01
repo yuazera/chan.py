@@ -444,26 +444,52 @@ def _build_us_table_lines(quotes: List[Dict[str, Any]]) -> List[str]:
     return rows if len(rows) > 2 else ["- 暂无可用美盘联动报价"]
 
 
+def _render_volatility_block(rep: Dict[str, Any]) -> List[str]:
+    """Render concise intraday volatility profile, envelope bands, and expected path trajectory."""
+    vp = rep.get("volatility_profile")
+    if not vp:
+        return []
+    dm = vp.get("daily_metrics", {})
+    micro = vp.get("intraday_micro", {})
+    er = vp.get("expected_range", {})
+    budget = vp.get("budget", {})
+    ip = vp.get("intraday_path", {})
+    mult_txt = f"（乘数×{er.get('event_vol_mult', 1.0)}：{'、'.join(er.get('mult_reasons', []))}）" if er.get("mult_reasons") else ""
+    out = [
+        f"- **📈 当日波动率画像**：`{vp.get('regime_cn', '')}` ｜ 日ATR(5/14/20) `{dm.get('atr5_pct')}% / {dm.get('atr14_pct')}% / {dm.get('atr20_pct')}%`（比率 `{dm.get('atr_ratio_5_20')}` · 60日分位 `{dm.get('vol_percentile_60d')}%`）｜ 15m/5m ATR `{micro.get('atr_15m_14')}({micro.get('atr_15m_pct')}%) / {micro.get('atr_5m_14')}({micro.get('atr_5m_pct')}%)` ｜ **防毛刺止损下限**：`{micro.get('min_noise_stop_abs')}`（`{micro.get('min_noise_stop_pct')}%`）",
+        f"- **📏 当日波动率走廊（锚点 `{vp.get('anchor_price')}`）**：预期日内振幅 **`{er.get('expected_intraday_range_pct')}%`（`±{er.get('expected_intraday_range_abs')}`）**{mult_txt} ｜ **68%核心带** `[{er['core_band'][0]} ~ {er['core_band'][1]}]` ｜ **1×常态极限带** `[{er['normal_band'][0]} ~ {er['normal_band'][1]}]` ｜ **1.5×扩波尾带** `[{er['extreme_band'][0]} ~ {er['extreme_band'][1]}]`",
+        f"- **⏱️ 波幅预算与节律**：{budget.get('budget_note_cn', '')}",
+    ]
+    if ip:
+        out += [
+            f"- **🧭 当日怎么走（演绎形态）**：**{ip.get('archetype_cn', '')}**",
+            f"  - *分时段节奏*：{ip.get('expected_sequence_cn', '')}",
+            f"  - *变盘扩波临界*：{ip.get('regime_shift_trigger_cn', '')}",
+        ]
+    return out
+
+
 def _render_prob_scenarios_block(rep: Dict[str, Any]) -> List[str]:
-    """Render probability-ranked scenarios + event-driven adjustment matrix for a symbol."""
+    """Render probability-ranked scenarios + volatility reachability + event-driven adjustment matrix."""
     ev_plan = rep.get("scenario_evaluation") or {}
     gap_alert = rep.get("overnight_gap_alert") or {}
-    sc_static = rep["if_then_plan"]["scenarios"]
+    sc_static = rep["if_then_plan"].get("static_chan_scenarios") or rep["if_then_plan"]["scenarios"]
     active_sc = ev_plan.get("scenarios") or (gap_alert.get("recalibrated_scenarios") if gap_alert.get("triggered") else sc_static)
     ranked = ev_plan.get("ranked_order") or ["A", "B", "C_up", "C_down"]
 
     out: List[str] = []
     if ev_plan:
         sb = ev_plan.get("score_breakdown", {})
+        vol_r = "、".join(sb.get("volatility_reasons", [])) or sb.get("volatility_regime_cn", "常态")
         out += [
             f"- **🎯 走势概率评估（总和100%）**：{ev_plan.get('verdict_cn', '')}",
-            f"- **三因子拆解**：缠论结构 `{sb.get('structure_score', 0):+.1f}`（{'、'.join(sb.get('structure_reasons', []))}）｜ 美盘/汇率 `{sb.get('us_linkage_score', 0):+.1f}`（{'、'.join(sb.get('us_reasons', [])) or '中性'}）｜ 事件催化 `{sb.get('event_score', 0):+.1f}`（{'、'.join(sb.get('event_reasons', [])) or '中性'}）",
+            f"- **四因子拆解**：缠论结构 `{sb.get('structure_score', 0):+.1f}`（{'、'.join(sb.get('structure_reasons', []))}）｜ 美盘/汇率 `{sb.get('us_linkage_score', 0):+.1f}`（{'、'.join(sb.get('us_reasons', [])) or '中性'}）｜ 事件催化 `{sb.get('event_score', 0):+.1f}`（{'、'.join(sb.get('event_reasons', [])) or '中性'}）｜ 波动率与可达性 `{sb.get('volatility_regime_cn', '常态')}`（{vol_r}）",
         ]
 
     header = (
-        "- **🔥 按概率排序的跳空修正 If-Then（优先执行，原静态点位已偏离）**："
+        "- **🔥 按概率排序的跳空+波动率修正 If-Then（优先执行，原静态点位已偏离）**："
         if (gap_alert.get("triggered") and gap_alert.get("recalibrated_scenarios"))
-        else "- **📊 按概率排序的事件修正 If-Then（总和 100%）**："
+        else "- **📊 按概率排序的波动率+事件修正 If-Then（总和 100%）**："
     )
     out.append(header)
 
@@ -479,6 +505,10 @@ def _render_prob_scenarios_block(rep: Dict[str, Any]) -> List[str]:
         else:
             core = item.get("text", "")
         out.append(f"  - **{rank_lbl} · {item['name']}**：{core}")
+        vr = item.get("vol_reach") or {}
+        if vr.get("tag_cn"):
+            cal_txt = f" ｜ *{item['vol_calibration_cn']}*" if item.get("vol_calibration_cn") else ""
+            out.append(f"    - *波动可达性*：{vr['tag_cn']}{cal_txt}")
         if item.get("event_driver_cn"):
             out.append(f"    - *事件对应*：{item['event_driver_cn']}")
         if item.get("event_adjustment_cn"):
@@ -495,7 +525,7 @@ def _render_prob_scenarios_block(rep: Dict[str, Any]) -> List[str]:
     if matrix:
         out += [
             "",
-            "| 关键事件/突发催化 | 影响定性 | 对应走势与概率偏移 | 具体策略调整 |",
+            "| 关键事件/波动率体制 | 影响定性 | 对应走势与概率偏移 | 具体策略调整 |",
             "| --- | --- | --- | --- |",
         ]
         for m in matrix:
@@ -585,6 +615,7 @@ def render_enhanced_summary(
         f"- **近端中枢边界**：`15m` [{z15.get('zd')} ~ {z15.get('zg')}] ({z15.get('price_pos')}) ｜ `5m` [{z5.get('zd')} ~ {z5.get('zg')}] ({z5.get('price_pos')})",
         f"- **结构导读**：{etf['resonance_summary']['summary_cn']}",
     ]
+    lines += _render_volatility_block(etf)
     lines += _render_prob_scenarios_block(etf)
     lines += [
         "- **交易纪律**：T+0 灵活滚动，严守硬失效止损红线，大幅跳空日开盘前15m严禁盲目接飞刀/追高。",
@@ -614,6 +645,7 @@ def render_enhanced_summary(
             f"- **近端中枢边界**：{_short_term_zs_line(ex)} ｜ **5m信号**：{_latest_5m_bsp_str(ex)}",
             f"- **结构导读**：{ex['resonance_summary']['summary_cn']}",
         ]
+        lines += _render_volatility_block(ex)
         lines += _render_prob_scenarios_block(ex)
         lines += [
             f"- **交易纪律**：{t_rule}，严守硬失效止损红线，仅在关键边界+5m确认后执行波段/底仓做T。",
@@ -622,10 +654,21 @@ def render_enhanced_summary(
         ]
 
     au_lbl = cn_nums[sec_num - 1] if sec_num <= len(cn_nums) else str(sec_num)
+    au_vp = au0.get("volatility_profile") or {}
+    au_er = au_vp.get("expected_range") or {}
+    au_vol_line = (
+        f"- **波动率参考**：`{au_vp.get('regime_cn', '')}` ｜ 预期日内振幅 `{au_er.get('expected_intraday_range_pct')}%` ｜ 1×波幅带 `[{au_er['normal_band'][0]} ~ {au_er['normal_band'][1]}]`"
+        if au_er
+        else ""
+    )
     lines += [
         f"## {au_lbl}、期货先导参考：{au0['display_name']}（仅作黄金方向与夜盘参考，非操作标的）",
         f"- **最新价**：`{au0['latest_price']}`（{au0['latest_time']}）｜ **主级别**：`{au0['if_then_plan']['focus_level']}` ｜ **偏向**：{au0['if_then_plan']['bias_label']}",
         f"- **结构导读**：{au0['resonance_summary']['summary_cn']}",
+    ]
+    if au_vol_line:
+        lines.append(au_vol_line)
+    lines += [
         f"- **参考边界（用于印证 `{primary_sym}`）**：A区间 `[{sc_au0['A']['trigger_low']} ~ {sc_au0['A']['trigger_high']}]`（失效 `{sc_au0['A']['invalidation']}`）｜ B区间 `[{sc_au0['B']['trigger_low']} ~ {sc_au0['B']['trigger_high']}]`（失效 `{sc_au0['B']['invalidation']}`）｜ 突破 `{sc_au0['C_up']['trigger']}` / 破位 `{sc_au0['C_down']['trigger']}`",
         f"- **配套文件**：`{ref_sym}_latest.html`、`{ref_sym}_latest.json`、`{ref_sym}_latest.md`",
         "",
@@ -779,16 +822,19 @@ def main() -> int:
         if semi_rep["overnight_gap_alert"].get("triggered"):
             print(f"[scheduled_report] ALERT 159516: {semi_rep['overnight_gap_alert']['headline_cn']}")
 
-    # Evaluate event-driven scenario probabilities & active adjustments BEFORE rendering
+    # Evaluate event-driven + volatility-calibrated scenario probabilities BEFORE rendering
     for report in reports:
         report["scenario_evaluation"] = evaluate_event_driven_plan(report, us_watch=us_watch_clean)
         ev_p = report["scenario_evaluation"]
+        vp = report.get("volatility_profile") or {}
+        er = vp.get("expected_range") or {}
         print(
             f"[scheduled_report] PROBS {report['symbol']}: "
-            f"{ev_p['probabilities']} (top={ev_p['primary_scenario']}, bias={ev_p['score_breakdown']['net_bias']:+.1f})"
+            f"{ev_p['probabilities']} (top={ev_p['primary_scenario']}, bias={ev_p['score_breakdown']['net_bias']:+.1f}, "
+            f"vol={vp.get('regime', 'na')} {er.get('expected_intraday_range_pct', 0)}%)"
         )
 
-    # Render all fresh reports now that overnight alerts, US linkage & event probabilities are populated
+    # Render all fresh reports now that overnight alerts, US linkage, volatility & probabilities are populated
     for report in reports:
         clean_sym = report["symbol"]
         if clean_sym not in fresh_syms and clean_sym != primary_sym:
@@ -828,6 +874,18 @@ def main() -> int:
             r["symbol"]: r["scenario_evaluation"]["probabilities"]
             for r in reports
             if r.get("scenario_evaluation")
+        },
+        "volatility_summary": {
+            r["symbol"]: {
+                "regime": r["volatility_profile"]["regime"],
+                "regime_cn": r["volatility_profile"]["regime_cn"],
+                "expected_intraday_range_pct": r["volatility_profile"]["expected_range"]["expected_intraday_range_pct"],
+                "core_band": r["volatility_profile"]["expected_range"]["core_band"],
+                "normal_band": r["volatility_profile"]["expected_range"]["normal_band"],
+                "archetype_cn": r["volatility_profile"].get("intraday_path", {}).get("archetype_cn", ""),
+            }
+            for r in reports
+            if r.get("volatility_profile")
         },
         "files": sorted([p.name for p in latest_dir.iterdir() if p.is_file() and p.name != "manifest.json"] + ["manifest.json"]),
     }

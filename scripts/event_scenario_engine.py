@@ -15,6 +15,12 @@ import math
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
+from volatility_engine import (
+    build_intraday_path_forecast,
+    calibrate_scenarios_with_volatility,
+    compute_volatility_profile,
+)
+
 
 def _clamp(val: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, val))
@@ -434,12 +440,18 @@ def evaluate_event_driven_plan(
     report: Dict[str, Any],
     us_watch: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Evaluate scenario probabilities (sum=100%) and attach concrete event adjustments."""
+    """Evaluate scenario probabilities (sum=100%) and attach volatility + event adjustments."""
     sym = report["symbol"]
     is_semi = sym in ("159516",)
     gap_alert = report.get("overnight_gap_alert") or {}
     use_recal = bool(gap_alert.get("triggered") and gap_alert.get("recalibrated_scenarios"))
-    base_sc = gap_alert["recalibrated_scenarios"] if use_recal else report["if_then_plan"]["scenarios"]
+
+    # Preserve original pure Chan structural scenarios before intraday volatility calibration
+    if "static_chan_scenarios" not in report["if_then_plan"]:
+        report["if_then_plan"]["static_chan_scenarios"] = {
+            k: dict(v) for k, v in report["if_then_plan"]["scenarios"].items()
+        }
+    base_sc = gap_alert["recalibrated_scenarios"] if use_recal else report["if_then_plan"]["static_chan_scenarios"]
 
     flags = _detect_catalysts(report, us_watch)
     struct_score, struct_meta = _score_chan_structure(report)
@@ -453,17 +465,99 @@ def evaluate_event_driven_plan(
     has_tdiv = struct_meta["has_top_div"]
     is_holiday = bool(flags["holiday_today"] or flags["holiday_upcoming"])
 
-    # Compute interpretable scenario logits from net directional bias + structural/event regime:
+    # --- 4th Pillar: Daily/Intraday Volatility Profile & Reachability Calibration ---
+    vol_profile = compute_volatility_profile(report, us_watch=us_watch, flags=flags)
+    cal_sc, reach_meta = calibrate_scenarios_with_volatility(
+        report,
+        base_sc,
+        vol_profile,
+        use_recal=use_recal,
+        net_bias=net_bias,
+    )
+    vol_regime = vol_profile["regime"]
+    vol_er = vol_profile["expected_range"]
+    vol_dm = vol_profile["daily_metrics"]
+    vol_micro = vol_profile["intraday_micro"]
+    vol_budget = vol_profile["budget"]
+    vol_sizing = vol_profile["sizing"]
+
+    # Base interpretable scenario logits from net directional bias + structural/event regime:
     # - A (low-buy / stabilization bounce): thrives on bottom divergence, policy floor, or oversold gap test
     # - B (rally-fade / high-sell at resistance): thrives when below_ZD / gap_down + macro headwind (sell-the-rip)
     # - C_up (strong breakout / full gap-fill reversal): requires positive bias + clean liquidity
     # - C_down (breakdown below hard invalidation): thrives when bearish bias + hawkish shock + breakdown momentum
-    logit_a = 0.25 + (0.55 if has_bdiv else 0.0) + (0.35 if (is_semi and flags["cn_state_support"]) else 0.0) + _clamp(net_bias * 0.06, -0.45, 0.55)
-    logit_b = 0.25 + (0.55 if (gap_down or struct_meta["focus_pos"] == "below_ZD") else 0.0) + (0.45 if has_tdiv else 0.0) + (0.30 if flags["hawkish_fed"] else 0.0) + (0.20 if is_holiday else 0.0) - _clamp(net_bias * 0.05, -0.45, 0.45)
-    logit_cup = -0.55 + _clamp(net_bias * 0.16, -1.1, 1.2) - (0.35 if is_holiday else 0.0) - (0.40 if gap_down else 0.0) + (0.35 if gap_up else 0.0)
-    logit_cdn = -0.35 - _clamp(net_bias * 0.14, -1.1, 1.2) + (0.25 if gap_down else 0.0) - (0.30 if has_bdiv else 0.0) - (0.25 if (is_semi and flags["cn_state_support"]) else 0.0)
+    logits: Dict[str, float] = {
+        "A": 0.25 + (0.55 if has_bdiv else 0.0) + (0.35 if (is_semi and flags["cn_state_support"]) else 0.0) + _clamp(net_bias * 0.06, -0.45, 0.55),
+        "B": 0.25 + (0.55 if (gap_down or struct_meta["focus_pos"] == "below_ZD") else 0.0) + (0.45 if has_tdiv else 0.0) + (0.30 if flags["hawkish_fed"] else 0.0) + (0.20 if is_holiday else 0.0) - _clamp(net_bias * 0.05, -0.45, 0.45),
+        "C_up": -0.55 + _clamp(net_bias * 0.16, -1.1, 1.2) - (0.35 if is_holiday else 0.0) - (0.40 if gap_down else 0.0) + (0.35 if gap_up else 0.0),
+        "C_down": -0.35 - _clamp(net_bias * 0.14, -1.1, 1.2) + (0.25 if gap_down else 0.0) - (0.30 if has_bdiv else 0.0) - (0.25 if (is_semi and flags["cn_state_support"]) else 0.0),
+    }
 
-    probs = _softmax_pcts({"A": logit_a, "B": logit_b, "C_up": logit_cup, "C_down": logit_cdn})
+    # Volatility Regime & Consumed Budget Modulation on Logits
+    vol_reasons: List[str] = [
+        f"预期日内波幅{vol_er['expected_intraday_range_pct']:.2f}%(60日分位{vol_dm['vol_percentile_60d']}%,ATR5/20={vol_dm['atr_ratio_5_20']:.2f})"
+    ]
+    softmax_temp = 1.65
+    if vol_regime == "compression":
+        logits["A"] += 0.22
+        logits["B"] += 0.26
+        logits["C_up"] -= 0.35
+        logits["C_down"] -= 0.30
+        softmax_temp = 1.55
+        vol_reasons.append("缩波收敛抬升箱体A/B并压缩单边C突破/破位")
+    elif vol_regime == "compression_catalyst":
+        logits["A"] += 0.05
+        logits["B"] += 0.10
+        logits["C_up"] += 0.12
+        logits["C_down"] += 0.18
+        softmax_temp = 1.65
+        vol_reasons.append("缩波遇外部催化·小幅抬升变盘扩波尾部权重")
+    elif vol_regime == "expansion":
+        logits["C_up"] += 0.28 if net_bias >= 0 else 0.08
+        logits["C_down"] += 0.28 if net_bias <= 0 else 0.08
+        logits["A"] -= 0.08
+        logits["B"] -= 0.08
+        softmax_temp = 1.75
+        vol_reasons.append("扩波趋势态抬升顺势C突破/破位尾部概率")
+    elif vol_regime == "shock":
+        logits["C_up"] += 0.36 if net_bias >= 0 else 0.12
+        logits["C_down"] += 0.36 if net_bias <= 0 else 0.12
+        logits["A"] -= 0.10
+        logits["B"] -= 0.10
+        softmax_temp = 1.80
+        vol_reasons.append("高波冲击态显著放大双向极值与尾部破位风险")
+
+    # Overnight gap volatility exhaustion modulation
+    if float(vol_budget["consumed_ratio_pct"]) >= 65.0:
+        if gap_down:
+            logits["A"] += 0.20
+            logits["C_down"] -= 0.18
+            vol_reasons.append(f"跳空已耗{vol_budget['consumed_ratio_pct']:.0f}%日波幅·防空头竭尽反抽")
+        elif gap_up:
+            logits["B"] += 0.20
+            logits["C_up"] -= 0.18
+            vol_reasons.append(f"跳空已耗{vol_budget['consumed_ratio_pct']:.0f}%日波幅·防多头竭尽回吐")
+
+    # Reachability Modulation: reward triggers inside core daily reach, penalize beyond 1.05x daily reach
+    reach_map = reach_meta["reachability"]
+    reach_adjustments: Dict[str, float] = {}
+    for k in ("A", "B", "C_up", "C_down"):
+        vr = float(reach_map.get(k, {}).get("vol_ratio", 0.0))
+        if vr <= 0.75:
+            r_adj = 0.18
+        elif vr <= 1.05:
+            r_adj = 0.05
+        elif vr <= 1.50:
+            r_adj = round(-0.45 * (vr - 1.05), 3)
+        else:
+            r_adj = round(-0.203 - 0.65 * min(1.5, vr - 1.50), 3)
+        logits[k] += r_adj
+        reach_adjustments[k] = r_adj
+
+    if reach_meta.get("calibration_notes"):
+        vol_reasons.extend(reach_meta["calibration_notes"][:2])
+
+    probs = _softmax_pcts(logits, temperature=softmax_temp)
     ranked_keys = sorted(["A", "B", "C_up", "C_down"], key=lambda k: probs[k], reverse=True)
     rank_badges = {
         ranked_keys[0]: f"🥇 主概率路径 ({probs[ranked_keys[0]]}%)",
@@ -472,7 +566,17 @@ def evaluate_event_driven_plan(
         ranked_keys[3]: f"⚠️ 低概率尾部 ({probs[ranked_keys[3]]}%)",
     }
 
-    # Position sizing & holiday/event modulation
+    # Add dedicated Volatility Regime row to event_impact_matrix
+    event_matrix.append(
+        {
+            "event": f"当日波动率体制：{vol_profile['regime_cn']}（预期振幅 {vol_er['expected_intraday_range_pct']:.2f}% / 1×走廊 [{vol_er['normal_band'][0]}~{vol_er['normal_band'][1]}]）",
+            "direction": f"ATR5/20={vol_dm['atr_ratio_5_20']:.2f} · 60日分位 {vol_dm['vol_percentile_60d']}%",
+            "affected_scenarios": vol_profile["regime_behavior_cn"],
+            "adjustment": f"防5m毛刺最小止损≥{vol_micro['min_noise_stop_abs']}({vol_micro['min_noise_stop_pct']:.2f}%)；{vol_sizing['vol_size_note_cn']}",
+        }
+    )
+
+    # Position sizing & holiday/event + volatility-targeting modulation
     if is_holiday and (flags["hawkish_fed"] or gap_down):
         pos_cap_a = "轻仓试探 ≤10%–15%（鹰派冲击+节前无夜盘减半，仅日内做T不隔节）"
         pos_cap_b = "逢反抽减持机动/老仓 20%–30%（锁定现金规避节间跳空）"
@@ -493,13 +597,18 @@ def evaluate_event_driven_plan(
         pos_cap_a += "｜T+1优先底仓正T"
         pos_cap_b += "｜T+1优先老底仓反T"
 
-    # Build scenario-specific event driver, adjustment, and conditional shift strings
-    a_t1, a_t2 = base_sc["A"].get("target1"), base_sc["A"].get("target2")
-    a_inv = base_sc["A"].get("invalidation")
-    b_t1 = base_sc["B"].get("target1")
-    c_up_trig = base_sc["C_up"].get("trigger")
-    c_dn_trig = base_sc["C_down"].get("trigger")
-    c_dn_tgt = base_sc["C_down"].get("target")
+    if float(vol_sizing["vol_size_mult"]) <= 0.72:
+        v_tag = f"｜高波折仓×{vol_sizing['vol_size_mult']}"
+        pos_cap_a += v_tag
+        pos_cap_cup += v_tag
+
+    # Build scenario-specific event driver, adjustment, and conditional shift strings using calibrated levels
+    a_t1, a_t2 = cal_sc["A"].get("target1"), cal_sc["A"].get("target2")
+    a_inv = cal_sc["A"].get("invalidation")
+    b_t1 = cal_sc["B"].get("target1")
+    c_up_trig = cal_sc["C_up"].get("trigger")
+    c_dn_trig = cal_sc["C_down"].get("trigger")
+    c_dn_tgt = cal_sc["C_down"].get("target")
 
     if not is_semi:
         ev_map = {
@@ -610,32 +719,43 @@ def evaluate_event_driven_plan(
             },
         }
 
-    # Inject probability & event fields onto the active scenarios dictionary (preserving original fields)
+    # Inject probability, volatility reachability, and event fields onto calibrated scenarios
     enriched_scenarios: Dict[str, Any] = {}
     for k in ("A", "B", "C_up", "C_down"):
-        item = dict(base_sc[k])
+        item = dict(cal_sc[k])
         item["prob_pct"] = probs[k]
         item["prob_rank_cn"] = rank_badges[k]
         item.update(ev_map[k])
         enriched_scenarios[k] = item
 
-    # Also store probability fields back onto report["if_then_plan"]["scenarios"] & recalibrated_scenarios
-    # so HTML canvas renderer and legacy readers always see prob_pct!
+    # Build concrete intraday path archetype & session rhythm ("当日怎么走")
+    intraday_path = build_intraday_path_forecast(
+        report=report,
+        vol_profile=vol_profile,
+        scenarios=enriched_scenarios,
+        probs=probs,
+        net_bias=net_bias,
+    )
+    vol_profile["intraday_path"] = intraday_path
+    vol_profile["calibration_notes"] = reach_meta.get("calibration_notes", [])
+    report["volatility_profile"] = vol_profile
+
+    # Sync volatility-calibrated + probability-enriched scenarios back onto if_then_plan & recalibrated_scenarios
+    # so HTML canvas renderer and legacy readers always see calibrated levels, vol_reach & prob_pct!
     for k in ("A", "B", "C_up", "C_down"):
-        report["if_then_plan"]["scenarios"][k]["prob_pct"] = probs[k]
-        report["if_then_plan"]["scenarios"][k]["prob_rank_cn"] = rank_badges[k]
-        report["if_then_plan"]["scenarios"][k].update(ev_map[k])
         if use_recal and k in gap_alert["recalibrated_scenarios"]:
-            gap_alert["recalibrated_scenarios"][k]["prob_pct"] = probs[k]
-            gap_alert["recalibrated_scenarios"][k]["prob_rank_cn"] = rank_badges[k]
-            gap_alert["recalibrated_scenarios"][k].update(ev_map[k])
+            gap_alert["recalibrated_scenarios"][k] = dict(enriched_scenarios[k])
+        else:
+            report["if_then_plan"]["scenarios"][k] = dict(enriched_scenarios[k])
 
     top_k = ranked_keys[0]
     sec_k = ranked_keys[1]
     verdict_cn = (
-        f"综合缠论结构({struct_score:+.1f}) + 美盘/汇率({us_score:+.1f}) + 事件催化({event_score:+.1f}) = 净偏向 {net_bias:+.1f}："
+        f"综合缠论结构({struct_score:+.1f}) + 美盘/汇率({us_score:+.1f}) + 事件催化({event_score:+.1f}) = 净偏向 {net_bias:+.1f}，"
+        f"叠加当日波动率体制「{vol_profile['regime_cn']}」（预期振幅 {vol_er['expected_intraday_range_pct']:.2f}%，1×走廊 [{vol_er['normal_band'][0]}~{vol_er['normal_band'][1]}]）："
         f"主概率路径为 **{enriched_scenarios[top_k]['name']}（{probs[top_k]}%）**，"
-        f"次概率路径为 **{enriched_scenarios[sec_k]['name']}（{probs[sec_k]}%）**。"
+        f"次概率路径为 **{enriched_scenarios[sec_k]['name']}（{probs[sec_k]}%）**；"
+        f"预计日内演绎形态：**{intraday_path['archetype_cn']}**。"
     )
 
     return {
@@ -650,9 +770,14 @@ def evaluate_event_driven_plan(
             "us_linkage_score": us_score,
             "event_score": event_score,
             "net_bias": round(net_bias, 2),
+            "volatility_regime": vol_regime,
+            "volatility_regime_cn": vol_profile["regime_cn"],
+            "expected_intraday_range_pct": vol_er["expected_intraday_range_pct"],
             "structure_reasons": struct_meta["reasons"],
             "us_reasons": us_meta["reasons"],
             "event_reasons": ev_meta["reasons"],
+            "volatility_reasons": vol_reasons,
+            "reachability_adjustments": reach_adjustments,
         },
         "regime_flags": {
             "hawkish_fed": flags["hawkish_fed"],
@@ -660,6 +785,7 @@ def evaluate_event_driven_plan(
             "pmi_imminent": flags["pmi_imminent"],
             "cn_state_support": flags["cn_state_support"],
             "chip_export_curb": flags["chip_export_curb"],
+            "volatility_regime": vol_regime,
         },
         "event_impact_matrix": event_matrix,
         "scenarios": enriched_scenarios,

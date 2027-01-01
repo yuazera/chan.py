@@ -280,6 +280,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button data-scen="A">场景A · 低吸</button>
       <button data-scen="B">场景B · 高抛</button>
       <button data-scen="C">场景C · 突破破位</button>
+      <button id="volConeBtn" class="active" style="border-left:1px solid var(--border);margin-left:2px;">波动率包络</button>
     </div>
   </div>
 
@@ -310,6 +311,7 @@ const DATA = __REPORT_JSON__;
   const isDaily15m = DATA.mode === 'daily_15m';
   let activeView = 'overview';
   let activeScen = 'all';
+  let showVolCone = true;
   const hoverState = { top: null, main: null };
 
   const warnEl = document.getElementById('warnBanner');
@@ -328,8 +330,12 @@ const DATA = __REPORT_JSON__;
   const modeBadge = isDaily15m ? '当日15m走势预测' : '周度完整多级别分析';
   const primaryLv = DATA.if_then_plan.focus_level || (isDaily15m ? '15m' : '60m');
   const tBadge = DATA.if_then_plan.t_rule ? ` <span class="badge">${DATA.if_then_plan.t_rule}</span>` : '';
+  const vpHead = DATA.volatility_profile || null;
+  const volBadge = (vpHead && vpHead.expected_range)
+    ? ` <span class="badge" style="color:var(--inv-org);border-color:var(--inv-org);">预期日波幅 ${vpHead.expected_range.expected_intraday_range_pct}% · ${vpHead.regime_cn}</span>`
+    : '';
   document.getElementById('pageTitle').innerHTML =
-    `${DATA.display_name} <span class="badge accent">${modeBadge}</span> <span class="badge">最新 ${DATA.latest_price}</span>${tBadge}`;
+    `${DATA.display_name} <span class="badge accent">${modeBadge}</span> <span class="badge">最新 ${DATA.latest_price}</span>${tBadge}${volBadge}`;
   document.getElementById('pageSub').textContent =
     `生成时间(UTC+8)：${DATA.generated_at_cst} ｜ 主操作级别：${primaryLv} ｜ 数据截至：${DATA.latest_time} ｜ ${DATA.resonance_summary.summary_cn}`;
 
@@ -361,13 +367,22 @@ const DATA = __REPORT_JSON__;
     tabsEl.appendChild(btn);
   });
 
-  document.querySelectorAll('#scenBtns button').forEach(btn => {
+  document.querySelectorAll('#scenBtns button[data-scen]').forEach(btn => {
     btn.onclick = () => {
       activeScen = btn.dataset.scen;
-      document.querySelectorAll('#scenBtns button').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#scenBtns button[data-scen]').forEach(b => b.classList.toggle('active', b === btn));
       renderAll();
     };
   });
+
+  const volConeBtn = document.getElementById('volConeBtn');
+  if (volConeBtn) {
+    volConeBtn.onclick = () => {
+      showVolCone = !showVolCone;
+      volConeBtn.classList.toggle('active', showVolCone);
+      renderAll();
+    };
+  }
 
   document.getElementById('themeBtn').onclick = () => {
     const root = document.documentElement;
@@ -505,14 +520,17 @@ const DATA = __REPORT_JSON__;
     }
     const gapAlert = DATA.overnight_gap_alert || {};
     const evalPlan = DATA.scenario_evaluation || null;
+    const volProf = DATA.volatility_profile || null;
     const activeScMap = (evalPlan && evalPlan.scenarios)
       || (gapAlert.triggered && gapAlert.recalibrated_scenarios)
       || (DATA.if_then_plan && DATA.if_then_plan.scenarios)
       || null;
     if (opts.showIfThen && activeScMap) {
       const sc = activeScMap;
+      const nb = (showVolCone && volProf && volProf.expected_range && volProf.expected_range.normal_band) || [];
       const vals = [
         gapAlert.triggered ? gapAlert.implied_open : null,
+        nb[0], nb[1],
         sc.A?.trigger_low, sc.A?.target2, sc.A?.invalidation,
         sc.B?.trigger_high, sc.B?.target2, sc.B?.invalidation,
         sc.C_up?.target, sc.C_down?.target,
@@ -721,7 +739,68 @@ const DATA = __REPORT_JSON__;
       const pTag = (k) => (sc[k]?.prob_pct !== undefined ? ` ${sc[k].prob_pct}%` : '');
       const wOf = (k) => (k === topKey ? 3.1 : ((sc[k]?.prob_pct || 0) >= 22 ? 2.2 : 1.5));
 
-      drawPill(ctx, hasGapOpen ? '跳空修正推演(含概率) →' : (isDaily15m ? '当日15m推演(含概率) →' : 'If-Then 推演(含概率) →'), futureX + 6, pad.t + 2, css('--panel'), css('--muted'), 'left');
+      drawPill(ctx, hasGapOpen ? '跳空+波动修正推演 →' : (isDaily15m ? '当日15m波动+概率推演 →' : 'If-Then 波动+概率推演 →'), futureX + 6, pad.t + 2, css('--panel'), css('--muted'), 'left');
+
+      // Daily Volatility Envelope Cone (sqrt-of-time diffusion fan: 68% core + 1x normal daily reach)
+      if (showVolCone && volProf && volProf.expected_range) {
+        const er = volProf.expected_range;
+        const anc = Number(volProf.anchor_price || lastBar.c);
+        const coreLo = Number(er.core_band?.[0]);
+        const coreHi = Number(er.core_band?.[1]);
+        const normLo = Number(er.normal_band?.[0]);
+        const normHi = Number(er.normal_band?.[1]);
+        if (Number.isFinite(normLo) && Number.isFinite(normHi) && Number.isFinite(anc)) {
+          const steps = 16;
+          const coneSpan = Math.max(12, xEnd - x0);
+          const drawConePoly = (hiV, loV, fillCol, strokeCol) => {
+            ctx.save();
+            ctx.beginPath();
+            for (let s = 0; s <= steps; s++) {
+              const u = s / steps;
+              const px = x0 + coneSpan * u;
+              const py = yOf(anc + (hiV - anc) * Math.sqrt(u));
+              if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            for (let s = steps; s >= 0; s--) {
+              const u = s / steps;
+              const px = x0 + coneSpan * u;
+              const py = yOf(anc + (loV - anc) * Math.sqrt(u));
+              ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = fillCol;
+            ctx.fill();
+            if (strokeCol) {
+              ctx.strokeStyle = strokeCol;
+              ctx.lineWidth = 1.1;
+              ctx.setLineDash([4, 3]);
+              ctx.beginPath();
+              for (let s = 0; s <= steps; s++) {
+                const u = s / steps;
+                const px = x0 + coneSpan * u;
+                const py = yOf(anc + (hiV - anc) * Math.sqrt(u));
+                if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.stroke();
+              ctx.beginPath();
+              for (let s = 0; s <= steps; s++) {
+                const u = s / steps;
+                const px = x0 + coneSpan * u;
+                const py = yOf(anc + (loV - anc) * Math.sqrt(u));
+                if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.stroke();
+            }
+            ctx.restore();
+          };
+          drawConePoly(normHi, normLo, 'rgba(245, 158, 11, 0.09)', 'rgba(245, 158, 11, 0.65)');
+          if (Number.isFinite(coreLo) && Number.isFinite(coreHi)) {
+            drawConePoly(coreHi, coreLo, 'rgba(59, 130, 246, 0.09)', null);
+          }
+          drawPill(ctx, `波幅+1× ${fmtPrice(normHi)}`, xEnd, Math.max(pad.t + 20, yOf(normHi) - 18), 'rgba(217, 119, 6, 0.88)', '#fff', 'right');
+          drawPill(ctx, `波幅-1× ${fmtPrice(normLo)}`, xEnd, Math.min(pad.t + mainH - 18, yOf(normLo) + 2), 'rgba(217, 119, 6, 0.88)', '#fff', 'right');
+        }
+      }
 
       if (hasGapOpen) {
         ctx.save();
@@ -910,6 +989,7 @@ const DATA = __REPORT_JSON__;
     const strip = document.getElementById('infoStrip');
     const gap = DATA.overnight_gap_alert || {};
     const evPlan = DATA.scenario_evaluation || null;
+    const vp = DATA.volatility_profile || null;
     const useRecal = Boolean(gap.triggered && gap.recalibrated_scenarios);
     const sc = (evPlan && evPlan.scenarios)
       || (useRecal ? gap.recalibrated_scenarios : ((DATA.if_then_plan && DATA.if_then_plan.scenarios) || {}));
@@ -924,6 +1004,8 @@ const DATA = __REPORT_JSON__;
       if (!item) return '';
       const pct = item.prob_pct !== undefined ? `${item.prob_pct}%` : '';
       const badge = item.prob_rank_cn ? `<span class="badge" style="margin-left:4px;border-color:${colorMap[k]};color:${colorMap[k]};">${item.prob_rank_cn}</span>` : '';
+      const vr = item.vol_reach || null;
+      const reachBadge = vr ? `<span class="badge" style="margin-left:4px;">${vr.vol_ratio}×日波幅·${vr.tier_cn}</span>` : '';
       let body = '';
       if (k === 'A') {
         body = `${item.trigger_text || ''} → 目标 ${fmtPrice(item.target1)} / ${fmtPrice(item.target2)} ｜ 失效 ${fmtPrice(item.invalidation)}`;
@@ -933,18 +1015,37 @@ const DATA = __REPORT_JSON__;
         body = item.text || '';
       }
       const bar = pct ? `<div style="height:4px;background:var(--panel);border-radius:3px;margin:3px 0 4px;overflow:hidden;"><div style="height:100%;width:${item.prob_pct}%;background:${colorMap[k]};"></div></div>` : '';
+      const calLine = item.vol_calibration_cn ? `<div style="color:var(--inv-org);font-size:11px;margin-left:14px;">↳ ${item.vol_calibration_cn}</div>` : '';
       const adj = item.event_adjustment_cn ? `<div style="color:var(--muted);font-size:11px;margin-left:14px;">↳ ${item.event_adjustment_cn}</div>` : '';
       const cap = item.position_cap_cn ? `<div style="color:var(--muted);font-size:11px;margin-left:14px;">↳ 仓位：${item.position_cap_cn}</div>` : '';
-      return `<div class="scen-line"><span class="dot" style="background:${colorMap[k]}"></span><b>${item.name || k}</b>${badge}：${body}${bar}${adj}${cap}</div>`;
+      return `<div class="scen-line"><span class="dot" style="background:${colorMap[k]}"></span><b>${item.name || k}</b>${badge}${reachBadge}：${body}${bar}${calLine}${adj}${cap}</div>`;
     }).join('');
 
     const scoreHtml = evPlan && evPlan.score_breakdown
-      ? `<div class="scen-line" style="font-size:11px;color:var(--muted);margin-bottom:6px;">三因子评分：缠论结构 <b>${evPlan.score_breakdown.structure_score >= 0 ? '+' : ''}${evPlan.score_breakdown.structure_score}</b> ｜ 美盘/汇率 <b>${evPlan.score_breakdown.us_linkage_score >= 0 ? '+' : ''}${evPlan.score_breakdown.us_linkage_score}</b> ｜ 事件催化 <b>${evPlan.score_breakdown.event_score >= 0 ? '+' : ''}${evPlan.score_breakdown.event_score}</b></div>`
+      ? `<div class="scen-line" style="font-size:11px;color:var(--muted);margin-bottom:6px;">四因子模型：缠论结构 <b>${evPlan.score_breakdown.structure_score >= 0 ? '+' : ''}${evPlan.score_breakdown.structure_score}</b> ｜ 美盘/汇率 <b>${evPlan.score_breakdown.us_linkage_score >= 0 ? '+' : ''}${evPlan.score_breakdown.us_linkage_score}</b> ｜ 事件催化 <b>${evPlan.score_breakdown.event_score >= 0 ? '+' : ''}${evPlan.score_breakdown.event_score}</b> ｜ 波动率体制 <b>${evPlan.score_breakdown.volatility_regime_cn || '常态'}</b></div>`
       : '';
+
+    let volCardHtml = '';
+    if (vp && vp.expected_range) {
+      const dm = vp.daily_metrics || {};
+      const micro = vp.intraday_micro || {};
+      const er = vp.expected_range || {};
+      const bud = vp.budget || {};
+      const ip = vp.intraday_path || {};
+      volCardHtml = `
+        <div class="mini-card" style="grid-column: span 2;">
+          <h3>📈 当日波动率画像与演绎路径（回答“怎么走”）</h3>
+          <div class="scen-line">• <b>波动体制</b>：<b>${vp.regime_cn}</b> ｜ 日ATR(5/14/20)：<b>${dm.atr5_pct}% / ${dm.atr14_pct}% / ${dm.atr20_pct}%</b>（比率 ${dm.atr_ratio_5_20} · 60日分位 ${dm.vol_percentile_60d}%）｜ 防5m毛刺止损≥<b>${fmtPrice(micro.min_noise_stop_abs)}</b>（${micro.min_noise_stop_pct}%）</div>
+          <div class="scen-line">• <b>预期日内波幅走廊</b>（锚点 ${fmtPrice(vp.anchor_price)}）：预期振幅 <b>${er.expected_intraday_range_pct}%</b> ｜ 68%核心带 <b>[${fmtPrice(er.core_band?.[0])} ~ ${fmtPrice(er.core_band?.[1])}]</b> ｜ 1×常态极值 <b>[${fmtPrice(er.normal_band?.[0])} ~ ${fmtPrice(er.normal_band?.[1])}]</b> ｜ 1.5×扩波尾带 [${fmtPrice(er.extreme_band?.[0])} ~ ${fmtPrice(er.extreme_band?.[1])}]</div>
+          <div class="scen-line">• <b>波幅预算与节律</b>：${bud.budget_note_cn || '-'}</div>
+          ${ip.archetype_cn ? `<div class="scen-line">• <b>🧭 预期演绎形态</b>：<b>${ip.archetype_cn}</b><div style="color:var(--muted);font-size:11px;margin-left:10px;">→ ${ip.expected_sequence_cn || ''}<br>→ ${ip.regime_shift_trigger_cn || ''}</div></div>` : ''}
+        </div>
+      `;
+    }
 
     const matrix = (evPlan && evPlan.event_impact_matrix) || [];
     const matrixHtml = matrix.length
-      ? matrix.slice(0, 5).map(m =>
+      ? matrix.slice(0, 6).map(m =>
           `<div class="scen-line">• <b>${m.event}</b>（${m.direction}）<div style="color:var(--muted);font-size:11px;margin-left:10px;">→ 对应走势：${m.affected_scenarios}<br>→ 策略调整：${m.adjustment}</div></div>`
         ).join('')
       : (evs.length
@@ -974,17 +1075,18 @@ const DATA = __REPORT_JSON__;
     }
 
     const planTitle = useRecal
-      ? `🔥 跳空修正 If-Then · 概率排序（总和100%）`
-      : `If-Then 走势概率排序（${DATA.if_then_plan.focus_level} · 总和100%）`;
+      ? `🔥 跳空+波动修正 If-Then · 概率排序（总和100%）`
+      : `If-Then 波动校准+概率排序（${DATA.if_then_plan.focus_level} · 总和100%）`;
 
     strip.innerHTML = `
+      ${volCardHtml}
       <div class="mini-card" style="grid-column: span 2;">
         <h3>${planTitle}</h3>
         ${scoreHtml}
         ${scenHtml}
       </div>
       <div class="mini-card">
-        <h3>事件 → 走势映射与策略调整</h3>
+        <h3>事件 & 波动率 → 走势映射与策略调整</h3>
         ${matrixHtml}
       </div>
       ${usCardHtml}
@@ -1048,9 +1150,10 @@ def render_html(report: Dict[str, Any], out_path: Path) -> None:
 def render_markdown_brief(report: Dict[str, Any]) -> str:
     mode_cn = "当日 15m 走势预测" if report["mode"] == "daily_15m" else "周度完整多级别分析"
     plan = report["if_then_plan"]
-    sc_static = plan["scenarios"]
+    sc_static = plan.get("static_chan_scenarios") or plan["scenarios"]
     gap = report.get("overnight_gap_alert", {})
     ev_plan = report.get("scenario_evaluation", {})
+    vp = report.get("volatility_profile") or {}
     us = report.get("us_overnight", {})
     evs = report.get("macro_events", {}).get("events", [])
     sources = [f"{lv}: {info['source']}({info['actual_symbol']})" for lv, info in report["levels"].items()]
@@ -1083,19 +1186,37 @@ def render_markdown_brief(report: Dict[str, Any]) -> str:
         lines.append("")
 
     lines += [
-        "## 3. 自上而下结构与概率综合判定",
+        "## 3. 自上而下结构、当日波动率与概率综合判定",
         f"- {report['resonance_summary']['summary_cn']}",
         f"- **当前偏向（{plan['focus_level']}）**：{plan['bias_label']}",
     ]
+    if vp and vp.get("expected_range"):
+        dm = vp.get("daily_metrics", {})
+        micro = vp.get("intraday_micro", {})
+        er = vp.get("expected_range", {})
+        bud = vp.get("budget", {})
+        ip = vp.get("intraday_path", {})
+        lines += [
+            f"- **当日波动率画像**：`{vp.get('regime_cn', '')}` ｜ 日ATR(5/14/20) `{dm.get('atr5_pct')}% / {dm.get('atr14_pct')}% / {dm.get('atr20_pct')}%`（比率 `{dm.get('atr_ratio_5_20')}` · 60日分位 `{dm.get('vol_percentile_60d')}%`）｜ 15m/5m ATR `{_fmt(micro.get('atr_15m_14'))} / {_fmt(micro.get('atr_5m_14'))}` ｜ **防毛刺止损下限**：`{_fmt(micro.get('min_noise_stop_abs'))}`（`{micro.get('min_noise_stop_pct')}%`）",
+            f"- **当日波动率走廊（锚点 `{_fmt(vp.get('anchor_price'))}`）**：预期日内振幅 **`{er.get('expected_intraday_range_pct')}%`** ｜ 68%核心带 `[{_fmt(er['core_band'][0])} ~ {_fmt(er['core_band'][1])}]` ｜ 1×常态极限带 `[{_fmt(er['normal_band'][0])} ~ {_fmt(er['normal_band'][1])}]` ｜ 1.5×扩波尾带 `[{_fmt(er['extreme_band'][0])} ~ {_fmt(er['extreme_band'][1])}]`",
+            f"- **波幅预算与节律**：{bud.get('budget_note_cn', '')}",
+        ]
+        if ip:
+            lines += [
+                f"- **🧭 当日怎么走（演绎形态）**：**{ip.get('archetype_cn', '')}**",
+                f"  - *分时段节奏*：{ip.get('expected_sequence_cn', '')}",
+                f"  - *变盘扩波临界*：{ip.get('regime_shift_trigger_cn', '')}",
+            ]
     if ev_plan:
         sb = ev_plan.get("score_breakdown", {})
+        vol_r = "、".join(sb.get("volatility_reasons", [])) or sb.get("volatility_regime_cn", "常态")
         lines += [
             f"- **综合结论**：{ev_plan.get('verdict_cn', '')}",
-            f"- **三因子依据**：缠论结构 `{sb.get('structure_score', 0):+.1f}`（{'、'.join(sb.get('structure_reasons', []))}）｜ 美盘/汇率 `{sb.get('us_linkage_score', 0):+.1f}`（{'、'.join(sb.get('us_reasons', [])) or '中性'}）｜ 事件催化 `{sb.get('event_score', 0):+.1f}`（{'、'.join(sb.get('event_reasons', [])) or '中性'}）",
+            f"- **四因子依据**：缠论结构 `{sb.get('structure_score', 0):+.1f}`（{'、'.join(sb.get('structure_reasons', []))}）｜ 美盘/汇率 `{sb.get('us_linkage_score', 0):+.1f}`（{'、'.join(sb.get('us_reasons', [])) or '中性'}）｜ 事件催化 `{sb.get('event_score', 0):+.1f}`（{'、'.join(sb.get('event_reasons', [])) or '中性'}）｜ 波动率与可达性 `{sb.get('volatility_regime_cn', '常态')}`（{vol_r}）",
         ]
     lines += [
         "",
-        "## 4. 按概率排序的 If-Then 执行路径（总和 100%，已结合事件修正）",
+        "## 4. 按概率排序的 If-Then 执行路径（总和 100%，已结合波动率与事件修正）",
     ]
 
     active_sc = ev_plan.get("scenarios") or (gap.get("recalibrated_scenarios") if gap.get("triggered") else sc_static)
@@ -1112,6 +1233,10 @@ def render_markdown_brief(report: Dict[str, Any]) -> str:
         else:
             core = item.get("text", "")
         lines.append(f"- **{rank_lbl} · {item['name']}**：{core}")
+        vr = item.get("vol_reach") or {}
+        if vr.get("tag_cn"):
+            cal_txt = f" ｜ *{item['vol_calibration_cn']}*" if item.get("vol_calibration_cn") else ""
+            lines.append(f"  - *波动可达性*：{vr['tag_cn']}{cal_txt}")
         if item.get("event_driver_cn"):
             lines.append(f"  - *事件对应*：{item['event_driver_cn']}")
         if item.get("event_adjustment_cn"):
@@ -1126,11 +1251,11 @@ def render_markdown_brief(report: Dict[str, Any]) -> str:
             f"- *前收盘静态参考（已因跳空偏离）*：A低吸 `[{_fmt(sc_static['A']['trigger_low'])}~{_fmt(sc_static['A']['trigger_high'])}]`（失效 `{_fmt(sc_static['A']['invalidation'])}`）｜ B高抛 `[{_fmt(sc_static['B']['trigger_low'])}~{_fmt(sc_static['B']['trigger_high'])}]`"
         )
 
-    lines += ["", "## 5. 事件 → 走势映射与参数调整矩阵"]
+    lines += ["", "## 5. 事件 & 波动率 → 走势映射与参数调整矩阵"]
     matrix = ev_plan.get("event_impact_matrix", [])
     if matrix:
         lines += [
-            "| 事件/催化 | 影响定性 | 对应受影响走势 | 具体策略调整 |",
+            "| 事件/波动率体制 | 影响定性 | 对应受影响走势 | 具体策略调整 |",
             "| --- | --- | --- | --- |",
         ]
         for m in matrix:
