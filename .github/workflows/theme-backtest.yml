@@ -1,0 +1,72 @@
+name: Theme Rotation Chan 6Y Backtest
+
+on:
+  push:
+    branches:
+      - 'feat/**'
+    paths:
+      - 'scripts/theme_universe.py'
+      - 'scripts/theme_chan_backtest.py'
+      - '.github/workflows/theme-backtest.yml'
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: 'Backtest start date (YYYY-MM-DD)'
+        required: true
+        default: '2021-01-01'
+        type: string
+      end_date:
+        description: 'Backtest end date (YYYY-MM-DD)'
+        required: true
+        default: '2026-12-31'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  theme-backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install --no-input akshare yfinance pandas numpy requests
+
+      - name: Run 2021-2027 zero-lookahead theme rotation + Chan + volatility backtest
+        run: |
+          python3 scripts/theme_chan_backtest.py \
+            --start-date "${{ inputs.start_date || '2021-01-01' }}" \
+            --end-date "${{ inputs.end_date || '2026-12-31' }}" \
+            --warmup-start "2019-06-01" \
+            --out reports/theme_research
+
+      - name: Commit research outputs to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/theme_research
+          if git diff --cached --quiet; then
+            echo "No changes in reports/theme_research"
+          else
+            git commit -m "chore(theme-research): update 2021-2027 Chan+Vol theme backtest results [skip ci]"
+            git push origin "${GITHUB_REF_NAME}"
+          fi
+
+      - name: Upload theme research bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: theme-rotation-chan-backtest-${{ github.run_id }}
+          path: reports/theme_research/
+          retention-days: 30
