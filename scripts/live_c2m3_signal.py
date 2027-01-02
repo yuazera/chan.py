@@ -111,7 +111,8 @@ def load_trading_calendar(
         try:
             import akshare as ak  # type: ignore
 
-            raw = ak.tool_trade_date_hist_sina()
+            cal_fn = getattr(ak, "calendar_trade_date_hist_sina", None) or getattr(ak, "tool_trade_date_hist_sina")
+            raw = cal_fn()
             if raw is not None and not raw.empty:
                 col = "trade_date" if "trade_date" in raw.columns else raw.columns[0]
                 ds = sorted({pd.to_datetime(x).strftime("%Y-%m-%d") for x in raw[col].dropna()})

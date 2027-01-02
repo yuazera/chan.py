@@ -642,8 +642,8 @@ def run_audit_sim(
             })
 
     nd = max(len(sim_dates), 1)
-    full_m = calc_metrics(daily_rets)
-    july_m = slice_metrics(sim_dates, daily_rets, JULY_START, end_date)
+    full_m = calc_metrics(daily_rets, sim_dates, cost_sum=cost_sum, turnover_sum=turnover_sum)
+    july_m = slice_metrics(daily_rets, sim_dates, JULY_START, end_date)
 
     # Monthly breakdown for 2026-07..12
     monthly: Dict[str, float] = {}
@@ -673,7 +673,7 @@ def run_audit_sim(
         ("2026-10", "2026-10-01", "2026-10-31"),
         ("2026-11~12", "2026-11-01", "2026-12-31"),
     ]:
-        stages[s_lbl] = slice_metrics(sim_dates, daily_rets, d0, d1)
+        stages[s_lbl] = slice_metrics(daily_rets, sim_dates, d0, d1)
 
     return {
         "full": full_m,
@@ -967,7 +967,8 @@ def main() -> None:
     try:
         import akshare as ak  # type: ignore
 
-        craw = ak.tool_trade_date_hist_sina()
+        cal_fn = getattr(ak, "calendar_trade_date_hist_sina", None) or getattr(ak, "tool_trade_date_hist_sina")
+        craw = cal_fn()
         if craw is not None and not craw.empty:
             col = "trade_date" if "trade_date" in craw.columns else craw.columns[0]
             ds = sorted({pd.to_datetime(x).strftime("%Y-%m-%d") for x in craw[col].dropna()})
