@@ -1,0 +1,55 @@
+name: ETF C1/C2 Acceptance & V3 Pool Study
+
+on:
+  push:
+    branches:
+      - 'feat/**'
+    paths:
+      - 'scripts/etf_c1c2_acceptance_and_v3_pool.py'
+      - '.github/workflows/etf-c1c2-v3-study.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  c1c2-v3-study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install --no-input akshare numpy pandas pywavelets requests
+
+      - name: Run C1/C2(+M3) acceptance & V3 variety-preserving pool study
+        run: |
+          python3 scripts/etf_c1c2_acceptance_and_v3_pool.py \
+            --snapshot data/etf_main_snapshot.tar.gz \
+            --out reports/etf_chan_fusion
+
+      - name: Commit acceptance report, JSON & V3 universe configs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            reports/etf_chan_fusion/etf_c1c2_acceptance_and_v3_pool_report.md \
+            reports/etf_chan_fusion/etf_c1c2_acceptance_and_v3_pool_data.json \
+            reports/etf_chan_fusion/etf_universe_v3_clean.json \
+            reports/etf_chan_fusion/etf_universe_v3_style.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore(etf-v3): commit C1/C2(+M3) acceptance & V3 variety-preserving pool report [skip ci]"
+            git push origin "${GITHUB_REF_NAME}"
+          fi
