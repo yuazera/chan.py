@@ -23,6 +23,11 @@ on:
         required: true
         default: 'AU0,518880,159516'
         type: string
+      force_run:
+        description: '非交易日强制运行（默认仅交易日执行）'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -43,22 +48,29 @@ jobs:
       - name: Determine trading day, mode and symbols
         id: cfg
         run: |
+          CAL_JSON=$(python3 scripts/trading_calendar.py --json)
+          echo "Trading calendar check: $CAL_JSON"
+          IS_TD=$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print("true" if d["is_trading_day"] else "false")' "$CAL_JSON")
+          SUGGESTED_MODE=$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print(d["suggested_mode"] or "skip")' "$CAL_JSON")
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            if [ "${{ inputs.force_run }}" = "true" ]; then
+              echo "should_run=true" >> "$GITHUB_OUTPUT"
+              echo "force_flag=--force" >> "$GITHUB_OUTPUT"
+              SHOULD_RUN="true"
+            else
+              echo "should_run=$IS_TD" >> "$GITHUB_OUTPUT"
+              echo "force_flag=" >> "$GITHUB_OUTPUT"
+              SHOULD_RUN="$IS_TD"
+            fi
             echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
             echo "symbols=${{ inputs.symbols }}" >> "$GITHUB_OUTPUT"
-            echo "enforce_trading_day=false" >> "$GITHUB_OUTPUT"
-            echo "Manual dispatch: mode=${{ inputs.mode }} symbols=${{ inputs.symbols }}"
+            echo "Manual dispatch: force_run=${{ inputs.force_run }} should_run=$SHOULD_RUN mode=${{ inputs.mode }} symbols=${{ inputs.symbols }}"
           else
-            CAL_JSON=$(python3 scripts/trading_calendar.py --json)
-            echo "Trading calendar check: $CAL_JSON"
-            SHOULD_RUN=$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print("true" if d["is_trading_day"] else "false")' "$CAL_JSON")
-            MODE=$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print(d["suggested_mode"] or "skip")' "$CAL_JSON")
-            echo "should_run=$SHOULD_RUN" >> "$GITHUB_OUTPUT"
-            echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+            echo "should_run=$IS_TD" >> "$GITHUB_OUTPUT"
+            echo "force_flag=" >> "$GITHUB_OUTPUT"
+            echo "mode=$SUGGESTED_MODE" >> "$GITHUB_OUTPUT"
             echo "symbols=AU0,518880,159516" >> "$GITHUB_OUTPUT"
-            echo "enforce_trading_day=true" >> "$GITHUB_OUTPUT"
-            echo "Scheduled check: should_run=$SHOULD_RUN mode=$MODE symbols=AU0,518880,159516"
+            echo "Scheduled check: should_run=$IS_TD mode=$SUGGESTED_MODE symbols=AU0,518880,159516"
           fi
 
       - name: Set up Python 3.12
@@ -78,17 +90,13 @@ jobs:
         id: analyze
         if: steps.cfg.outputs.should_run == 'true'
         run: |
-          EXTRA_ARGS=""
-          if [ "${{ steps.cfg.outputs.enforce_trading_day }}" = "true" ]; then
-            EXTRA_ARGS="--trading-day-only"
-          fi
           DATE_TAG=$(TZ=Asia/Shanghai date +%Y-%m-%d)
           MODE="${{ steps.cfg.outputs.mode }}"
           python3 scripts/scheduled_report.py \
             --mode "$MODE" \
             --symbols "${{ steps.cfg.outputs.symbols }}" \
             --out reports \
-            $EXTRA_ARGS
+            ${{ steps.cfg.outputs.force_flag }}
           if [ -f "reports/archive/${DATE_TAG}_${MODE}/manifest.json" ]; then
             echo "ran=true" >> "$GITHUB_OUTPUT"
           else

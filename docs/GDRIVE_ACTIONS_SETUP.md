@@ -53,3 +53,5 @@
 ## 手动验证
 
 配置完成后，前往仓库 **Actions** → **Chan Trade Plan Schedule** → **Run workflow**，选择 `daily_15m` 或 `weekly_full` 手动触发一次，确认日志中出现 `[gdrive_sync] Done.` 即配置成功。
+
+> **非交易日默认跳过**：`scripts/scheduled_report.py` 与工作流默认在周末及中国法定节假日直接跳过；如需在非交易日手动测试，请在 Actions 中勾选 `force_run`，或在本地运行时附加 `--force`。

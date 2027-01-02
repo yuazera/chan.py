@@ -721,7 +721,12 @@ def main() -> int:
     parser.add_argument(
         "--trading-day-only",
         action="store_true",
-        help="Skip execution and exit 0 if today (Asia/Shanghai) is not a China A-share/SHFE trading day",
+        help="Skip execution and exit 0 if today (Asia/Shanghai) is not a China A-share/SHFE trading day (now default behavior)",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Force execution even on weekends or China A-share/SHFE market holidays",
     )
     args = parser.parse_args()
 
@@ -729,10 +734,10 @@ def main() -> int:
     generated_at_cst = now_cst.strftime("%Y-%m-%d %H:%M:%S")
     date_tag = now_cst.strftime("%Y-%m-%d")
 
-    if args.trading_day_only:
+    if not args.force:
         is_td, reason = check_cn_trading_day(now_cst.date())
         if not is_td:
-            print(f"[scheduled_report] Skip: {date_tag} 非中国交易日（{reason}），跳过分析与输出。")
+            print(f"[scheduled_report] Skip: {date_tag} 非中国交易日（{reason}），跳过分析与输出。如需强制运行请加 --force。")
             return 0
 
     symbols = [s.strip() for s in args.symbols.split(",") if s.strip()]
