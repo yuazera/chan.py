@@ -1,0 +1,74 @@
+# Rename / copy this file to `.cnb.yml` in your cnb.cool repository root.
+# Schedules are in UTC (Asia/Shanghai = UTC+8):
+#   - 53 6 * * 1-5  ->  14:53 CST  (intraday snapshot + actionable WeChat push)
+#   - 15 7 * * 1-5  ->  15:15 CST  (EOD finalized Sina bars + state/archive commit)
+
+.base_env: &base_env
+  docker:
+    image: python:3.12-slim
+  env:
+    TZ: Asia/Shanghai
+    OPENBLAS_NUM_THREADS: "1"
+    OMP_NUM_THREADS: "1"
+  stages:
+    - name: install-deps
+      script: |
+        pip install --no-cache-dir -q akshare numpy pandas pywavelets requests
+
+main:
+  # 1) 14:53 CST: Late-session signal & actionable-only WeChat push (does NOT overwrite EOD cache/state)
+  "crontab: 53 6 * * 1-5":
+    - <<: *base_env
+      imports:
+        # Store secrets in your cnb.cool secret repo/env file (never commit plaintext tokens!)
+        - https://cnb.cool/<your-org>/<your-secret-repo>/-/blob/main/etf_notify.yml
+      stages:
+        - name: install-deps
+          script: |
+            pip install --no-cache-dir -q akshare numpy pandas pywavelets requests
+        - name: intraday-signal-and-push
+          script: |
+            chmod +x scripts/cnb_live_run.sh
+            ./scripts/cnb_live_run.sh intraday
+        - name: archive-intraday-json
+          script: |
+            if [ -d results/c2m3_live ] || [ -f state/c2m3_live_state.json ]; then
+              git config user.name "cnb-etf-bot"
+              git config user.email "bot@cnb.cool"
+              git add -f state/c2m3_live_state.json results/c2m3_live/ 2>/dev/null || true
+              git diff --cached --quiet || (git commit -m "chore(live): intraday signal $(date +%Y-%m-%d) [skip ci]" && git push)
+            fi
+
+  # 2) 15:15 CST: Finalized EOD refresh (Sina qfq-mult sequential) + state advance & commit
+  "crontab: 15 7 * * 1-5":
+    - <<: *base_env
+      imports:
+        - https://cnb.cool/<your-org>/<your-secret-repo>/-/blob/main/etf_notify.yml
+      stages:
+        - name: install-deps
+          script: |
+            pip install --no-cache-dir -q akshare numpy pandas pywavelets requests
+        - name: eod-refresh-and-state-commit
+          script: |
+            chmod +x scripts/cnb_live_run.sh
+            ./scripts/cnb_live_run.sh eod
+        - name: commit-eod-state-and-cache
+          script: |
+            git config user.name "cnb-etf-bot"
+            git config user.email "bot@cnb.cool"
+            git add -f state/c2m3_live_state.json state/trade_calendar.json results/c2m3_live/ 2>/dev/null || true
+            # Optional: if you prefer committing the 64 small CSVs (~3MB) to avoid re-fetching:
+            # git add -f data/live_c2m3_ohlcva/ 2>/dev/null || true
+            git diff --cached --quiet || (git commit -m "chore(live): eod state $(date +%Y-%m-%d) [skip ci]" && git push)
+
+  # Optional manual trigger for first-time state bootstrap or dry-run verification
+  web_trigger_dry_run:
+    - <<: *base_env
+      stages:
+        - name: install-deps
+          script: |
+            pip install --no-cache-dir -q akshare numpy pandas pywavelets requests
+        - name: dry-run-preview
+          script: |
+            chmod +x scripts/cnb_live_run.sh
+            ./scripts/cnb_live_run.sh intraday --dry-run-notify
