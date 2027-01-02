@@ -1,0 +1,102 @@
+{
+  "strategy": "c2_m3_v3_clean",
+  "version": "2027-01-C2M3-V3Clean-ReverseRepo-v1",
+  "generated_at_cst": "2027-01-02 19:50:51",
+  "signal_date": "2026-12-22",
+  "effective_date": "2026-12-22",
+  "mode": "eod",
+  "capital_cny": 200000.0,
+  "regime": {
+    "state": "bull",
+    "dual_mode": "prod",
+    "prod_latch": false,
+    "score_pct": 0.9841,
+    "breadth_hist_rank": 0.9881,
+    "exp_c": 1.0,
+    "heat_scale": 0.365,
+    "rebalance_due": false,
+    "cash_switch": false,
+    "cash_recover": false
+  },
+  "previous_weights": {
+    "159516": 0.1299,
+    "588200": 0.1299,
+    "159530": 0.1299
+  },
+  "target_weights": {
+    "159530": 0.1299
+  },
+  "trades": {
+    "sell": [
+      {
+        "code": "159516",
+        "name": "半导体设备ETF国泰",
+        "prev_weight": 0.1299,
+        "weight": 0.0,
+        "delta_weight": -0.1299,
+        "delta_cny": 25987.0,
+        "price": 0.542,
+        "stop_exit": true
+      },
+      {
+        "code": "588200",
+        "name": "科创芯片ETF嘉实",
+        "prev_weight": 0.1299,
+        "weight": 0.0,
+        "delta_weight": -0.1299,
+        "delta_cny": 25987.0,
+        "price": 0.857,
+        "stop_exit": true
+      }
+    ],
+    "buy": [],
+    "adjust": []
+  },
+  "stop_exits": [
+    "159516",
+    "588200"
+  ],
+  "exit_levels": {
+    "159530": {
+      "peak": 1.385,
+      "stop_level": 1.3157,
+      "stop_enabled": true,
+      "resistance_price": 1.397,
+      "resistance_label": "前笔高",
+      "zs_low": 1.276,
+      "zs_high": 1.35
+    }
+  },
+  "chan_details": {
+    "159530": {
+      "name": "机器人ETF易方达",
+      "price": 1.385,
+      "chan_score": 0.65,
+      "zs_pos": 1,
+      "zs_label": "中枢上",
+      "ewm_rank": 0.984,
+      "def_rank": 0.773
+    }
+  },
+  "reverse_repo_plan": {
+    "enabled": true,
+    "idle_weight": 0.8701,
+    "sh_code": "204001",
+    "sz_code": "131810",
+    "window_cst": "14:57-15:25",
+    "next_trading_day": "2026-12-23",
+    "interest_days": 1,
+    "amount_cny": 174013.0
+  },
+  "data_quality": {
+    "source": "eod_cache",
+    "total": 64,
+    "fresh_count": 64,
+    "stale_count": 0,
+    "missing_count": 0,
+    "calendar_source": "sina_calendar"
+  },
+  "has_action": true,
+  "action_digest": "7970437694d6ced1",
+  "wechat_markdown": "**ETF止损 2026-12-22**（⚠️ 触发止损）\n\n**一、操作顺序（14:55先卖后买）**\n- **先卖**：`159516` 半导体设备ETF国泰（5%止损清仓） ≈¥25,987、`588200` 科创芯片ETF嘉实（5%止损清仓） ≈¥25,987\n- **逆回购**：`87.0%` ≈¥174,013 → `204001`/`131810`（14:57-15:25，计息1天）\n\n**二、目标仓位（权益 13.0% + 逆回购 87.0%）**\n- `159530` 机器人ETF易方达 **`13.0%`** | 现 `1.385` | 止损 `1.316` | 压力 `1.397`(前笔高)\n- 逆回购 `204001`/`131810` **`87.0%`**（计息1天）"
+}

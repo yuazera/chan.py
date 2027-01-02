@@ -6,5 +6,6 @@
   "prev_mode": "cash",
   "ever": true,
   "last_intraday_notify_hash": "",
-  "last_eod_notify_hash": ""
+  "last_eod_notify_hash": "",
+  "last_notified_action_hash": ""
 }
