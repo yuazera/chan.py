@@ -1,0 +1,148 @@
+{
+  "strategy": "c2_m3_v3_clean",
+  "version": "2027-01-C2M3-V3Clean-ReverseRepo-v1",
+  "generated_at_cst": "2027-01-02 16:16:52",
+  "signal_date": "2026-12-18",
+  "effective_date": "2026-12-18",
+  "mode": "eod",
+  "capital_cny": 200000.0,
+  "regime": {
+    "state": "bull",
+    "dual_mode": "prod",
+    "prod_latch": false,
+    "score_pct": 1.0,
+    "breadth_hist_rank": 0.9722,
+    "exp_c": 1.0,
+    "heat_scale": 0.3898,
+    "rebalance_due": true,
+    "cash_switch": false,
+    "cash_recover": false
+  },
+  "previous_weights": {
+    "515170": 0.1747,
+    "159928": 0.1747
+  },
+  "target_weights": {
+    "159516": 0.1299,
+    "588200": 0.1299,
+    "159530": 0.1299
+  },
+  "trades": {
+    "sell": [
+      {
+        "code": "159928",
+        "name": "消费ETF汇添富",
+        "prev_weight": 0.1747,
+        "weight": 0.0,
+        "delta_weight": -0.1747,
+        "delta_cny": 34936.0,
+        "price": 0.729
+      },
+      {
+        "code": "515170",
+        "name": "食品饮料ETF华夏",
+        "prev_weight": 0.1747,
+        "weight": 0.0,
+        "delta_weight": -0.1747,
+        "delta_cny": 34936.0,
+        "price": 0.511
+      }
+    ],
+    "buy": [
+      {
+        "code": "159516",
+        "name": "半导体设备ETF国泰",
+        "prev_weight": 0.0,
+        "weight": 0.1299,
+        "delta_weight": 0.1299,
+        "delta_cny": 25987.0,
+        "price": 0.575
+      },
+      {
+        "code": "159530",
+        "name": "机器人ETF易方达",
+        "prev_weight": 0.0,
+        "weight": 0.1299,
+        "delta_weight": 0.1299,
+        "delta_cny": 25987.0,
+        "price": 1.32
+      },
+      {
+        "code": "588200",
+        "name": "科创芯片ETF嘉实",
+        "prev_weight": 0.0,
+        "weight": 0.1299,
+        "delta_weight": 0.1299,
+        "delta_cny": 25987.0,
+        "price": 0.911
+      }
+    ],
+    "adjust": []
+  },
+  "stop_exits": [],
+  "exit_levels": {
+    "159516": {
+      "peak": 0.575,
+      "stop_level": 0.5462,
+      "stop_enabled": true
+    },
+    "588200": {
+      "peak": 0.911,
+      "stop_level": 0.8654,
+      "stop_enabled": true
+    },
+    "159530": {
+      "peak": 1.32,
+      "stop_level": 1.254,
+      "stop_enabled": true
+    }
+  },
+  "chan_details": {
+    "159516": {
+      "name": "半导体设备ETF国泰",
+      "price": 0.575,
+      "chan_score": -0.05,
+      "zs_pos": -1,
+      "zs_label": "中枢下",
+      "ewm_rank": 1.0,
+      "def_rank": 0.523
+    },
+    "588200": {
+      "name": "科创芯片ETF嘉实",
+      "price": 0.911,
+      "chan_score": -0.05,
+      "zs_pos": -1,
+      "zs_label": "中枢下",
+      "ewm_rank": 0.984,
+      "def_rank": 0.562
+    },
+    "159530": {
+      "name": "机器人ETF易方达",
+      "price": 1.32,
+      "chan_score": 0.2,
+      "zs_pos": 0,
+      "zs_label": "中枢内",
+      "ewm_rank": 0.953,
+      "def_rank": 0.695
+    }
+  },
+  "reverse_repo_plan": {
+    "enabled": true,
+    "idle_weight": 0.6102,
+    "sh_code": "204001",
+    "sz_code": "131810",
+    "window_cst": "14:57-15:25",
+    "next_trading_day": "2026-12-21",
+    "interest_days": 1,
+    "amount_cny": 122039.0
+  },
+  "data_quality": {
+    "source": "eod_cache",
+    "total": 64,
+    "fresh_count": 64,
+    "stale_count": 0,
+    "missing_count": 0,
+    "calendar_source": "sina_calendar"
+  },
+  "wechat_markdown": "**C2+M3(V3_Clean) · 2026-12-18（15:15 收盘定稿）**  🔔 **今日需操作**\n\n**模式**：常规连续 | **进攻权重 `exp_c`**：`100.0%` | **热度仓位 `heat_scale`**：`39.0%` | **环境分位**：`100.0%`\n**目标权益总仓位**：**`39.0%`**（约 ¥77,940） | **闲置逆回购**：**`61.0%`**\n- **1️⃣ 先卖出（释放资金）**：`159928` 消费ETF汇添富 `0.0%` @0.729 ≈¥34,936、`515170` 食品饮料ETF华夏 `0.0%` @0.511 ≈¥34,936\n- **2️⃣ 再买入**：`159516` 半导体设备ETF国泰 `13.0%` @0.575 ≈¥25,987、`159530` 机器人ETF易方达 `13.0%` @1.320 ≈¥25,987、`588200` 科创芯片ETF嘉实 `13.0%` @0.911 ≈¥25,987\n\n**💰 逆回购停泊计划（`14:57-15:25`）**：`61.0%`（约 **¥122,039**） → 沪市 **`204001`**（GC001）/ 深市 **`131810`**（R-001）（计息 1 天）\n\n**当前目标持仓明细（`14:55-14:57` 尾盘执行口径）**\n- `159516` 半导体设备ETF国泰 **`13.0%`** · 现价 `0.575` · 止损 `0.546`（峰值 `0.575`）· 缠论 `-0.05`(中枢下)\n- `588200` 科创芯片ETF嘉实 **`13.0%`** · 现价 `0.911` · 止损 `0.865`（峰值 `0.911`）· 缠论 `-0.05`(中枢下)\n- `159530` 机器人ETF易方达 **`13.0%`** · 现价 `1.320` · 止损 `1.254`（峰值 `1.320`）· 缠论 `+0.20`(中枢内)\n\n**数据**：源 `eod_cache` · 最新 `64` / 滞后 `0` / 缺失 `0`\n> 执行顺序：14:55 先卖 → 14:56 再买 → 14:57–15:25 闲置现金做 1 天期国债逆回购。仅供参考，不构成投资建议。"
+}
