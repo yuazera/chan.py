@@ -1,0 +1,53 @@
+name: ETF Scoring Upgrade Study
+
+on:
+  push:
+    branches:
+      - 'feat/**'
+    paths:
+      - 'scripts/etf_scoring_upgrade_study.py'
+      - '.github/workflows/etf-scoring-upgrade.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scoring-upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install --no-input akshare numpy pandas pywavelets requests
+
+      - name: Run surgical scoring upgrade ablation vs C2+M3(0.06)
+        run: |
+          python3 scripts/etf_scoring_upgrade_study.py \
+            --snapshot data/etf_main_snapshot.tar.gz \
+            --out reports/etf_chan_fusion
+
+      - name: Commit scoring upgrade report & JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            reports/etf_chan_fusion/etf_scoring_upgrade_report.md \
+            reports/etf_chan_fusion/etf_scoring_upgrade_data.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore(etf-scoring): commit surgical scoring upgrade ablation report [skip ci]"
+            git push origin "${GITHUB_REF_NAME}"
+          fi
