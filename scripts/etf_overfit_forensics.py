@@ -1443,7 +1443,7 @@ def render_report(data: Dict[str, Any]) -> str:
         ("Core", "纯核心（去 `M9a2 & DME-2`） · B1"),
         ("Core_M3", "纯核心（去 `M9a2 & DME-2`） · **M3**"),
     ]:
-        vals = [cp[ak][pk]["close"]["total_return_pct"] for pk in ("V0", "V1b_full", "V1c_full", "V2_A")]
+        vals = [cp[ak][pk]["close"]["B1"]["total_return_pct"] for pk in ("V0", "V1b_full", "V1c_full", "V2_A")]
         span = max(vals) - min(vals)
         lines.append(
             f"| {albl} | `{vals[0]:+.2f}%` | `{vals[1]:+.2f}%` | `{vals[2]:+.2f}%` | `{vals[3]:+.2f}%` | **`{span:.1f}pp`** |"
