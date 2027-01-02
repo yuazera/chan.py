@@ -1,82 +1,63 @@
-# CNB.cool 部署与微信推送接入指南（`C2 + M3(0.06)` · `V3_Clean` · 逆回购版）
+# CNB.cool 开箱即用部署指南（`C2 + M3(0.06)` · `V3_Clean` · 逆回购版）
 
 > **策略冻结版本**：`2027-01-C2M3-V3Clean-ReverseRepo-v1`
-> - 配置文件：[config/c2m3_v3_clean_production.json](../config/c2m3_v3_clean_production.json)（64 只 `V3_Clean` ETF + `D6` 防御袖）
-> - 实盘引擎：[scripts/live_c2m3_signal.py](../scripts/live_c2m3_signal.py)
-> - 定时入口：[scripts/cnb_live_run.sh](../scripts/cnb_live_run.sh)
-> - 流水线模板：[deploy/cnb.yml.template](cnb.yml.template)（启用时复制为仓库根目录 `.cnb.yml`）
+> **已为你全部就绪并提交入库的内容**（均在分支 `feat/theme-rotation-chan`）：
+> - 生产配置：[config/c2m3_v3_clean_production.json](../config/c2m3_v3_clean_production.json)（64 只 `V3_Clean` ETF + `D6` 防御袖 + `GC001`/`R-001`）
+> - 实盘引擎：[scripts/live_c2m3_signal.py](../scripts/live_c2m3_signal.py)（含 `prev_td` 盘中内存自动补齐、状态自愈、无交易静默去重）
+> - CNB 流水线：[`.cnb.yml`](../.cnb.yml)（**北京时间 `Asia/Shanghai`** `14:53` 与 `15:15` 双定时 + 3 个手动按钮）与 [`.cnb/web_trigger.yml`](../.cnb/web_trigger.yml)
+> - 快速启动镜像：[deploy/Dockerfile.cnb](Dockerfile.cnb)（CNB 自动构建并缓存，免每次 `pip install`）
+> - 运行与提交脚本：[scripts/cnb_live_run.sh](../scripts/cnb_live_run.sh)、[scripts/cnb_commit_state.sh](../scripts/cnb_commit_state.sh)
+> - **已预热至 `2026-12-31` 的正式初始状态**：`state/c2m3_live_state.json`、`state/trade_calendar.json`、`results/c2m3_live/portfolio_c2m3_2026-12-31.json`、`data/live_c2m3_ohlcva/`（64 只 ETF 日线 CSV，无需再手动跑 `--init-state-from-replay`）
 
 ---
 
-## 一、环境变量 / 密钥清单（严禁明文提交）
+## 你只需完成的 2 步（因本环境无你的 `cnb.cool` 凭证与微信密钥）
 
-在 `cnb.cool` 的密钥仓库（如 `etf_notify.yml`）中配置以下任意一个或多个推送通道即可，`scripts/cnb_live_run.sh` 会自动检测并追加 `--notify`（仅在有调仓/止损/空仓切换或恢复时推送，且同日同指令去重）：
-
-| 变量名 | 说明 | 是否必填 |
-| --- | --- | --- |
-| `SERVERCHAN_SENDKEY` | Server酱 SendKey（自动兼容旧版 `SCT...` 与新版 `sctp{uid}t...`） | 推送通道四选一+ |
-| `PUSHPLUS_TOKEN` | PushPlus 微信推送 Token | 推送通道四选一+ |
-| `WECOM_WEBHOOK` | 企业微信群机器人 Webhook URL | 推送通道四选一+ |
-| `FEISHU_WEBHOOK` | 飞书群机器人 Webhook URL | 推送通道四选一+ |
-| `FEISHU_SECRET` | 飞书机器人加签密钥（启用加签时填） | 可选 |
-| `ETF_CAPITAL` | 账户总资金（元），如 `200000`；设置后微信消息自动换算每笔金额与逆回购金额 | 可选 |
-
----
-
-## 二、同步代码到 `cnb.cool`
-
-当前全部最终产出位于 GitHub 分支 `feat/theme-rotation-chan`：
+### 第 1 步：把 `feat/theme-rotation-chan` 同步到你的 `cnb.cool` 仓库 `main` 分支
 
 ```bash
-# 本地拉取最新分支后推送到 cnb.cool
 git fetch origin feat/theme-rotation-chan
-git checkout feat/theme-rotation-chan
-git remote add cnb https://cnb.cool/<your-org>/<your-repo>.git   # 仅首次
+git remote add cnb https://cnb.cool/<你的组织>/<你的仓库>.git   # 仅首次
 git push cnb feat/theme-rotation-chan:main
 ```
 
-启用定时任务前，将 `deploy/cnb.yml.template` 复制为仓库根目录 `.cnb.yml`，并将 `<your-org>/<your-secret-repo>` 替换为你的密钥仓库地址。
+> 推送后，CNB 会自动识别根目录 `.cnb.yml` 并注册 `main` 分支上的两个工作日定时任务：
+> - **`crontab: 53 14 * * 1-5`** = **北京时间 `14:53`**（盘中腾讯快照 + 仅在有交易变动时推微信 + 归档 JSON/推送去重哈希）
+> - **`crontab: 15 15 * * 1-5`** = **北京时间 `15:15`**（新浪顺序前复权收盘价更新 + 提交 `state`、`calendar`、`results` 与 64 只 ETF CSV）
+>
+> **关键提醒**：CNB `crontab:` 使用 **`Asia/Shanghai` 北京时间**（不是 UTC），`.cnb.yml` 已按正确时区配置。
 
-> **注意**：`cnb.yml.template` 中两个 `crontab` 为 UTC 时间（北京时间 `CST = UTC+8`）：
-> - `53 6 * * 1-5` = 每个交易日 **`14:53 CST`**（腾讯实时快照 + 因果信号 + 有交易才推微信，**绝不覆盖收盘缓存和正式状态**）
-> - `15 7 * * 1-5` = 每个交易日 **`15:15 CST`**（新浪顺序前复权收盘价更新 + 推进并提交 `state/c2m3_live_state.json`）
+### 第 2 步：在 `cnb.cool` 密钥仓库填入推送密钥，并取消 `.cnb.yml` 中 2 行注释
 
----
+1. 在 `cnb.cool` 新建（或复用）一个**密钥仓库**，通过网页端新建 `etf_notify.yml`（严禁提交到公开代码仓库）：
 
-## 三、首次状态初始化（`--init-state-from-replay`）
+```yaml
+# 推送通道四选一（可同时配多个）
+SERVERCHAN_SENDKEY: "SCT..."        # Server酱（兼容旧版 SCT 与新版 sctp{uid}t）
+# PUSHPLUS_TOKEN: ""                # PushPlus 微信推送
+# WECOM_WEBHOOK: ""                 # 企业微信群机器人
+# FEISHU_WEBHOOK: ""                # 飞书群机器人
+# FEISHU_SECRET: ""                 # 可选：飞书加签密钥
 
-首次在 `cnb.cool` 或本地部署时，用回放模式精确对齐截至上一交易日的持仓、追踪峰值与止损冷却日：
+# 可选：填写后微信消息自动换算每笔金额与逆回购金额
+ETF_CAPITAL: "200000"
 
-```bash
-# 1) 初始化正式状态（示例：以 2026-12-31 收盘定稿，生成 state/c2m3_live_state.json）
-ETF_CAPITAL=200000 ./scripts/cnb_live_run.sh eod --date 2026-12-31 --init-state-from-replay --dry-run-notify
-
-# 2) 将初始化后的 state/c2m3_live_state.json 提交到仓库，后续每日 14:53 / 15:15 自动延续
-git add -f state/c2m3_live_state.json state/trade_calendar.json
-git commit -m "chore(live): bootstrap C2+M3 V3_Clean state at 2026-12-31"
-git push cnb main
+# 可选：限制仅你的仓库 main 分支可读取
+allow_slugs:
+  - "<你的组织>/<你的仓库>"
+allow_branches:
+  - "main"
 ```
 
-> 非首次运行无需 `--init-state-from-replay`；脚本会在 `state/c2m3_live_state.json` 缺失时自动回放兜底。
+2. 打开仓库根目录 [`.cnb.yml`](../.cnb.yml)，取消 `.live_env` 下 `imports:` 两行的注释并填入你的密钥仓库地址，提交推送至 `main` 即可生效。
+3. 到 `cnb.cool` 仓库的 **代码 → 分支详情页（`main`）** 点击 **`立即测试推送微信`** 按钮（或 `盘中信号预演（不推微信）`），即可验证整条链路！
 
 ---
 
-## 四、尾盘实盘执行清单（`14:53 → 14:57 → 14:57–15:25 CST`）
+## 尾盘实盘执行清单（`14:53 → 14:57 → 14:57–15:25 CST`）
 
-1. **`14:53–14:55` 收信确认**：检查微信推送，确认 `数据` 行 `缺失 0 / 滞后 0`（无 ⚠️）。无交易日默认静默不推。
-2. **`14:55–14:56` 先卖**：按 `1️⃣ 先卖出` 列表市价/买一价附近卖出，ETF 卖出资金 **立即可用**。
-3. **`14:56–14:57` 再买**：按 `2️⃣ 再买入` / `3️⃣ 仓位调整` 列表完成买入（连续竞价尾盘执行，彻底规避 `T+1 Open` 竞价先卖后买卡资金问题）。
-4. **`14:57–15:25` 闲置资金逆回购**：若 `闲置逆回购 >= 2%`，借出 1 天期国债逆回购（沪市 **`204001` GC001** / 深市 **`131810` R-001**）。
-   - 周一~周三、周五：常规计息 `1` 天；
-   - **周四（或长假前倒数第二个交易日）**：推送会高亮 `多日计息 3 天+`，切勿错过！
-   - 若券商支持，**15:00 后至 15:25** 仍可挂单 1 天期逆回购；成交利率参考当日盘口，**以实时 `GC001`/`R-001` 利率高者优先**。
-5. **`15:15` 自动定稿归档**：流水线用新浪前复权收盘价更新 `state/c2m3_live_state.json` 与 `results/c2m3_live/portfolio_c2m3_YYYY-MM-DD.json`。
-
----
-
-## 五、风控与运维提示
-
-- **单线程采集**：脚本内所有 `akshare` 历史拉取均严格在主线程顺序执行（规避 `py_mini_racer` V8 多线程段错误）。
-- **盘中/收盘隔离**：`14:53` 的 `--mode intraday` 只把当日实时快照拼在内存中，**绝不写入 `data/live_c2m3_ohlcva/*.csv`，也不推进 `prev_weights`/`peaks`/`cooldown_until`**，仅记录 `last_intraday_notify_hash` 防重复推送。
-- **冷却期持久化**：5% 追踪止损触发后冷却 5 个交易日，状态文件以 **`YYYY-MM-DD` 交易日历日期**（而非数组下标）存储 `cooldown_until`，重启与跨年不丢状态。
-- **只读保护**：切勿修改 `data/etf_main_snapshot.tar.gz`；它仅作为冷启动历史基座。
+1. **`14:53–14:55` 收信确认**：仅当调仓买卖、5% 追踪止损、或 `M9a2` 空仓切换/恢复时才会推送（持续空仓或无变动周五保持静默）。确认消息中 `缺失 0 / 滞后 0`。
+2. **`14:55–14:56` 先卖**：按 `1️⃣ 先卖出` 列表卖出（ETF 卖出资金立即可用）。
+3. **`14:56–14:57` 再买**：按 `2️⃣ 再买入` / `3️⃣ 仓位调整` 列表完成买入。
+4. **`14:57–15:25` 闲置资金逆回购**：若 `闲置逆回购 >= 2%`，借出 1 天期国债逆回购（沪市 **`204001` GC001** / 深市 **`131810` R-001**）；周四及长假前会高亮 `多日计息 3 天+`。
+5. **`15:15` 自动定稿**：流水线自动提交收盘 CSV 与最新状态；若某日 `15:15` 偶发失败，次日 `14:53` 会自动在内存补齐 `prev_td` 日线并自愈状态，不丢信号。

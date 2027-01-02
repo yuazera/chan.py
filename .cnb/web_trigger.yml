@@ -1,0 +1,53 @@
+branch:
+  - buttons:
+      - name: 盘中信号预演（不推微信）
+        description: 实时快照预演 C2+M3(V3_Clean) 信号与逆回购计划（仅打印，不发送通知）
+        event: web_trigger_intraday_preview
+        groupName: ETF 实盘信号
+        inputs:
+          SIGNAL_DATE:
+            name: 信号日期（留空=今天）
+            type: input
+            placeholder: "YYYY-MM-DD"
+            required: false
+          ETF_CAPITAL:
+            name: 账户本金（元，可选）
+            type: input
+            placeholder: "200000"
+            required: false
+
+      - name: 立即测试推送微信
+        description: 强制发送一次当前微信/企微/飞书推送卡片，验证密钥连通性
+        event: web_trigger_intraday_notify
+        groupName: ETF 实盘信号
+        inputs:
+          SIGNAL_DATE:
+            name: 信号日期（留空=今天）
+            type: input
+            placeholder: "YYYY-MM-DD"
+            required: false
+          ETF_CAPITAL:
+            name: 账户本金（元，可选）
+            type: input
+            placeholder: "200000"
+            required: false
+
+      - name: 手动收盘更新并提交状态
+        description: 顺序刷新新浪前复权收盘价并提交 state / calendar / CSV 缓存
+        event: web_trigger_eod_update
+        groupName: ETF 实盘信号
+        inputs:
+          SIGNAL_DATE:
+            name: 信号日期（留空=今天）
+            type: input
+            placeholder: "YYYY-MM-DD"
+            required: false
+          INIT_REPLAY:
+            name: 从历史回放重置状态
+            type: switch
+            default: "false"
+            options:
+              - name: 否（常规推进）
+                value: "false"
+              - name: 是（回放重置）
+                value: "true"

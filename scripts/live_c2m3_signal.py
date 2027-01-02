@@ -321,6 +321,8 @@ def ensure_and_load_cache(
     mode: str,
     signal_date: str,
     skip_fetch: bool,
+    prev_td: Optional[str] = None,
+    force_refresh_eod: bool = False,
 ) -> Tuple[Dict[str, pd.DataFrame], Dict[str, Any]]:
     cache_dir.mkdir(parents=True, exist_ok=True)
     missing = [c for c in codes if not (cache_dir / f"{c}.csv").exists()]
@@ -360,29 +362,48 @@ def ensure_and_load_cache(
                 print(f"  WARN {c} fetch failed", file=sys.stderr, flush=True)
             time.sleep(0.10)
 
-    # EOD refresh (sequential Sina, updates CSV on disk)
+    # EOD refresh (sequential Sina, updates CSV on disk; skips when already current)
     eod_src_cnt: Dict[str, int] = {}
     if mode == "eod" and not skip_fetch:
-        print(f"[EOD] Refreshing {len(codes)} ETFs sequentially through {signal_date}...", flush=True)
+        print(f"[EOD] Refreshing {len(codes)} ETFs sequentially through {signal_date} (force={force_refresh_eod})...", flush=True)
+        last_src = "cached_current"
         for idx, c in enumerate(codes, 1):
             p = cache_dir / f"{c}.csv"
-            df_new, src = _fetch_one_sina_full(c, signal_date)
-            if df_new is not None and not df_new.empty:
-                if p.exists():
-                    old = pd.read_csv(p, dtype={"code": str})
+            old: Optional[pd.DataFrame] = None
+            old_max = ""
+            if p.exists():
+                old = pd.read_csv(p, dtype={"code": str})
+                if not old.empty:
                     old["date"] = old["date"].astype(str)
-                    # Keep historical <= old_max untouched except merge new dates > old_max
                     old_max = str(old["date"].max())
-                    add = df_new[df_new["date"] > old_max]
-                    if not add.empty:
-                        merged = pd.concat([old[CSV_COLS], add[CSV_COLS]], ignore_index=True)
+            if (not force_refresh_eod) and old_max >= signal_date:
+                eod_src_cnt["cached_current"] = eod_src_cnt.get("cached_current", 0) + 1
+                last_src = "cached_current"
+                if idx % 16 == 0 or idx == len(codes):
+                    print(f"  [{idx:2d}/{len(codes)}] checked (last={last_src})", flush=True)
+                continue
+
+            df_new, src = _fetch_one_sina_full(c, signal_date)
+            last_src = src
+            if df_new is not None and not df_new.empty:
+                if old is not None and old_max:
+                    if force_refresh_eod and old_max >= signal_date:
+                        keep_old = old[old["date"] < signal_date][CSV_COLS]
+                        add = df_new[df_new["date"] >= signal_date][CSV_COLS]
+                        merged = pd.concat([keep_old, add], ignore_index=True)
                         merged = merged.sort_values("date").drop_duplicates("date", keep="last")
                         merged.to_csv(p, index=False)
+                    else:
+                        add = df_new[df_new["date"] > old_max][CSV_COLS]
+                        if not add.empty:
+                            merged = pd.concat([old[CSV_COLS], add], ignore_index=True)
+                            merged = merged.sort_values("date").drop_duplicates("date", keep="last")
+                            merged.to_csv(p, index=False)
                 else:
                     df_new.to_csv(p, index=False)
                 eod_src_cnt[src] = eod_src_cnt.get(src, 0) + 1
             if idx % 16 == 0 or idx == len(codes):
-                print(f"  [{idx:2d}/{len(codes)}] refreshed (last={src})", flush=True)
+                print(f"  [{idx:2d}/{len(codes)}] refreshed (last={last_src})", flush=True)
             time.sleep(0.08)
 
     # Load all cached CSVs up to signal_date (intraday strictly < signal_date)
@@ -400,6 +421,28 @@ def ensure_and_load_cache(
         df = df.sort_values("date").drop_duplicates("date", keep="last").reset_index(drop=True)
         if not df.empty:
             raw_frames[c] = df[CSV_COLS]
+
+    # Intraday auto-catchup up to prev_td IN MEMORY ONLY (never mutates EOD CSVs!)
+    catchup_cnt = 0
+    if mode == "intraday" and not skip_fetch and prev_td:
+        lagging = [c for c in codes if (c not in raw_frames) or (str(raw_frames[c]["date"].max()) < prev_td)]
+        if lagging:
+            print(f"[Intraday] Catching up {len(lagging)} lagging ETFs in memory through {prev_td}...", flush=True)
+            for c in lagging:
+                df_new, src = _fetch_one_sina_full(c, prev_td)
+                if df_new is not None and not df_new.empty:
+                    df_sub = df_new[df_new["date"] <= prev_td][CSV_COLS]
+                    if c in raw_frames and not raw_frames[c].empty:
+                        old_max = str(raw_frames[c]["date"].max())
+                        add = df_sub[df_sub["date"] > old_max]
+                        if not add.empty:
+                            merged = pd.concat([raw_frames[c], add], ignore_index=True)
+                            raw_frames[c] = merged.sort_values("date").drop_duplicates("date", keep="last").reset_index(drop=True)
+                            catchup_cnt += 1
+                    elif not df_sub.empty:
+                        raw_frames[c] = df_sub.sort_values("date").drop_duplicates("date", keep="last").reset_index(drop=True)
+                        catchup_cnt += 1
+                time.sleep(0.08)
 
     # Intraday live snapshot appended IN MEMORY ONLY (never mutates EOD CSVs!)
     rt_source = "eod_cache"
@@ -598,7 +641,7 @@ def replay_state_until(
 
 def has_action(payload: Dict[str, Any]) -> bool:
     reg = payload.get("regime") or {}
-    if reg.get("rebalance_due") or reg.get("cash_switch") or reg.get("cash_recover"):
+    if reg.get("cash_switch") or reg.get("cash_recover"):
         return True
     if payload.get("stop_exits"):
         return True
@@ -749,6 +792,7 @@ def main() -> None:
     ap.add_argument("--init-state-from-replay", action="store_true")
     ap.add_argument("--skip-fetch", action="store_true")
     ap.add_argument("--force", action="store_true", help="Run even if --date is not a trading day")
+    ap.add_argument("--force-refresh-eod", action="store_true", help="Re-fetch EOD bar from Sina even if CSV already reaches --date")
     ap.add_argument("--commit-state", action="store_true", help="Allow intraday mode to persist state")
     ap.add_argument("--notify", action="store_true")
     ap.add_argument("--notify-always", action="store_true")
@@ -770,9 +814,14 @@ def main() -> None:
         return
 
     next_td, repo_int_days = repo_settlement_info(signal_date, calendar)
+    cal_k = calendar.index(signal_date) if signal_date in calendar else int(np.searchsorted(calendar, signal_date, side="left")) - 1
+    prev_td = calendar[cal_k - 1] if 0 < cal_k < len(calendar) else None
 
     # Sequential data fetch & forward adjustment
-    prices, dq = ensure_and_load_cache(codes, Path(args.cache_dir), snap_p, args.mode, signal_date, args.skip_fetch)
+    prices, dq = ensure_and_load_cache(
+        codes, Path(args.cache_dir), snap_p, args.mode, signal_date, args.skip_fetch,
+        prev_td=prev_td, force_refresh_eod=args.force_refresh_eod,
+    )
     dq["calendar_source"] = cal_src
     all_dates = sorted({d.strftime("%Y-%m-%d") for f in prices.values() for d in f.index})
     if signal_date not in all_dates:
@@ -799,8 +848,9 @@ def main() -> None:
     chan = comp["chan"]
     ci = {c: j for j, c in enumerate(world["codes"])}
 
-    # Load or replay previous state (strictly < signal_date)
+    # Load or replay previous state (strictly < signal_date), self-healing if last_eod_date mismatches
     state_p = Path(args.state_file)
+    expected_prev_d = all_dates[i_sig - 1] if i_sig > 0 else ""
     if args.init_state_from_replay or not state_p.exists():
         print(f"[State] Initializing state via exact replay strictly before {signal_date}...", flush=True)
         st_obj = replay_state_until(world, cs, chan, c2_cfg, i_sig, calendar=calendar)
@@ -808,6 +858,18 @@ def main() -> None:
         st_obj["last_eod_notify_hash"] = ""
     else:
         st_obj = json.loads(state_p.read_text(encoding="utf-8"))
+        saved_last_d = str(st_obj.get("last_eod_date") or "")
+        if saved_last_d != expected_prev_d:
+            print(
+                f"[State] Self-healing state (saved last_eod_date={saved_last_d!r} != expected {expected_prev_d!r}) "
+                f"via exact replay before {signal_date}...",
+                flush=True,
+            )
+            old_intra_h = str(st_obj.get("last_intraday_notify_hash") or "")
+            old_eod_h = str(st_obj.get("last_eod_notify_hash") or "")
+            st_obj = replay_state_until(world, cs, chan, c2_cfg, i_sig, calendar=calendar)
+            st_obj["last_intraday_notify_hash"] = old_intra_h
+            st_obj["last_eod_notify_hash"] = old_eod_h
 
     prev_w: Dict[str, float] = {str(k): float(v) for k, v in (st_obj.get("prev_weights") or {}).items()}
     peaks: Dict[str, float] = {str(k): float(v) for k, v in (st_obj.get("peaks") or {}).items()}

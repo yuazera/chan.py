@@ -1,74 +1,56 @@
-# Rename / copy this file to `.cnb.yml` in your cnb.cool repository root.
-# Schedules are in UTC (Asia/Shanghai = UTC+8):
-#   - 53 6 * * 1-5  ->  14:53 CST  (intraday snapshot + actionable WeChat push)
-#   - 15 7 * * 1-5  ->  15:15 CST  (EOD finalized Sina bars + state/archive commit)
+# CNB.cool production config for C2 + M3(0.06) V3_Clean + Reverse Repo live engine.
+# IMPORTANT: CNB `crontab:` runs in Asia/Shanghai (Beijing Time), NOT UTC!
+#   - 53 14 * * 1-5  ->  14:53 CST Mon-Fri (intraday snapshot + actionable WeChat push)
+#   - 15 15 * * 1-5  ->  15:15 CST Mon-Fri (EOD Sina bars + commit state/calendar/results/CSVs)
 
-.base_env: &base_env
+.live_env: &live_env
   docker:
-    image: python:3.12-slim
+    build: deploy/Dockerfile.cnb
   env:
     TZ: Asia/Shanghai
     OPENBLAS_NUM_THREADS: "1"
     OMP_NUM_THREADS: "1"
-  stages:
-    - name: install-deps
-      script: |
-        pip install --no-cache-dir -q akshare numpy pandas pywavelets requests
+  # 接入微信推送时，只需在 CNB 密钥仓库创建 etf_notify.yml 并取消下面两行注释：
+  # imports:
+  #   - https://cnb.cool/<your-org>/<your-secret-repo>/-/blob/main/etf_notify.yml
 
 main:
-  # 1) 14:53 CST: Late-session signal & actionable-only WeChat push (does NOT overwrite EOD cache/state)
-  "crontab: 53 6 * * 1-5":
-    - <<: *base_env
-      imports:
-        # Store secrets in your cnb.cool secret repo/env file (never commit plaintext tokens!)
-        - https://cnb.cool/<your-org>/<your-secret-repo>/-/blob/main/etf_notify.yml
+  # 1) 14:53 CST: Late-session signal & actionable-only WeChat push (NEVER overwrites EOD CSVs/state)
+  "crontab: 53 14 * * 1-5":
+    - <<: *live_env
       stages:
-        - name: install-deps
-          script: |
-            pip install --no-cache-dir -q akshare numpy pandas pywavelets requests
         - name: intraday-signal-and-push
-          script: |
-            chmod +x scripts/cnb_live_run.sh
-            ./scripts/cnb_live_run.sh intraday
+          script: bash scripts/cnb_live_run.sh intraday
         - name: archive-intraday-json
-          script: |
-            if [ -d results/c2m3_live ] || [ -f state/c2m3_live_state.json ]; then
-              git config user.name "cnb-etf-bot"
-              git config user.email "bot@cnb.cool"
-              git add -f state/c2m3_live_state.json results/c2m3_live/ 2>/dev/null || true
-              git diff --cached --quiet || (git commit -m "chore(live): intraday signal $(date +%Y-%m-%d) [skip ci]" && git push)
-            fi
+          script: bash scripts/cnb_commit_state.sh intraday
 
-  # 2) 15:15 CST: Finalized EOD refresh (Sina qfq-mult sequential) + state advance & commit
-  "crontab: 15 7 * * 1-5":
-    - <<: *base_env
-      imports:
-        - https://cnb.cool/<your-org>/<your-secret-repo>/-/blob/main/etf_notify.yml
+  # 2) 15:15 CST: Finalized EOD refresh (Sina qfq-mult sequential) + commit state & 64-ETF CSVs
+  "crontab: 15 15 * * 1-5":
+    - <<: *live_env
       stages:
-        - name: install-deps
-          script: |
-            pip install --no-cache-dir -q akshare numpy pandas pywavelets requests
         - name: eod-refresh-and-state-commit
-          script: |
-            chmod +x scripts/cnb_live_run.sh
-            ./scripts/cnb_live_run.sh eod
+          script: bash scripts/cnb_live_run.sh eod
         - name: commit-eod-state-and-cache
-          script: |
-            git config user.name "cnb-etf-bot"
-            git config user.email "bot@cnb.cool"
-            git add -f state/c2m3_live_state.json state/trade_calendar.json results/c2m3_live/ 2>/dev/null || true
-            # Optional: if you prefer committing the 64 small CSVs (~3MB) to avoid re-fetching:
-            # git add -f data/live_c2m3_ohlcva/ 2>/dev/null || true
-            git diff --cached --quiet || (git commit -m "chore(live): eod state $(date +%Y-%m-%d) [skip ci]" && git push)
+          script: bash scripts/cnb_commit_state.sh eod
 
-  # Optional manual trigger for first-time state bootstrap or dry-run verification
-  web_trigger_dry_run:
-    - <<: *base_env
+# One-click manual triggers on CNB branch UI (configured in .cnb/web_trigger.yml)
+"**":
+  web_trigger_intraday_preview:
+    - <<: *live_env
       stages:
-        - name: install-deps
-          script: |
-            pip install --no-cache-dir -q akshare numpy pandas pywavelets requests
-        - name: dry-run-preview
-          script: |
-            chmod +x scripts/cnb_live_run.sh
-            ./scripts/cnb_live_run.sh intraday --dry-run-notify
+        - name: intraday-dry-run-preview
+          script: DRY_RUN=true FORCE_RUN=true bash scripts/cnb_live_run.sh intraday
+
+  web_trigger_intraday_notify:
+    - <<: *live_env
+      stages:
+        - name: intraday-test-push
+          script: NOTIFY_ALWAYS=true FORCE_RUN=true bash scripts/cnb_live_run.sh intraday
+
+  web_trigger_eod_update:
+    - <<: *live_env
+      stages:
+        - name: eod-manual-refresh
+          script: bash scripts/cnb_live_run.sh eod
+        - name: commit-eod-state-and-cache
+          script: bash scripts/cnb_commit_state.sh eod

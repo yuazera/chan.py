@@ -7,9 +7,17 @@ on:
     paths:
       - "scripts/live_c2m3_signal.py"
       - "scripts/etf_since_july_trade_audit.py"
+      - "scripts/cnb_live_run.sh"
+      - "scripts/cnb_commit_state.sh"
       - "config/c2m3_v3_clean_production.json"
+      - ".cnb.yml"
+      - "deploy/Dockerfile.cnb"
       - ".github/workflows/etf-july-audit-and-live-test.yml"
   workflow_dispatch:
+
+concurrency:
+  group: etf-july-audit-live-bootstrap
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -40,12 +48,104 @@ jobs:
             --config config/c2m3_v3_clean_production.json \
             --out reports/etf_chan_fusion
 
-      - name: Commit & push audit outputs
+      - name: Bootstrap production state, calendar & 64-ETF cache + verify idempotent & active-day runs
+        run: |
+          # 1) Production bootstrap through 2026-12-31
+          python3 scripts/live_c2m3_signal.py \
+            --config config/c2m3_v3_clean_production.json \
+            --mode eod \
+            --date 2026-12-31 \
+            --cache-dir data/live_c2m3_ohlcva \
+            --bootstrap-snapshot data/etf_main_snapshot.tar.gz \
+            --state-file state/c2m3_live_state.json \
+            --out-dir results/c2m3_live \
+            --cal-cache state/trade_calendar.json \
+            --init-state-from-replay \
+            --dry-run-notify
+
+          # 2) Idempotent re-run on 2026-12-31 WITHOUT --init-state-from-replay (tests self-healing too!)
+          TMPDIR="$(mktemp -d)"
+          cp state/c2m3_live_state.json "$TMPDIR/state_rerun.json"
+          python3 scripts/live_c2m3_signal.py \
+            --config config/c2m3_v3_clean_production.json \
+            --mode eod \
+            --date 2026-12-31 \
+            --cache-dir data/live_c2m3_ohlcva \
+            --bootstrap-snapshot "" \
+            --state-file "$TMPDIR/state_rerun.json" \
+            --out-dir "$TMPDIR/out_rerun" \
+            --cal-cache state/trade_calendar.json \
+            --skip-fetch \
+            --dry-run-notify
+
+          # 3) Active-trade-day verification on 2026-12-18 (with ¥200,000 sizing & WeChat preview)
+          python3 scripts/live_c2m3_signal.py \
+            --config config/c2m3_v3_clean_production.json \
+            --mode eod \
+            --date 2026-12-18 \
+            --cache-dir data/live_c2m3_ohlcva \
+            --bootstrap-snapshot "" \
+            --state-file "$TMPDIR/state_1218.json" \
+            --out-dir "$TMPDIR/out_1218" \
+            --cal-cache state/trade_calendar.json \
+            --capital 200000 \
+            --init-state-from-replay \
+            --skip-fetch \
+            --dry-run-notify
+          cp "$TMPDIR/out_1218/portfolio_c2m3_2026-12-18.json" reports/etf_chan_fusion/sample_live_signal_2026-12-18.json
+
+          # 4) Strict verification assertions
+          python3 - "$TMPDIR" <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0, "scripts")
+          from live_c2m3_signal import has_action
+
+          tmp = pathlib.Path(sys.argv[1])
+          csvs = sorted(pathlib.Path("data/live_c2m3_ohlcva").glob("*.csv"))
+          assert len(csvs) == 64, f"Expected 64 CSVs, got {len(csvs)}"
+          sz_mb = sum(p.stat().st_size for p in csvs) / (1024 * 1024)
+          print(f"OK  Cache: {len(csvs)} CSVs, total {sz_mb:.2f} MB")
+
+          st = json.loads(pathlib.Path("state/c2m3_live_state.json").read_text(encoding="utf-8"))
+          assert st["last_eod_date"] == "2026-12-31", f"Bad last_eod_date: {st['last_eod_date']}"
+
+          cal = json.loads(pathlib.Path("state/trade_calendar.json").read_text(encoding="utf-8"))
+          assert cal["dates"][-1] >= "2027-01-10", f"Calendar ends too early: {cal['dates'][-1]}"
+          print(f"OK  Calendar: {cal['source']} ends {cal['dates'][-1]}")
+
+          p1 = json.loads(pathlib.Path("results/c2m3_live/portfolio_c2m3_2026-12-31.json").read_text(encoding="utf-8"))
+          p2 = json.loads((tmp / "out_rerun/portfolio_c2m3_2026-12-31.json").read_text(encoding="utf-8"))
+          assert p1["target_weights"] == p2["target_weights"], "target_weights mismatch on re-run"
+          assert p1["previous_weights"] == p2["previous_weights"], "previous_weights mismatch on re-run"
+          assert p1["regime"] == p2["regime"], "regime mismatch on re-run"
+          assert not has_action(p1), "2026-12-31 should be silent (no trades)"
+          assert not has_action(p2), "2026-12-31 re-run should be silent"
+          assert "无交易变动" in p1["wechat_markdown"], "2026-12-31 badge should say 无交易变动"
+          print("OK  2026-12-31 bootstrap & idempotent re-run silent + exact match")
+
+          pa = json.loads(pathlib.Path("reports/etf_chan_fusion/sample_live_signal_2026-12-18.json").read_text(encoding="utf-8"))
+          assert has_action(pa), "2026-12-18 must be actionable"
+          assert pa["trades"]["sell"], "2026-12-18 sells must be non-empty"
+          assert pa["trades"]["buy"], "2026-12-18 buys must be non-empty"
+          assert pa["exit_levels"], "2026-12-18 exit_levels must be non-empty"
+          assert pa["chan_details"], "2026-12-18 chan_details must be non-empty"
+          assert pa["reverse_repo_plan"]["enabled"] is True, "2026-12-18 reverse_repo must be enabled"
+          iw = pa["reverse_repo_plan"]["idle_weight"]
+          assert 0.55 <= iw <= 0.67, f"Unexpected idle_weight on 2026-12-18: {iw}"
+          print(f"OK  2026-12-18 active trade verified: sells={len(pa['trades']['sell'])}, buys={len(pa['trades']['buy'])}, idle_w={iw}")
+          PY
+
+      - name: Commit & push audit outputs & bootstrapped live state
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \
+          git add -f \
             reports/etf_chan_fusion/etf_since_july_trade_report.md \
             reports/etf_chan_fusion/etf_since_july_trade_data.json \
-            reports/etf_chan_fusion/sample_live_signal_2026-12-31.json
-          git diff --cached --quiet || (git commit -m "chore(audit): since-July trade audit & live parity test [skip ci]" && git push)
+            reports/etf_chan_fusion/sample_live_signal_2026-12-31.json \
+            reports/etf_chan_fusion/sample_live_signal_2026-12-18.json \
+            state/c2m3_live_state.json \
+            state/trade_calendar.json \
+            results/c2m3_live/portfolio_c2m3_2026-12-31.json \
+            data/live_c2m3_ohlcva/*.csv
+          git diff --cached --quiet || (git commit -m "chore(live): bootstrap C2+M3 V3_Clean state, 64-ETF cache & verify [skip ci]" && git push)

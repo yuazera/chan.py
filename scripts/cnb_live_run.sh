@@ -3,13 +3,17 @@ set -euo pipefail
 
 # CNB.cool / cron wrapper for live C2+M3(0.06) V3_Clean + Reverse Repo signal engine.
 # Usage:
-#   ./scripts/cnb_live_run.sh intraday [extra args...]
-#   ./scripts/cnb_live_run.sh eod      [extra args...]
+#   bash scripts/cnb_live_run.sh intraday [extra args...]
+#   bash scripts/cnb_live_run.sh eod      [extra args...]
 #
-# Environment variables (set via CNB secrets / env, NEVER hardcode):
+# Environment variables (set via CNB secret repo / env, NEVER hardcode):
 #   SERVERCHAN_SENDKEY / PUSHPLUS_TOKEN / WECOM_WEBHOOK / FEISHU_WEBHOOK (+ FEISHU_SECRET)
 #   ETF_CAPITAL         (optional, e.g. 200000)
 #   SIGNAL_DATE         (optional YYYY-MM-DD, defaults to today in Asia/Shanghai)
+#   DRY_RUN             (optional true/false)
+#   NOTIFY_ALWAYS       (optional true/false)
+#   INIT_REPLAY         (optional true/false)
+#   FORCE_RUN           (optional true/false)
 
 MODE="${1:-intraday}"
 shift || true
@@ -50,12 +54,23 @@ if [[ -n "${ETF_CAPITAL:-}" ]]; then
   ARGS+=(--capital "$ETF_CAPITAL")
 fi
 
-# Auto-enable actionable-only WeChat/IM push if any channel credential is configured
-if [[ -n "${SERVERCHAN_SENDKEY:-}" || -n "${PUSHPLUS_TOKEN:-}" || -n "${WECOM_WEBHOOK:-}" || -n "${FEISHU_WEBHOOK:-}" ]]; then
+if [[ "${INIT_REPLAY:-false}" == "true" ]]; then
+  ARGS+=(--init-state-from-replay)
+fi
+
+if [[ "${FORCE_RUN:-false}" == "true" ]]; then
+  ARGS+=(--force)
+fi
+
+if [[ "${DRY_RUN:-false}" == "true" ]]; then
+  ARGS+=(--dry-run-notify)
+elif [[ "${NOTIFY_ALWAYS:-false}" == "true" ]]; then
+  ARGS+=(--notify --notify-always)
+elif [[ -n "${SERVERCHAN_SENDKEY:-}" || -n "${PUSHPLUS_TOKEN:-}" || -n "${WECOM_WEBHOOK:-}" || -n "${FEISHU_WEBHOOK:-}" ]]; then
   if [[ "$MODE" == "intraday" ]]; then
     ARGS+=(--notify)
   fi
 fi
 
-echo "[cnb_live_run] mode=$MODE date=$SIGNAL_DATE tz=$TZ"
+echo "[cnb_live_run] mode=$MODE date=$SIGNAL_DATE tz=$TZ dry_run=${DRY_RUN:-false} notify_always=${NOTIFY_ALWAYS:-false} init_replay=${INIT_REPLAY:-false} force=${FORCE_RUN:-false}"
 exec python3 "$REPO_ROOT/scripts/live_c2m3_signal.py" "${ARGS[@]}" "$@"
