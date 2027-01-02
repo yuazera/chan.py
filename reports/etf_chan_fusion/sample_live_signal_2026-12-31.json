@@ -1,0 +1,50 @@
+{
+  "strategy": "c2_m3_v3_clean",
+  "version": "2027-01-C2M3-V3Clean-ReverseRepo-v1",
+  "generated_at_cst": "2027-01-02 16:02:15",
+  "signal_date": "2026-12-31",
+  "effective_date": "2026-12-31",
+  "mode": "eod",
+  "capital_cny": 200000.0,
+  "regime": {
+    "state": "bull",
+    "dual_mode": "cash",
+    "prod_latch": true,
+    "score_pct": 0.7976,
+    "breadth_hist_rank": 0.871,
+    "exp_c": 1.0,
+    "heat_scale": 0.5138,
+    "rebalance_due": true,
+    "cash_switch": false,
+    "cash_recover": false
+  },
+  "previous_weights": {},
+  "target_weights": {},
+  "trades": {
+    "sell": [],
+    "buy": [],
+    "adjust": []
+  },
+  "stop_exits": [],
+  "exit_levels": {},
+  "chan_details": {},
+  "reverse_repo_plan": {
+    "enabled": true,
+    "idle_weight": 1.0,
+    "sh_code": "204001",
+    "sz_code": "131810",
+    "window_cst": "14:57-15:25",
+    "next_trading_day": "2027-01-04",
+    "interest_days": 1,
+    "amount_cny": 200000.0
+  },
+  "data_quality": {
+    "source": "eod_cache",
+    "total": 64,
+    "fresh_count": 64,
+    "stale_count": 0,
+    "missing_count": 0,
+    "calendar_source": "sina_calendar"
+  },
+  "wechat_markdown": "**C2+M3(V3_Clean) · 2026-12-31（15:15 收盘定稿）**  🔔 **今日需操作**\n\n**模式**：M9a2空仓 | **进攻权重 `exp_c`**：`100.0%` | **热度仓位 `heat_scale`**：`51.4%` | **环境分位**：`79.8%`\n**目标权益总仓位**：**`0.0%`**（约 ¥0） | **闲置逆回购**：**`100.0%`**\n\n**💰 逆回购停泊计划（`14:57-15:25`）**：`100.0%`（约 **¥200,000**） → 沪市 **`204001`**（GC001）/ 深市 **`131810`**（R-001）（计息 1 天）\n\n**数据**：源 `eod_cache` · 最新 `64` / 滞后 `0` / 缺失 `0`\n> 执行顺序：14:55 先卖 → 14:56 再买 → 14:57–15:25 闲置现金做 1 天期国债逆回购。仅供参考，不构成投资建议。"
+}
