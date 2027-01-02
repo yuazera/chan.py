@@ -426,7 +426,8 @@ def _score_events_and_build_matrix(
     # Holiday / No-night-session risk regime applies to ALL symbols
     if flags["holiday_today"] or flags["holiday_upcoming"]:
         is_today = flags["holiday_today"]
-        lbl = "今日元旦前夜 · 今晚无夜盘且节后休市" if is_today else "临近元旦休市/无夜盘窗口"
+        first_hl = flags["holiday_labels"][0].split("(")[0].strip() if flags.get("holiday_labels") else "节假日"
+        lbl = f"今日{first_hl} · 今晚无夜盘且节后休市" if is_today else f"临近{first_hl}/无夜盘窗口"
         matrix.append(
             {
                 "event": lbl,
@@ -659,7 +660,7 @@ def evaluate_event_driven_plan(
                     else "依托结构支撑与5m区间套承接，观察外盘企稳后的修复动能"
                 ),
                 "event_adjustment_cn": (
-                    f"事件修正：目标收窄优先在第一目标 {a_t1} 分批兑现、不恋战 {a_t2}；{'元旦无夜盘14:30前了结T仓；' if is_holiday else ''}跌破 {a_inv} 立即止损。"
+                    f"事件修正：目标收窄优先在第一目标 {a_t1} 分批兑现、不恋战 {a_t2}；{'节前无夜盘14:30前了结T仓；' if is_holiday else ''}跌破 {a_inv} 立即止损。"
                 ),
                 "conditional_shift_cn": (
                     "若亚欧盘美元回落至106.5下方且现货金重返$3,550 → 场景A概率上调+10%；若09:30中国PMI强推人民币大升 → 压制内盘反弹幅度。"

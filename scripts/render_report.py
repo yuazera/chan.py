@@ -1278,7 +1278,7 @@ def render_markdown_brief(report: Dict[str, Any]) -> str:
 
 
 def render_summary_markdown(reports: List[Dict[str, Any]], mode: str, generated_at_cst: str) -> str:
-    mode_cn = "当日 15m 走势预测（周二–周日 08:00）" if mode == "daily_15m" else "周度完整多级别分析（周一 08:00）"
+    mode_cn = "当日 15m 走势预测（交易日 08:00）" if mode == "daily_15m" else "周度完整多级别分析（每周首交易日 08:00）"
     lines = [
         f"# 缠论定时分析总览 · {mode_cn}",
         "",

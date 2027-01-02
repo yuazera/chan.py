@@ -3,10 +3,11 @@ name: Chan Trade Plan Schedule
 on:
   schedule:
     # GitHub Actions uses UTC. Beijing Time (UTC+8) 08:00 = UTC 00:00.
-    # 周一早 08:00 (UTC+8)：完整多级别分析（1d + 60m + 15m + 5m + 未来5日高影响事件）
-    - cron: '0 0 * * 1'
-    # 周二至周日早 08:00 (UTC+8)：15分钟级别当日走势预测更新
-    - cron: '0 0 * * 2,3,4,5,6,0'
+    # 仅周一至周五 08:00 (UTC+8) 触发，并结合 scripts/trading_calendar.py 过滤中国法定节假日：
+    # - 非交易日（周末/法定节假日）自动跳过；
+    # - 每周首个交易日（通常周一，若周一休市则为节后首交易日）：weekly_full；
+    # - 其余交易日：daily_15m。
+    - cron: '0 0 * * 1-5'
   workflow_dispatch:
     inputs:
       mode:
@@ -39,42 +40,64 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Determine trading day, mode and symbols
+        id: cfg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+            echo "symbols=${{ inputs.symbols }}" >> "$GITHUB_OUTPUT"
+            echo "enforce_trading_day=false" >> "$GITHUB_OUTPUT"
+            echo "Manual dispatch: mode=${{ inputs.mode }} symbols=${{ inputs.symbols }}"
+          else
+            CAL_JSON=$(python3 scripts/trading_calendar.py --json)
+            echo "Trading calendar check: $CAL_JSON"
+            SHOULD_RUN=$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print("true" if d["is_trading_day"] else "false")' "$CAL_JSON")
+            MODE=$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print(d["suggested_mode"] or "skip")' "$CAL_JSON")
+            echo "should_run=$SHOULD_RUN" >> "$GITHUB_OUTPUT"
+            echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+            echo "symbols=AU0,518880,159516" >> "$GITHUB_OUTPUT"
+            echo "enforce_trading_day=true" >> "$GITHUB_OUTPUT"
+            echo "Scheduled check: should_run=$SHOULD_RUN mode=$MODE symbols=AU0,518880,159516"
+          fi
+
       - name: Set up Python 3.12
+        if: steps.cfg.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: 'pip'
 
       - name: Install dependencies
+        if: steps.cfg.outputs.should_run == 'true'
         run: |
           python3 -m pip install --upgrade pip
           python3 -m pip install --no-input akshare yfinance pandas numpy matplotlib requests
 
-      - name: Determine mode and symbols
-        id: cfg
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            MODE="${{ inputs.mode }}"
-            SYMBOLS="${{ inputs.symbols }}"
-          elif [ "${{ github.event.schedule }}" = "0 0 * * 1" ]; then
-            MODE="weekly_full"
-            SYMBOLS="AU0,518880,159516"
-          else
-            MODE="daily_15m"
-            SYMBOLS="AU0,518880,159516"
-          fi
-          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
-          echo "symbols=$SYMBOLS" >> "$GITHUB_OUTPUT"
-          echo "Selected mode=$MODE symbols=$SYMBOLS"
-
       - name: Run scheduled chan analysis
+        id: analyze
+        if: steps.cfg.outputs.should_run == 'true'
         run: |
+          EXTRA_ARGS=""
+          if [ "${{ steps.cfg.outputs.enforce_trading_day }}" = "true" ]; then
+            EXTRA_ARGS="--trading-day-only"
+          fi
+          DATE_TAG=$(TZ=Asia/Shanghai date +%Y-%m-%d)
+          MODE="${{ steps.cfg.outputs.mode }}"
           python3 scripts/scheduled_report.py \
-            --mode "${{ steps.cfg.outputs.mode }}" \
+            --mode "$MODE" \
             --symbols "${{ steps.cfg.outputs.symbols }}" \
-            --out reports
+            --out reports \
+            $EXTRA_ARGS
+          if [ -f "reports/archive/${DATE_TAG}_${MODE}/manifest.json" ]; then
+            echo "ran=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ran=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped: non-trading day detected by scheduled_report.py"
+          fi
 
       - name: Sync reports to Google Drive
+        if: steps.cfg.outputs.should_run == 'true' && steps.analyze.outputs.ran == 'true'
         env:
           GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
           GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
@@ -84,6 +107,7 @@ jobs:
           python3 scripts/gdrive_sync.py --reports-dir reports --mode "${{ steps.cfg.outputs.mode }}"
 
       - name: Commit latest reports back to repository
+        if: steps.cfg.outputs.should_run == 'true' && steps.analyze.outputs.ran == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -96,6 +120,7 @@ jobs:
           fi
 
       - name: Upload reports artifact
+        if: steps.cfg.outputs.should_run == 'true' && steps.analyze.outputs.ran == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: chan-reports-${{ steps.cfg.outputs.mode }}

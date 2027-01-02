@@ -20,13 +20,23 @@ FF_FEEDS = [
     "https://nfs.faireconomy.media/ff_calendar_nextweek.json",
 ]
 
+try:
+    from trading_calendar import CN_MARKET_HOLIDAYS, SHFE_NO_NIGHT_EVES
+except ImportError:
+    from scripts.trading_calendar import CN_MARKET_HOLIDAYS, SHFE_NO_NIGHT_EVES
+
 # Known China / SHFE holiday & no-night-session reminders (MM-DD or YYYY-MM-DD)
-KNOWN_HOLIDAYS = [
-    ("2026-12-31", "元旦前夜 · 上期所无夜盘提醒", "流动性下降/防跳空", "轻仓过节，避免隔夜高杠杆"),
-    ("2027-01-01", "元旦休市 · 国内期货与A股休市", "休市窗口", "关注国际金(GC=F)与海外科技股波动对节后开盘的跳空影响"),
-    ("2027-01-02", "元旦假期休市", "休市窗口", "节后首日关注开盘缺口与点差收敛"),
-    ("2027-01-03", "元旦假期休市", "休市窗口", "节后首日关注开盘缺口与点差收敛"),
-]
+KNOWN_HOLIDAYS = sorted(
+    [
+        (d, lbl, "流动性下降/防跳空", "轻仓过节，避免隔夜高杠杆")
+        for d, lbl in SHFE_NO_NIGHT_EVES.items()
+    ]
+    + [
+        (d, f"{lbl} · 国内期货与A股休市", "休市窗口", "关注国际金(GC=F)与海外科技股波动对节后开盘的跳空影响")
+        for d, lbl in CN_MARKET_HOLIDAYS.items()
+    ],
+    key=lambda x: x[0],
+)
 
 # Known official China macro releases (NBS / PBOC) not always present on ForexFactory
 KNOWN_CN_RELEASES = [

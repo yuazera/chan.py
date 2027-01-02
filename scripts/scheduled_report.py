@@ -27,6 +27,7 @@ from chan_tool import analyze_symbol  # noqa: E402
 from event_scenario_engine import evaluate_event_driven_plan  # noqa: E402
 from macro_calendar import fetch_high_impact_events  # noqa: E402
 from render_report import render_html, render_markdown_brief, render_summary_markdown  # noqa: E402
+from trading_calendar import check_cn_trading_day  # noqa: E402
 from us_market_watch import (  # noqa: E402
     compute_gc_window_drifts,
     fetch_us_market_watch,
@@ -543,7 +544,7 @@ def render_enhanced_summary(
     ref_sym: str = "AU0",
     us_watch: Optional[Dict[str, Any]] = None,
 ) -> str:
-    mode_cn = "当日 15m 走势预测（周二–周日 08:00）" if mode == "daily_15m" else "周度完整多级别分析（周一 08:00）"
+    mode_cn = "当日 15m 走势预测（交易日 08:00）" if mode == "daily_15m" else "周度完整多级别分析（每周首交易日 08:00）"
     rep_map = {r["symbol"]: r for r in reports}
     if primary_sym not in rep_map or ref_sym not in rep_map:
         return render_summary_markdown(reports, mode, generated_at_cst)
@@ -717,11 +718,22 @@ def main() -> int:
         action="store_true",
         help="Preserve other *_latest.json reports already in reports/latest when rebuilding SUMMARY_latest.md and manifest.json",
     )
+    parser.add_argument(
+        "--trading-day-only",
+        action="store_true",
+        help="Skip execution and exit 0 if today (Asia/Shanghai) is not a China A-share/SHFE trading day",
+    )
     args = parser.parse_args()
 
     now_cst = datetime.now(CST)
     generated_at_cst = now_cst.strftime("%Y-%m-%d %H:%M:%S")
     date_tag = now_cst.strftime("%Y-%m-%d")
+
+    if args.trading_day_only:
+        is_td, reason = check_cn_trading_day(now_cst.date())
+        if not is_td:
+            print(f"[scheduled_report] Skip: {date_tag} 非中国交易日（{reason}），跳过分析与输出。")
+            return 0
 
     symbols = [s.strip() for s in args.symbols.split(",") if s.strip()]
     if not symbols:
