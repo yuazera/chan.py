@@ -52,6 +52,11 @@ if str(REPO_ROOT) not in sys.path:
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+from Chan import CChan  # noqa: E402
+from ChanConfig import CChanConfig  # noqa: E402
+from Common.CEnum import DATA_FIELD, DATA_SRC, KL_TYPE  # noqa: E402
+from Common.CTime import CTime  # noqa: E402
+from KLine.KLine_Unit import CKLine_Unit  # noqa: E402
 from etf_c1c2_acceptance_and_v3_pool import compute_cont_sig_p  # noqa: E402
 from etf_chan_fusion_backtest import START_DATE, _backward_adjust  # noqa: E402
 from etf_continuous_env_study import build_comp_with_latch_mats  # noqa: E402
@@ -649,71 +654,176 @@ def has_action(payload: Dict[str, Any]) -> bool:
     return any(trades.get(k) for k in ("sell", "buy", "adjust"))
 
 
-def build_wechat_markdown(payload: Dict[str, Any]) -> str:
-    sig_d = payload["signal_date"]
-    mode_tag = "14:55 盘中预演" if payload["mode"] == "intraday" else "15:15 收盘定稿"
-    reg = payload["regime"]
-    dm = reg["dual_mode"]
-    action = has_action(payload)
-    badge = "🔔 **今日需操作**" if action else "（无交易变动）"
-    lines = [
-        f"**C2+M3(V3_Clean) · {sig_d}（{mode_tag}）**  {badge}",
-        "",
-        f"**模式**：{MODE_CN.get(dm, dm)} | **进攻权重 `exp_c`**：`{reg['exp_c']:.1%}` | **热度仓位 `heat_scale`**：`{reg['heat_scale']:.1%}` | **环境分位**：`{reg['score_pct']:.1%}`",
-    ]
-    inv = sum(payload["target_weights"].values())
-    repo = payload["reverse_repo_plan"]
-    cap = float(payload.get("capital_cny") or 0.0)
-    cap_txt = f"（约 ¥{inv * cap:,.0f}）" if cap > 0 else ""
-    lines.append(f"**目标权益总仓位**：**`{inv:.1%}`**{cap_txt} | **闲置逆回购**：**`{repo['idle_weight']:.1%}`**")
+def compute_structural_levels(
+    code: str,
+    df_price: pd.DataFrame,
+    signal_date: str,
+    px: float,
+    atr14_pct: float,
+) -> Dict[str, Any]:
+    """Compute causal Chan structural overhead resistance (ZD/ZG/GG/bi high) for one held ETF."""
+    if df_price is None or df_price.empty or not (np.isfinite(px) and px > 0.0):
+        fallback = round(px * 1.04, 4) if (np.isfinite(px) and px > 0.0) else None
+        return {"resistance_price": fallback, "resistance_label": "新高参考", "zs_low": None, "zs_high": None}
 
-    trades = payload["trades"]
-    for key, lbl in (("sell", "1️⃣ 先卖出（释放资金）"), ("buy", "2️⃣ 再买入"), ("adjust", "3️⃣ 仓位调整")):
-        items = trades.get(key) or []
-        if not items:
+    df_sub = df_price[(df_price.index >= pd.Timestamp("2020-01-01")) & (df_price.index <= pd.Timestamp(signal_date))]
+    if df_sub.empty:
+        return {"resistance_price": round(px * 1.04, 4), "resistance_label": "新高参考", "zs_low": None, "zs_high": None}
+
+    conf = CChanConfig({
+        "trigger_step": True,
+        "bi_strict": True,
+        "print_warning": False,
+        "zs_combine": True,
+    })
+    chan = CChan(code=code, data_src=DATA_SRC.CSV, lv_list=[KL_TYPE.K_DAY], config=conf)
+    for idx, (dt, row) in enumerate(df_sub.iterrows()):
+        o = float(row["open"])
+        c = float(row["close"])
+        h = max(float(row["high"]), o, c)
+        l = min(float(row["low"]), o, c)
+        v = float(row["vol"]) if ("vol" in df_sub.columns and np.isfinite(row["vol"])) else 0.0
+        klu = CKLine_Unit(
+            {
+                DATA_FIELD.FIELD_TIME: CTime(dt.year, dt.month, dt.day, 0, 0, auto=True),
+                DATA_FIELD.FIELD_OPEN: o,
+                DATA_FIELD.FIELD_HIGH: h,
+                DATA_FIELD.FIELD_LOW: l,
+                DATA_FIELD.FIELD_CLOSE: c,
+                DATA_FIELD.FIELD_VOLUME: v,
+            },
+            autofix=True,
+        )
+        klu.set_idx(idx)
+        chan.trigger_load({KL_TYPE.K_DAY: [klu]})
+
+    kd = chan.kl_datas[KL_TYPE.K_DAY]
+    zs_list = kd.zs_list
+    bi_list = kd.bi_list
+    zs_low: Optional[float] = None
+    zs_high: Optional[float] = None
+    candidates: List[Tuple[float, str]] = []
+    thr = px * 1.005
+
+    if zs_list:
+        zs_low = float(zs_list[-1].low)
+        zs_high = float(zs_list[-1].high)
+        for z in zs_list[-3:]:
+            for val, lbl in ((float(z.low), "中枢ZD"), (float(z.high), "中枢ZG"), (float(z.peak_high), "中枢GG")):
+                if np.isfinite(val) and val > thr:
+                    candidates.append((val, lbl))
+
+    for b in bi_list[-12:]:
+        try:
+            bh = float(b._high())
+            if np.isfinite(bh) and bh > thr:
+                candidates.append((bh, "前笔高"))
+        except Exception:
             continue
-        parts = []
-        for it in items:
-            amt_s = f" ≈¥{it['delta_cny']:,.0f}" if (cap > 0 and it.get("delta_cny") is not None) else ""
-            px_s = f" @{it['price']:.3f}" if it.get("price") else ""
-            parts.append(f"`{it['code']}` {it['name']} `{it['weight']:.1%}`{px_s}{amt_s}")
-        lines.append(f"- **{lbl}**：" + "、".join(parts))
 
+    if candidates:
+        res_px, res_lbl = min(candidates, key=lambda x: x[0])
+    else:
+        hi250 = float(df_sub["high"].tail(250).max())
+        if np.isfinite(hi250) and hi250 > thr:
+            res_px, res_lbl = hi250, "年高"
+        else:
+            step = px * atr14_pct if (np.isfinite(atr14_pct) and atr14_pct > 0.0) else px * 0.02
+            res_px, res_lbl = px + 2.0 * step, "新高参考"
+
+    return {
+        "resistance_price": round(float(res_px), 4),
+        "resistance_label": res_lbl,
+        "zs_low": round(zs_low, 4) if (zs_low is not None and np.isfinite(zs_low)) else None,
+        "zs_high": round(zs_high, 4) if (zs_high is not None and np.isfinite(zs_high)) else None,
+    }
+
+
+def _event_summary(payload: Dict[str, Any]) -> Tuple[str, str]:
+    sig_d = payload["signal_date"]
+    reg = payload.get("regime") or {}
+    trades = payload.get("trades") or {}
     if payload.get("stop_exits"):
-        lines.append(f"- **⚠️ 5% 追踪止损触发（冷却 5 日）**：{'、'.join(payload['stop_exits'])}")
+        return "⚠️ 触发止损", f"ETF止损 {sig_d}"
+    if reg.get("cash_switch"):
+        return "⚠️ 风控空仓", f"ETF空仓 {sig_d}"
+    if reg.get("cash_recover"):
+        return "空仓恢复建仓", f"ETF建仓 {sig_d}"
+    if trades.get("sell") or trades.get("buy"):
+        return "调仓换股", f"ETF调仓 {sig_d}"
+    if trades.get("adjust"):
+        return "仓位调整", f"ETF调仓 {sig_d}"
+    return "无交易", f"ETF持仓 {sig_d}"
 
-    if repo["enabled"]:
-        r_amt = f"（约 **¥{repo['amount_cny']:,.0f}**）" if (cap > 0 and repo.get("amount_cny")) else ""
-        multi_tag = f" ⭐**多日计息 {repo['interest_days']} 天！**" if repo["interest_days"] >= 2 else f"（计息 {repo['interest_days']} 天）"
-        lines += [
-            "",
-            f"**💰 逆回购停泊计划（`{repo['window_cst']}`）**：`{repo['idle_weight']:.1%}`{r_amt} → "
-            f"沪市 **`{repo['sh_code']}`**（GC001）/ 深市 **`{repo['sz_code']}`**（R-001）{multi_tag}",
-        ]
-    elif repo["idle_weight"] > 0.001:
-        lines.append(f"\n**闲置现金**：`{repo['idle_weight']:.1%}`（低于逆回购阈值，保留现金）")
 
+def build_wechat_markdown(payload: Dict[str, Any]) -> str:
+    tag, title = _event_summary(payload)
+    action = has_action(payload)
+    cap = float(payload.get("capital_cny") or 0.0)
+    trades = payload.get("trades") or {}
+    repo = payload["reverse_repo_plan"]
+    inv = sum(payload["target_weights"].values())
+    idle = float(repo["idle_weight"])
+    days = int(repo.get("interest_days") or 1)
+    day_txt = f"⭐计息{days}天" if days >= 2 else "计息1天"
+
+    lines = [f"**{title}**（{tag}）"]
+
+    if action:
+        sell_parts: List[str] = []
+        buy_parts: List[str] = []
+
+        for it in trades.get("sell") or []:
+            nm = it["name"]
+            amt_s = f" ≈¥{it['delta_cny']:,.0f}" if (cap > 0 and it.get("delta_cny")) else ""
+            reason = "5%止损清仓" if it.get("stop_exit") else "清仓"
+            sell_parts.append(f"`{it['code']}` {nm}（{reason}）{amt_s}")
+        for it in trades.get("adjust") or []:
+            amt_s = f" ≈¥{it['delta_cny']:,.0f}" if (cap > 0 and it.get("delta_cny")) else ""
+            if float(it["delta_weight"]) < 0:
+                sell_parts.append(f"`{it['code']}` {it['name']}（减至`{it['weight']:.1%}`）{amt_s}")
+            else:
+                buy_parts.append(f"`{it['code']}` {it['name']}（加至`{it['weight']:.1%}`）{amt_s}")
+        for it in trades.get("buy") or []:
+            amt_s = f" ≈¥{it['delta_cny']:,.0f}" if (cap > 0 and it.get("delta_cny")) else ""
+            buy_parts.append(f"`{it['code']}` {it['name']} `{it['weight']:.1%}`{amt_s}")
+
+        lines += ["", "**一、操作顺序（14:55先卖后买）**"]
+        if sell_parts:
+            lines.append("- **先卖**：" + "、".join(sell_parts))
+        if buy_parts:
+            lines.append("- **再买**：" + "、".join(buy_parts))
+        if repo["enabled"]:
+            r_amt = f" ≈¥{repo['amount_cny']:,.0f}" if (cap > 0 and repo.get("amount_cny")) else ""
+            lines.append(
+                f"- **逆回购**：`{idle:.1%}`{r_amt} → `{repo['sh_code']}`/`{repo['sz_code']}`（{repo['window_cst']}，{day_txt}）"
+            )
+
+    idle_lbl = "逆回购" if repo["enabled"] else "现金"
+    lines += ["", f"**二、目标仓位（权益 {inv:.1%} + {idle_lbl} {idle:.1%}）**"]
     chans = payload.get("chan_details") or {}
     exits = payload.get("exit_levels") or {}
-    if payload["target_weights"]:
-        lines += ["", "**当前目标持仓明细（`14:55-14:57` 尾盘执行口径）**"]
-        for c, wt in sorted(payload["target_weights"].items(), key=lambda x: -x[1]):
-            ex = exits.get(c) or {}
-            cd = chans.get(c) or {}
-            nm = cd.get("name", c)
-            st_s = f"`{ex['stop_level']:.3f}`" if ex.get("stop_level") else "—"
-            pk_s = f"`{ex['peak']:.3f}`" if ex.get("peak") else "—"
-            px_s = f"`{cd.get('price', 0):.3f}`"
-            cs_s = f"`{cd.get('chan_score', 0):+.2f}`({cd.get('zs_label', '')})"
-            lines.append(f"- `{c}` {nm} **`{wt:.1%}`** · 现价 {px_s} · 止损 {st_s}（峰值 {pk_s}）· 缠论 {cs_s}")
+    for c, wt in sorted(payload["target_weights"].items(), key=lambda x: -x[1]):
+        ex = exits.get(c) or {}
+        cd = chans.get(c) or {}
+        nm = cd.get("name", c)
+        px_s = f"`{cd['price']:.3f}`" if cd.get("price") else "—"
+        st_s = f"`{ex['stop_level']:.3f}`" if ex.get("stop_level") else "—"
+        if ex.get("resistance_price"):
+            rl = f"({ex['resistance_label']})" if ex.get("resistance_label") else ""
+            rs_s = f"`{ex['resistance_price']:.3f}`{rl}"
+        else:
+            rs_s = "—"
+        lines.append(f"- `{c}` {nm} **`{wt:.1%}`** | 现 {px_s} | 止损 {st_s} | 压力 {rs_s}")
+
+    if repo["enabled"]:
+        lines.append(f"- 逆回购 `{repo['sh_code']}`/`{repo['sz_code']}` **`{idle:.1%}`**（{day_txt}）")
+    elif idle > 0.001:
+        lines.append(f"- 现金 **`{idle:.1%}`**")
 
     dq = payload["data_quality"]
-    flag = " ⚠️" if (dq["stale_count"] or dq["missing_count"]) else ""
-    lines += [
-        "",
-        f"**数据**：源 `{dq['source']}` · 最新 `{dq['fresh_count']}` / 滞后 `{dq['stale_count']}` / 缺失 `{dq['missing_count']}`{flag}",
-        "> 执行顺序：14:55 先卖 → 14:56 再买 → 14:57–15:25 闲置现金做 1 天期国债逆回购。仅供参考，不构成投资建议。",
-    ]
+    if dq.get("stale_count") or dq.get("missing_count"):
+        lines.append(f"\n⚠️ 数据异常：滞后 {dq['stale_count']} / 缺失 {dq['missing_count']}")
     return "\n".join(lines)
 
 
@@ -856,6 +966,7 @@ def main() -> None:
         st_obj = replay_state_until(world, cs, chan, c2_cfg, i_sig, calendar=calendar)
         st_obj["last_intraday_notify_hash"] = ""
         st_obj["last_eod_notify_hash"] = ""
+        st_obj["last_notified_action_hash"] = ""
     else:
         st_obj = json.loads(state_p.read_text(encoding="utf-8"))
         saved_last_d = str(st_obj.get("last_eod_date") or "")
@@ -867,9 +978,11 @@ def main() -> None:
             )
             old_intra_h = str(st_obj.get("last_intraday_notify_hash") or "")
             old_eod_h = str(st_obj.get("last_eod_notify_hash") or "")
+            old_act_h = str(st_obj.get("last_notified_action_hash") or "")
             st_obj = replay_state_until(world, cs, chan, c2_cfg, i_sig, calendar=calendar)
             st_obj["last_intraday_notify_hash"] = old_intra_h
             st_obj["last_eod_notify_hash"] = old_eod_h
+            st_obj["last_notified_action_hash"] = old_act_h
 
     prev_w: Dict[str, float] = {str(k): float(v) for k, v in (st_obj.get("prev_weights") or {}).items()}
     peaks: Dict[str, float] = {str(k): float(v) for k, v in (st_obj.get("peaks") or {}).items()}
@@ -935,7 +1048,8 @@ def main() -> None:
         pw = prev_w.get(c, 0.0)
         tw = target.get(c, 0.0)
         dw = tw - pw
-        if abs(dw) < 0.005:
+        is_stop = c in stop_exits
+        if (not is_stop) and abs(dw) < 0.005:
             continue
         item = {
             "code": c,
@@ -945,6 +1059,7 @@ def main() -> None:
             "delta_weight": round(dw, 4),
             "delta_cny": round(abs(dw) * args.capital, 0) if args.capital > 0 else None,
             "price": _last_px(c),
+            "stop_exit": bool(is_stop),
         }
         if tw <= 1e-6:
             trades["sell"].append(item)
@@ -968,27 +1083,53 @@ def main() -> None:
         "amount_cny": round(idle_w * args.capital, 0) if (args.capital > 0 and rr_on) else None,
     }
 
-    # Exit levels & Chan details
+    # Exit levels (trailing stop + Chan structural resistance) & Chan details
     exit_levels: Dict[str, Dict[str, Any]] = {}
     chan_details: Dict[str, Dict[str, Any]] = {}
     for c, wt in target.items():
         j = ci[c]
         pk = peaks.get(c)
+        px_val = _last_px(c)
+        res_info = compute_structural_levels(
+            c,
+            prices.get(c),
+            signal_date,
+            float(px_val) if px_val is not None else float("nan"),
+            float(chan["atr14_pct"][i_sig, j]),
+        )
         exit_levels[c] = {
             "peak": round(pk, 4) if pk is not None else None,
             "stop_level": round(pk * (1.0 - stop_pct), 4) if pk is not None else None,
             "stop_enabled": True,
+            "resistance_price": res_info["resistance_price"],
+            "resistance_label": res_info["resistance_label"],
+            "zs_low": res_info["zs_low"],
+            "zs_high": res_info["zs_high"],
         }
         zp = int(chan["zs_pos"][i_sig, j])
         chan_details[c] = {
             "name": name_map.get(c, c),
-            "price": _last_px(c),
+            "price": px_val,
             "chan_score": round(float(chan["chan_score"][i_sig, j]), 3),
             "zs_pos": zp,
             "zs_label": ZS_LABEL.get(zp, ""),
             "ewm_rank": round(float(world["ewm_rank"][i_sig, j]), 3) if np.isfinite(world["ewm_rank"][i_sig, j]) else None,
             "def_rank": round(float(world["def_rank"][i_sig, j]), 3) if np.isfinite(world["def_rank"][i_sig, j]) else None,
         }
+
+    action_digest = hashlib.sha256(
+        json.dumps(
+            {
+                "d": signal_date,
+                "dm": mode,
+                "se": sorted(stop_exits),
+                "s": sorted(x["code"] for x in trades["sell"]),
+                "b": sorted(x["code"] for x in trades["buy"]),
+                "tw": {k: round(v, 2) for k, v in sorted(target.items())},
+            },
+            sort_keys=True, ensure_ascii=False,
+        ).encode("utf-8")
+    ).hexdigest()[:16]
 
     payload: Dict[str, Any] = {
         "strategy": cfg["strategy"],
@@ -1019,6 +1160,9 @@ def main() -> None:
         "reverse_repo_plan": repo_plan,
         "data_quality": dq,
     }
+    act_flag = has_action(payload)
+    payload["has_action"] = act_flag
+    payload["action_digest"] = action_digest
     md = build_wechat_markdown(payload)
     payload["wechat_markdown"] = md
 
@@ -1029,16 +1173,11 @@ def main() -> None:
     out_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"OK  Saved signal -> {out_file}", flush=True)
 
-    # Notification (idempotent & actionable-only unless --notify-always)
-    digest = hashlib.sha256(
-        json.dumps(
-            {"d": signal_date, "m": args.mode, "t": payload["target_weights"], "tr": trades, "se": stop_exits},
-            sort_keys=True, ensure_ascii=False,
-        ).encode("utf-8")
-    ).hexdigest()[:16]
+    # Notification (cross-mode dedup via last_notified_action_hash so 15:15 EOD catches late-session stops!)
     hash_key = "last_intraday_notify_hash" if args.mode == "intraday" else "last_eod_notify_hash"
-    should_push = (has_action(payload) or args.notify_always) and (st_obj.get(hash_key) != digest or args.notify_always)
-    title = f"ETF轮动 {signal_date} {'调仓/交易' if has_action(payload) else '持有'}"
+    prev_act_hash = str(st_obj.get("last_notified_action_hash") or "")
+    should_push = (act_flag or args.notify_always) and (prev_act_hash != action_digest or args.notify_always)
+    _, title = _event_summary(payload)
 
     if args.dry_run_notify:
         print("\n===== WECHAT PUSH PREVIEW =====")
@@ -1048,11 +1187,12 @@ def main() -> None:
         sent = send_notifications(title, md)
         if sent:
             print(f"OK  Notifications sent: {sent}", flush=True)
-            st_obj[hash_key] = digest
+            st_obj[hash_key] = action_digest
+            st_obj["last_notified_action_hash"] = action_digest
         else:
             print("WARN  --notify set but no push env vars configured (SERVERCHAN_SENDKEY / PUSHPLUS_TOKEN / WECOM_WEBHOOK / FEISHU_WEBHOOK).", file=sys.stderr, flush=True)
     else:
-        print(f"INFO  Notify skipped (actionable={has_action(payload)}, digest_changed={st_obj.get(hash_key) != digest}).", flush=True)
+        print(f"INFO  Notify skipped (actionable={act_flag}, digest_changed={prev_act_hash != action_digest}).", flush=True)
 
     # Persist state cleanly (intraday only saves notify hash unless --commit-state)
     if args.mode == "eod" or args.commit_state:

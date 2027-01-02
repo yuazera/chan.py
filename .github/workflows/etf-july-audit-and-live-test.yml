@@ -48,7 +48,7 @@ jobs:
             --config config/c2m3_v3_clean_production.json \
             --out reports/etf_chan_fusion
 
-      - name: Bootstrap production state, calendar & 64-ETF cache + verify idempotent & active-day runs
+      - name: Bootstrap production state, calendar & 64-ETF cache + verify rebalance, stop-loss & dedup
         run: |
           # 1) Production bootstrap through 2026-12-31
           python3 scripts/live_c2m3_signal.py \
@@ -63,7 +63,7 @@ jobs:
             --init-state-from-replay \
             --dry-run-notify
 
-          # 2) Idempotent re-run on 2026-12-31 WITHOUT --init-state-from-replay (tests self-healing too!)
+          # 2) Idempotent re-run on 2026-12-31 WITHOUT --init-state-from-replay
           TMPDIR="$(mktemp -d)"
           cp state/c2m3_live_state.json "$TMPDIR/state_rerun.json"
           python3 scripts/live_c2m3_signal.py \
@@ -78,7 +78,7 @@ jobs:
             --skip-fetch \
             --dry-run-notify
 
-          # 3) Active-trade-day verification on 2026-12-18 (with ¥200,000 sizing & WeChat preview)
+          # 3) Active rebalance-day verification on 2026-12-18 (¥200,000 sizing & concise card preview)
           python3 scripts/live_c2m3_signal.py \
             --config config/c2m3_v3_clean_production.json \
             --mode eod \
@@ -94,7 +94,23 @@ jobs:
             --dry-run-notify
           cp "$TMPDIR/out_1218/portfolio_c2m3_2026-12-18.json" reports/etf_chan_fusion/sample_live_signal_2026-12-18.json
 
-          # 4) Strict verification assertions
+          # 4) Active 5% stop-loss day verification on 2026-12-22 (159516 & 588200 stop out, 159530 held + 87% repo)
+          python3 scripts/live_c2m3_signal.py \
+            --config config/c2m3_v3_clean_production.json \
+            --mode eod \
+            --date 2026-12-22 \
+            --cache-dir data/live_c2m3_ohlcva \
+            --bootstrap-snapshot "" \
+            --state-file "$TMPDIR/state_1222.json" \
+            --out-dir "$TMPDIR/out_1222" \
+            --cal-cache state/trade_calendar.json \
+            --capital 200000 \
+            --init-state-from-replay \
+            --skip-fetch \
+            --dry-run-notify
+          cp "$TMPDIR/out_1222/portfolio_c2m3_2026-12-22.json" reports/etf_chan_fusion/sample_live_signal_2026-12-22.json
+
+          # 5) Strict verification assertions (incl. resistance levels & cross-mode action_digest dedup)
           python3 - "$TMPDIR" <<'PY'
           import json, pathlib, sys
           sys.path.insert(0, "scripts")
@@ -108,6 +124,7 @@ jobs:
 
           st = json.loads(pathlib.Path("state/c2m3_live_state.json").read_text(encoding="utf-8"))
           assert st["last_eod_date"] == "2026-12-31", f"Bad last_eod_date: {st['last_eod_date']}"
+          assert "last_notified_action_hash" in st, "Missing last_notified_action_hash in state"
 
           cal = json.loads(pathlib.Path("state/trade_calendar.json").read_text(encoding="utf-8"))
           assert cal["dates"][-1] >= "2027-01-10", f"Calendar ends too early: {cal['dates'][-1]}"
@@ -118,21 +135,51 @@ jobs:
           assert p1["target_weights"] == p2["target_weights"], "target_weights mismatch on re-run"
           assert p1["previous_weights"] == p2["previous_weights"], "previous_weights mismatch on re-run"
           assert p1["regime"] == p2["regime"], "regime mismatch on re-run"
-          assert not has_action(p1), "2026-12-31 should be silent (no trades)"
+          assert not has_action(p1) and p1["has_action"] is False, "2026-12-31 should be silent"
           assert not has_action(p2), "2026-12-31 re-run should be silent"
-          assert "无交易变动" in p1["wechat_markdown"], "2026-12-31 badge should say 无交易变动"
+          assert "无交易" in p1["wechat_markdown"], "2026-12-31 badge should say 无交易"
           print("OK  2026-12-31 bootstrap & idempotent re-run silent + exact match")
 
           pa = json.loads(pathlib.Path("reports/etf_chan_fusion/sample_live_signal_2026-12-18.json").read_text(encoding="utf-8"))
-          assert has_action(pa), "2026-12-18 must be actionable"
-          assert pa["trades"]["sell"], "2026-12-18 sells must be non-empty"
-          assert pa["trades"]["buy"], "2026-12-18 buys must be non-empty"
-          assert pa["exit_levels"], "2026-12-18 exit_levels must be non-empty"
-          assert pa["chan_details"], "2026-12-18 chan_details must be non-empty"
-          assert pa["reverse_repo_plan"]["enabled"] is True, "2026-12-18 reverse_repo must be enabled"
+          assert has_action(pa) and pa["has_action"] is True, "2026-12-18 must be actionable"
+          assert pa["trades"]["sell"] and pa["trades"]["buy"], "2026-12-18 sells/buys must be non-empty"
+          for c, ex in pa["exit_levels"].items():
+              px = pa["chan_details"][c]["price"]
+              assert ex["stop_level"] < px < ex["resistance_price"], f"Bad levels for {c}: {ex} px={px}"
+              assert ex.get("resistance_label"), f"Missing resistance_label for {c}"
+          for tok in ("先卖", "再买", "止损", "压力"):
+              assert tok in pa["wechat_markdown"], f"Missing '{tok}' in 2026-12-18 card"
+          assert pa["reverse_repo_plan"]["enabled"] is True
           iw = pa["reverse_repo_plan"]["idle_weight"]
           assert 0.55 <= iw <= 0.67, f"Unexpected idle_weight on 2026-12-18: {iw}"
-          print(f"OK  2026-12-18 active trade verified: sells={len(pa['trades']['sell'])}, buys={len(pa['trades']['buy'])}, idle_w={iw}")
+          print(f"OK  2026-12-18 rebalance card verified: sells={len(pa['trades']['sell'])}, buys={len(pa['trades']['buy'])}, idle_w={iw}")
+
+          ps = json.loads(pathlib.Path("reports/etf_chan_fusion/sample_live_signal_2026-12-22.json").read_text(encoding="utf-8"))
+          assert has_action(ps) and ps["has_action"] is True, "2026-12-22 must be actionable"
+          assert set(ps["stop_exits"]) == {"159516", "588200"}, f"Unexpected stop_exits: {ps['stop_exits']}"
+          assert "5%止损清仓" in ps["wechat_markdown"] and "压力" in ps["wechat_markdown"], "Missing stop-loss/resistance text in 2026-12-22 card"
+          ex_r = ps["exit_levels"]["159530"]
+          px_r = ps["chan_details"]["159530"]["price"]
+          assert ex_r["stop_level"] < px_r < ex_r["resistance_price"], f"Bad levels for 159530: {ex_r} px={px_r}"
+          assert ps["action_digest"] and ps["action_digest"] != pa["action_digest"]
+          # Verify cross-mode dedup hash matches between intraday and eod payload digests
+          import hashlib
+          def _calc_d(p):
+              return hashlib.sha256(
+                  json.dumps(
+                      {
+                          "d": p["signal_date"],
+                          "dm": p["regime"]["dual_mode"],
+                          "se": sorted(p["stop_exits"]),
+                          "s": sorted(x["code"] for x in p["trades"]["sell"]),
+                          "b": sorted(x["code"] for x in p["trades"]["buy"]),
+                          "tw": {k: round(v, 2) for k, v in sorted(p["target_weights"].items())},
+                      },
+                      sort_keys=True, ensure_ascii=False,
+                  ).encode("utf-8")
+              ).hexdigest()[:16]
+          assert _calc_d(ps) == ps["action_digest"], "action_digest mismatch"
+          print(f"OK  2026-12-22 stop-loss card & cross-mode dedup verified: stops={ps['stop_exits']}, digest={ps['action_digest']}")
           PY
 
       - name: Commit & push audit outputs & bootstrapped live state
@@ -144,8 +191,9 @@ jobs:
             reports/etf_chan_fusion/etf_since_july_trade_data.json \
             reports/etf_chan_fusion/sample_live_signal_2026-12-31.json \
             reports/etf_chan_fusion/sample_live_signal_2026-12-18.json \
+            reports/etf_chan_fusion/sample_live_signal_2026-12-22.json \
             state/c2m3_live_state.json \
             state/trade_calendar.json \
             results/c2m3_live/portfolio_c2m3_2026-12-31.json \
             data/live_c2m3_ohlcva/*.csv
-          git diff --cached --quiet || (git commit -m "chore(live): bootstrap C2+M3 V3_Clean state, 64-ETF cache & verify [skip ci]" && git push)
+          git diff --cached --quiet || (git commit -m "chore(live): compact push cards, resistance levels & 2026-12-22 stop-loss check [skip ci]" && git push)

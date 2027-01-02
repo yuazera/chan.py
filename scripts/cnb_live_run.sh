@@ -67,9 +67,7 @@ if [[ "${DRY_RUN:-false}" == "true" ]]; then
 elif [[ "${NOTIFY_ALWAYS:-false}" == "true" ]]; then
   ARGS+=(--notify --notify-always)
 elif [[ -n "${SERVERCHAN_SENDKEY:-}" || -n "${PUSHPLUS_TOKEN:-}" || -n "${WECOM_WEBHOOK:-}" || -n "${FEISHU_WEBHOOK:-}" ]]; then
-  if [[ "$MODE" == "intraday" ]]; then
-    ARGS+=(--notify)
-  fi
+  ARGS+=(--notify)
 fi
 
 echo "[cnb_live_run] mode=$MODE date=$SIGNAL_DATE tz=$TZ dry_run=${DRY_RUN:-false} notify_always=${NOTIFY_ALWAYS:-false} init_replay=${INIT_REPLAY:-false} force=${FORCE_RUN:-false}"
